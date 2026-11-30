@@ -187,8 +187,9 @@
               <div
                 class="flex items-center justify-start gap-2 whitespace-nowrap"
               >
-                <!-- Both pills always shown (Rs. 0.00 when empty). Credit Paid moves last when it is zero,
-                     so the non-zero pill comes first. -->
+                <!-- Credit covers the full total  -> only the Credit Paid pill.
+                     Otherwise both pills (Cash/Card + Credit Paid, Rs. 0.00 when empty);
+                     Credit Paid moves last when it is zero so the non-zero pill comes first. -->
                 <span
                   class="inline-flex flex-col items-center rounded-full min-w-28 px-2 py-1 text-xs leading-tight bg-[#FFEDCF]"
                   [class.order-last]="!(+item.creditPaid > 0)"
@@ -199,6 +200,7 @@
                   >
                 </span>
                 <span
+                  *ngIf="!isCreditOnly(item)"
                   class="inline-flex flex-col items-center rounded-full min-w-28 px-2 py-1 text-xs leading-tight"
                   [ngClass]="{
                     'bg-[#BBFFC6]': item.paymentMethod === 'Cash',
@@ -288,14 +290,14 @@
   (click)="closeDownloadModal()">
   <div class="w-full max-w-[620px] rounded-2xl bg-white dark:bg-tileBlack px-6 py-8 md:px-8 shadow-xl"
     (click)="$event.stopPropagation()">
-    <h3 class="mb-8 text-center text-[20px] font-[700] text-[#000000] dark:text-textDark">
+    <h3 class="mb-8 text-center text-[18px] font-[700] text-[#000000] dark:text-textDark">
       Select Filter
     </h3>
 
     <div
       class="mb-5 grid grid-cols-1 sm:grid-cols-[180px_1fr] items-center gap-x-4 gap-y-2"
     >
-      <label class="text-[20px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
+      <label class="text-[16px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
         >Ordered Date :</label
       >
       <div class="grid grid-cols-2 gap-4">
@@ -310,7 +312,7 @@
           styleClass="w-full"
           panelStyleClass="calendar-popup-small"
           [style]="{ width: '100%' }"
-          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
+          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left !text-[16px] font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:!text-[16px] placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
         />
         <p-calendar
           class="block w-full"
@@ -324,7 +326,7 @@
           styleClass="w-full"
           panelStyleClass="calendar-popup-small"
           [style]="{ width: '100%' }"
-          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
+          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left !text-[16px] font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:!text-[16px] placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
         />
       </div>
     </div>
@@ -332,7 +334,7 @@
     <div
       class="mb-5 grid grid-cols-1 sm:grid-cols-[180px_1fr] items-center gap-x-4 gap-y-2"
     >
-      <label class="text-[20px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
+      <label class="text-[16px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
         >Scheduled Date :</label
       >
       <div class="grid grid-cols-2 gap-4">
@@ -347,7 +349,7 @@
           styleClass="w-full"
           panelStyleClass="calendar-popup-small"
           [style]="{ width: '100%' }"
-          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
+          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left !text-[16px] font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:!text-[16px] placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
         />
         <p-calendar
           class="block w-full"
@@ -360,7 +362,7 @@
           styleClass="w-full"
           panelStyleClass="calendar-popup-small"
           [style]="{ width: '100%' }"
-          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
+          inputStyleClass="w-full h-12 !pl-3 !pr-10 rounded-xl border border-[#D9D9D9] bg-white dark:bg-[#272F45] !text-left !text-[16px] font-normal text-textLight dark:!text-white placeholder:font-normal placeholder:!text-[16px] placeholder:text-[#555] dark:placeholder:!text-white cursor-pointer"
         />
       </div>
     </div>
@@ -368,7 +370,7 @@
     <div
       class="mb-8 grid grid-cols-1 sm:grid-cols-[180px_1fr] items-center gap-x-4 gap-y-2"
     >
-      <label class="text-[20px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
+      <label class="text-[16px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap"
         >Confirmation :</label
       >
       <p-dropdown
@@ -388,7 +390,7 @@
       <button
         type="button"
         (click)="closeDownloadModal()"
-        class="rounded-lg bg-[#767A8F] px-8 py-3 font-normal text-[#E5E7EB] hover:bg-[#666a7d]"
+        class="rounded-lg text-[16px] bg-[#767A8F] px-8 py-3 font-normal text-[#E5E7EB] hover:bg-[#666a7d]"
       >
         Cancel
       </button>
@@ -396,7 +398,7 @@
         type="button"
         (click)="confirmDownload()"
         [disabled]="!isDownloadFormValid"
-        class="rounded-lg bg-[#3B82C4] px-8 py-3 font-normal text-white hover:bg-[#3374b0] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#3B82C4]"
+        class="rounded-lg text-[16px] bg-[#3B82C4] px-8 py-3 font-normal text-white hover:bg-[#3374b0] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#3B82C4]"
       >
         Download
       </button>

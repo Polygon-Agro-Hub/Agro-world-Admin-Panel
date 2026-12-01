@@ -333,6 +333,7 @@ import { UploadProductsListPricesComponent } from './application/marketplace/upl
 import { ViewReviewDriversComponent } from './application/steckholders-section/review-drivers/view-review-drivers/view-review-drivers.component';
 import { SrDriverReviewComponent } from './application/steckholders-section/review-drivers/sr-driver-review/sr-driver-review.component';
 import { ViewAllOrdersComponent } from './application/procurement-section/view-all-orders/view-all-orders.component';
+import { EndCollectionShiftCenterComponent } from './application/procurement-section/shortage/end-collection-shift-center/end-collection-shift-center.component';
 
 export const routes: Routes = [
   {
@@ -1586,9 +1587,13 @@ export const routes: Routes = [
             path: 'procurement-shortage-history',
             component: ProcurementShortageHistoryComponent,
           },
+          // {
+          //   path: 'view-shortage-today',
+          //   component: ShortageTodayComponent,
+          // },
           {
             path: 'view-shortage-today',
-            component: ShortageTodayComponent,
+            component: EndCollectionShiftCenterComponent,
           },
           {
             path: 'shortage-assign/:id',
@@ -1926,7 +1931,7 @@ export const routes: Routes = [
               },
               {
                 path: 'onboard-w-buyers',
-                component:OnboardWBuyersComponent,
+                component: OnboardWBuyersComponent,
               },
               {
                 path: 'sales-agent',
@@ -2470,4 +2475,4 @@ export const routes: Routes = [
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

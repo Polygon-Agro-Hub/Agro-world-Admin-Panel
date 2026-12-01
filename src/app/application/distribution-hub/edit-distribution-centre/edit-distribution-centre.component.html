@@ -173,6 +173,7 @@
         </div>
       </div>
     </div>
+
     <!-- Row 4 -->
     <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
       <div class="flex-1 mb-4 md:mb-0">
@@ -208,20 +209,47 @@
       </div>
     </div>
 
-    <!-- Row 5 -->
+    <!-- Row 5: Plot Number + Street -->
     <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
-      <!-- Province Dropdown - Updated to searchable -->
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
-          Province *
+          Plot Number or Building Number *
         </label>
-        <p-dropdown formControlName="province" [options]="provinceOptions" optionLabel="label" optionValue="value"
-          [filter]="true" filterBy="label" [showClear]="false" placeholder="Select Province"
-          (onChange)="onProvinceChange()" styleClass="w-full" panelStyleClass="custom-dropdown-panel"
-          class="block w-full p-dropdown-custom" [class.border-red-500]="isFieldInvalid('province')">
-        </p-dropdown>
-        <div *ngIf="isFieldInvalid('province')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("province") }}
+        <input type="text" formControlName="plotNumber" (input)="onInputChange($event, 'text')" [class]="
+          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          (isFieldInvalid('plotNumber') ? 'border-red-500' : 'border-gray-300')
+        " />
+        <div *ngIf="isFieldInvalid('plotNumber')" class="text-red-500 text-sm mt-1">
+          {{ getFieldError("plotNumber") }}
+        </div>
+      </div>
+
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
+          Street Name *
+        </label>
+        <input type="text" formControlName="street" (input)="onInputChange($event, 'text')" [class]="
+          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          (isFieldInvalid('street') ? 'border-red-500' : 'border-gray-300')
+        " />
+        <div *ngIf="isFieldInvalid('street')" class="text-red-500 text-sm mt-1">
+          {{ getFieldError("street") }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 6: City + District -->
+    <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
+      <div class="flex-1 mb-4 md:mb-0">
+        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
+          City *
+        </label>
+        <input type="text" formControlName="city" (input)="onInputChange($event, 'text'); onCityChange()" [class]="
+          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          (isFieldInvalid('city') ? 'border-red-500' : 'border-gray-300')
+        " />
+        <div *ngIf="isFieldInvalid('city')" class="text-red-500 text-sm mt-1">
+          {{ getFieldError("city") }}
         </div>
       </div>
 
@@ -242,20 +270,23 @@
       </div>
     </div>
 
-    <!-- Row 6 -->
+    <!-- Row 7: Province + Reg Code -->
     <div class="flex flex-col md:flex-row md:space-x-4 mb-6 gap-8">
+      <!-- Province Dropdown - Updated to searchable -->
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
-          City *
+          Province *
         </label>
-        <input type="text" formControlName="city" (input)="onInputChange($event, 'text'); onCityChange()" [class]="
-          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          (isFieldInvalid('city') ? 'border-red-500' : 'border-gray-300')
-        " />
-        <div *ngIf="isFieldInvalid('city')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("city") }}
+        <p-dropdown formControlName="province" [options]="provinceOptions" optionLabel="label" optionValue="value"
+          [filter]="true" filterBy="label" [showClear]="false" placeholder="Select Province"
+          (onChange)="onProvinceChange()" styleClass="w-full" panelStyleClass="custom-dropdown-panel"
+          class="block w-full p-dropdown-custom" [class.border-red-500]="isFieldInvalid('province')">
+        </p-dropdown>
+        <div *ngIf="isFieldInvalid('province')" class="text-red-500 text-sm mt-1">
+          {{ getFieldError("province") }}
         </div>
       </div>
+
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">Distribution Centre Registration
           Code</label>

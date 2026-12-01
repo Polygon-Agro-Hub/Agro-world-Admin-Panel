@@ -5,6 +5,7 @@ import {
   AfterViewInit,
   OnDestroy,
   OnInit,
+  Input,
 } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -41,6 +42,9 @@ interface ShortageItem {
 })
 export class ShortageTodayComponent
   implements OnInit, AfterViewInit, OnDestroy {
+  /** When true, rendered inside another page: hides its own Back button and outer card. */
+  @Input() embedded = false;
+
   shortages: ShortageItem[] = [];
 
   availableDate: Date = new Date();
@@ -72,7 +76,7 @@ export class ShortageTodayComponent
   ngOnInit(): void {
     const now = new Date();
     const target = new Date(now);
-    target.setHours(18, 0, 0, 0);
+    target.setHours(1, 0, 0, 0);
     this.availableDate = target;
 
     if (now.getTime() >= target.getTime()) {

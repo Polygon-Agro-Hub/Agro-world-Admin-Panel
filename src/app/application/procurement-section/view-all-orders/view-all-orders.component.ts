@@ -26,6 +26,7 @@ interface AllOrder {
   paymentMethod: string | null;
   moneyPaid: number;
   amount: number;
+  total: number;
   status: string;
   qrCode: string;
   orderdDate: Date; // spelled this way in the API response
@@ -297,6 +298,15 @@ export class ViewAllOrdersComponent implements OnInit {
     const isFinalized = Number(item.isFinalized) === 1;
 
     return isConfirmed || (isPackage && isFinalized);
+  }
+
+  // True when credit alone covers the full order total (no cash/card paid),
+  // in which case only the Credit Paid pill is shown.
+  isCreditOnly(item: AllOrder): boolean {
+    const credit = Number(item.creditPaid) || 0;
+    const money = Number(item.moneyPaid) || 0;
+    const total = Number(item.total) || 0;
+    return credit > 0 && money === 0 && Math.abs(credit - total) < 0.01;
   }
 
   downloadQRCode(item: AllOrder) {

@@ -99,7 +99,7 @@ export class AddDestributionCenterComponent implements OnInit {
     private distributionService: DestributionService,
     private emailValidationService: EmailvalidationsService,
     private location: Location,
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.initializeForm();
@@ -134,6 +134,22 @@ export class AddDestributionCenterComponent implements OnInit {
           ],
         ],
         country: [{ value: 'Sri Lanka', disabled: true }, Validators.required],
+        plotNumber: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(50),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
+        street: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(100),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
         province: ['', Validators.required],
         district: ['', Validators.required],
         city: ['', Validators.required],
@@ -238,6 +254,13 @@ export class AddDestributionCenterComponent implements OnInit {
     return englishLettersOnly.test(control.value)
       ? null
       : { englishLettersOnly: true };
+  }
+
+  private noWhitespaceOnlyValidator(control: AbstractControl) {
+    if (!control.value) return null; // required handles empty
+    return control.value.toString().trim().length === 0
+      ? { whitespace: true }
+      : null;
   }
 
   private numericDecimalValidator(control: AbstractControl) {
@@ -360,6 +383,12 @@ export class AddDestributionCenterComponent implements OnInit {
     if (field.errors['required']) {
       return `${this.getFieldLabel(fieldName)} is required`;
     }
+    if (field.errors['whitespace']) {
+      return `${this.getFieldLabel(fieldName)} is required`;
+    }
+    if (field.errors['maxlength']) {
+      return `${this.getFieldLabel(fieldName)} cannot exceed ${field.errors['maxlength'].requiredLength} characters`;
+    }
     if (field.errors['email'] || field.errors['customEmail']) {
       return field.errors['customEmail'] || 'Please enter a valid email';
     }
@@ -465,6 +494,15 @@ export class AddDestributionCenterComponent implements OnInit {
         if (value.length > 0 && value.startsWith(' ')) {
           value = value.trimStart();
           target.value = value;
+        }
+        // Capitalize first letter in real-time
+        if (value.length > 0) {
+          const capitalizedValue =
+            value.charAt(0).toUpperCase() + value.slice(1);
+          if (capitalizedValue !== value) {
+            target.value = capitalizedValue;
+            value = capitalizedValue;
+          }
         }
         break;
       case 'email':
@@ -674,6 +712,8 @@ export class AddDestributionCenterComponent implements OnInit {
       longitude: 'Longitude',
       email: 'Email',
       country: 'Country',
+      plotNumber: 'Plot Number or Building Number',
+      street: 'Street Name',
       province: 'Province',
       district: 'District',
       city: 'City',
@@ -736,7 +776,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact1' &&
           this.getFieldError('contact1') ===
-          'Please enter a valid contact number (format: +947XXXXXXXX)'
+            'Please enter a valid contact number (format: +947XXXXXXXX)'
         ) {
           missingFields.push(
             'Contact Number -1 - Must be a valid Contact Number format',
@@ -744,7 +784,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact2' &&
           this.getFieldError('contact2') ===
-          'Please enter a valid contact number (format: +947XXXXXXXX)'
+            'Please enter a valid contact number (format: +947XXXXXXXX)'
         ) {
           missingFields.push(
             'Contact Number -2 - Must be a valid Contact Number format',
@@ -752,7 +792,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact2' &&
           this.getFieldError('contact2') ===
-          'Contact Number - 1 and Contact Number - 2 cannot be the same'
+            'Contact Number - 1 and Contact Number - 2 cannot be the same'
         ) {
           missingFields.push(
             'Contact Number - 1 and Contact Number - 2 cannot be the same',
@@ -762,7 +802,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'latitude' &&
           this.getFieldError('latitude') ===
-          'Latitude must be between -90 and 90'
+            'Latitude must be between -90 and 90'
         ) {
           missingFields.push('Latitude - Must be be between -90 and 90');
         } else if (key === 'longitude' && control.errors['required']) {
@@ -770,7 +810,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'longitude' &&
           this.getFieldError('longitude') ===
-          'Longitude must be between -180 and 180'
+            'Longitude must be between -180 and 180'
         ) {
           missingFields.push('Longitude - Must be between -180 and 180');
         } else if (key === 'address' && control.errors['required']) {
@@ -781,6 +821,23 @@ export class AddDestributionCenterComponent implements OnInit {
           missingFields.push('District is Required');
         } else if (key === 'province' && control.errors['required']) {
           missingFields.push('Province is Required');
+        } else if (
+          key === 'plotNumber' &&
+          (control.errors['required'] || control.errors['whitespace'])
+        ) {
+          missingFields.push('Plot Number or Building Number is Required');
+        } else if (
+          key === 'street' &&
+          (control.errors['required'] || control.errors['whitespace'])
+        ) {
+          missingFields.push('Street Name is Required');
+        } else if (
+          (key === 'plotNumber' || key === 'street') &&
+          control.errors['maxlength']
+        ) {
+          missingFields.push(
+            `${this.getFieldLabel(key)} - Cannot exceed ${control.errors['maxlength'].requiredLength} characters`,
+          );
         } else if (control.errors['required']) {
           // Generic required field message for other fields
           const fieldName = this.formatFieldName(key);

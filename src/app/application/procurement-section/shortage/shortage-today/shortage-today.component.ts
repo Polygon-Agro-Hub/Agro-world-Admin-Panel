@@ -76,7 +76,7 @@ export class ShortageTodayComponent
   ngOnInit(): void {
     const now = new Date();
     const target = new Date(now);
-    target.setHours(1, 0, 0, 0);
+    target.setHours(18, 0, 0, 0);
     this.availableDate = target;
 
     if (now.getTime() >= target.getTime()) {

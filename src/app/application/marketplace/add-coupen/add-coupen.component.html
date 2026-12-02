@@ -60,6 +60,35 @@
         <ng-container *ngIf="coupenObj.category === 'Voucher'">
           <div class="mb-8">
             <label class="text-[#534E4E] dark:text-textDark"
+              >Applicable To *</label
+            >
+            <div class="mt-2">
+              <p-dropdown
+                id="applicatedTo"
+                name="applicatedTo"
+                [options]="applicatedToOptions"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="coupenObj.applicatedTo"
+                (onChange)="voucherErrors.applicatedTo = ''"
+                [showClear]="false"
+                placeholder="Select Applicable To"
+                styleClass="w-full"
+                panelStyleClass="custom-dropdown-panel"
+                class="block w-full p-dropdown-custom"
+              >
+              </p-dropdown>
+            </div>
+            <div
+              *ngIf="voucherErrors.applicatedTo"
+              class="text-red-500 text-sm mt-1"
+            >
+              {{ voucherErrors.applicatedTo }}
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <label class="text-[#534E4E] dark:text-textDark"
               >Initial Code (Maximum 4 Characters) *</label
             >
             <input

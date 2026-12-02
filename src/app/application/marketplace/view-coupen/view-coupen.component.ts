@@ -268,6 +268,45 @@ export class ViewCoupenComponent implements OnInit {
       this.searchText = trimmedValue;
     }
   }
+
+  toggleStatus(item: Coupen) {
+  if (item.status === 'Finished') return;
+
+  const newStatus = item.status === 'Enabled' ? 'Disabled' : 'Enabled';
+  const action = newStatus === 'Enabled' ? 'Enable' : 'Disable';
+
+  Swal.fire({
+    title: 'Please Confirm!',
+    text: `Are you sure you want to ${action} this coupon?`,
+    showCancelButton: true,
+    reverseButtons: true,
+    confirmButtonText: `Yes, ${action}`,
+    cancelButtonText: 'No, Go Back',
+    buttonsStyling: false,
+    customClass: {
+      popup: 'rounded-2xl py-6',
+      title: 'text-lg font-bold text-black',
+      htmlContainer: 'text-black',
+      actions: 'gap-4',
+      confirmButton: 'bg-[#3980C0] text-white px-8 py-2 rounded-lg',
+      cancelButton: 'bg-[#767A94] text-white px-8 py-2 rounded-lg',
+    },
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.isLoading = true;
+      this.marketSrv.updateCoupenStatus(item.id, newStatus).subscribe(
+        () => {
+          this.fetchAllCoupon(this.page, this.itemsPerPage);
+        },
+        (error: any) => {
+          console.error('Error updating coupon status:', error);
+          this.isLoading = false;
+          Swal.fire('Error!', 'Failed to update the coupon status.', 'error');
+        }
+      );
+    }
+  });
+}
 }
 
 class Coupen {

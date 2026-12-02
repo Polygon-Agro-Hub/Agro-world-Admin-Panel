@@ -753,8 +753,31 @@ export class AddDestributionCenterComponent implements OnInit {
     const missingFields: string[] = [];
     const formControls = this.distributionForm.controls;
 
-    // Check each form control for validation errors
-    Object.keys(formControls).forEach((key) => {
+    // Check each form control for validation errors, in the same order as the inputs on the page
+    const fieldOrder = [
+      'name',
+      'company',
+      'contact1Code',
+      'contact1',
+      'contact2Code',
+      'contact2',
+      'longitude',
+      'latitude',
+      'email',
+      'country',
+      'plotNumber',
+      'street',
+      'city',
+      'province',
+      'district',
+      'regCode',
+    ];
+    const orderedKeys = [
+      ...fieldOrder.filter((k) => k in formControls),
+      ...Object.keys(formControls).filter((k) => !fieldOrder.includes(k)),
+    ];
+
+    orderedKeys.forEach((key) => {
       const control = formControls[key];
 
       if (control.errors && control.touched) {

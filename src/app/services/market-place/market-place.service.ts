@@ -109,19 +109,22 @@ export class MarketPlaceService {
 
           return throwError(() => ({
             error: error.error?.error || 'Validation failed',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         } else if (error.status === 409) {
 
           return throwError(() => ({
             error: error.error?.error || 'Coupon with this code already exists',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         } else {
 
           return throwError(() => ({
             error: 'An error occurred while creating coupon',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         }
       })
@@ -129,31 +132,33 @@ export class MarketPlaceService {
   }
 
   getAllCoupen(
-    page: number = 1,
-    limit: number = 10,
-    status: any,
-    types: any,
-    search: string
-  ): Observable<any> {
+  page: number = 1,
+  limit: number = 10,
+  category: string,
+  status: any,
+  types: any,
+  search: string
+): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+  });
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${this.token}`,
-    });
-    let url = `${this.apiUrl}market-place/get-all-coupen?page=${page}&limit=${limit}`;
+  let url = `${this.apiUrl}market-place/get-all-coupen?page=${page}&limit=${limit}&category=${category}`;
 
-    if (status) {
-      url += `&status=${status}`;
-    }
-
-    if (types) {
-      url += `&types=${types}`;
-    }
-
-    if (search) {
-      url += `&searchText=${search}`;
-    }
-    return this.http.get<any>(url, { headers });
+  if (status) {
+    url += `&status=${status}`;
   }
+
+  if (types) {
+    url += `&types=${types}`;
+  }
+
+  if (search) {
+    url += `&searchText=${encodeURIComponent(search)}`;
+  }
+
+  return this.http.get<any>(url, { headers });
+}
 
   deleteCoupenById(id: number): Observable<any> {
     const headers = new HttpHeaders({

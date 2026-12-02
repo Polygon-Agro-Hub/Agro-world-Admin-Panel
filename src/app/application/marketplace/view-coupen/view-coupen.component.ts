@@ -285,4 +285,5 @@ class Coupen {
   createdAt!: string;
   modifiedAt!: string;
   modifiedBy!: string | null;
+  applicatedTo!: string;
 }

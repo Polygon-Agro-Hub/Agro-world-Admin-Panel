@@ -95,6 +95,7 @@
           <tr>
             <th class="py-3 font-normal text-left text-textLight dark:text-textDark">No</th>
             <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark">Code</th>
+            <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark" *ngIf="selectedCategory === 'Vouchers'">Code</th>
             <th *ngIf="selectedCategory === 'Promos'"
               class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark">
               Type
@@ -113,7 +114,7 @@
               Date</th>
             <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark whitespace-nowrap">Last Modify
               At</th>
-            <!-- <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark whitespace-nowrap">Last Modified By</th> -->
+            <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark whitespace-nowrap">Last Modified By</th>
             <th></th>
           </tr>
         </thead>
@@ -136,6 +137,10 @@
             <!-- Code -->
             <td class="px-4 py-3 text-textLight dark:text-textDark whitespace-nowrap">
               {{ item.code }}
+            </td>
+
+            <td class="px-4 py-3 text-textLight dark:text-textDark whitespace-nowrap" *ngIf="selectedCategory === 'Vouchers'">
+              {{ item.applicatedTo === 'Package Only' ? 'Package Orders Only' : item.applicatedTo === 'Entire Value' ? 'Entire Order Value' : '--'}}
             </td>
 
             <!-- Type (promos only) -->
@@ -188,9 +193,9 @@
             </td>
 
             <!-- Last Modified By -->
-            <!-- <td class="px-4 py-3 text-left text-textLight dark:text-textDark whitespace-nowrap">
+            <td class="px-4 py-3 text-left text-textLight dark:text-textDark whitespace-nowrap">
               {{ item.modifiedBy || '--' }}
-            </td> -->
+            </td>
 
             <!-- Actions (hidden on Vouchers tab) -->
             <td class="px-3 py-3 text-center text-textLight dark:text-textDark">

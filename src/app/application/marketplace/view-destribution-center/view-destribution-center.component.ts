@@ -26,6 +26,8 @@ interface DistributionCenter {
   contact01: string;
   code2: string;
   contact02: string;
+  plotNumber: string;
+  street: string;
   city: string;
   district: string;
   province: string;
@@ -140,6 +142,8 @@ export class ViewDestributionCenterComponent implements OnInit {
       ],
       email: ['', [Validators.required, Validators.email]],
       country: ['Sri Lanka', Validators.required],
+      plotNumber: [''],
+      street: [''],
       province: ['', Validators.required],
       district: ['', Validators.required],
       city: ['', Validators.required],
@@ -234,6 +238,8 @@ export class ViewDestributionCenterComponent implements OnInit {
       longitude: data.longitude,
       email: data.email,
       country: data.country,
+      plotNumber: data.plotNumber,
+      street: data.street,
       province: data.province,
       district: data.district,
       city: data.city,

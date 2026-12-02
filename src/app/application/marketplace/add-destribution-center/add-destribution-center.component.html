@@ -17,13 +17,20 @@
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] dark:text-textDark mb-2">Distribution Centre Name
           *</label>
-        <input type="text" formControlName="name" (input)="onInputChange($event, 'centreName')"
-          (blur)="onCentreNameBlur()" [class]="
-      ' dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' 
+        <input type="text" formControlName="name" maxlength="30"
+          (beforeinput)="onLimitBeforeInput($any($event), 'name')"
+          (input)="onInputChange($event, 'centreName'); onLimitInput($event, 'name')"
+          (blur)="onCentreNameBlur(); limitHit['name'] = false" [class]="
+      ' dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 '
     " />
-        <div *ngIf="isFieldInvalid('name')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("name") }}
+        <div *ngIf="limitHit['name']; else nameErrors" class="text-red-500 text-sm mt-1">
+          Distribution Centre Name cannot exceed 30 characters
         </div>
+        <ng-template #nameErrors>
+          <div *ngIf="isFieldInvalid('name')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("name") }}
+          </div>
+        </ng-template>
       </div>
       <div class="flex-1 mb-4 md:mb-0">
         <label class="dark:text-textDark block text-sm font-medium text-[#534E4E] mb-2">Company *</label>
@@ -168,22 +175,36 @@
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
           Plot Number or Building Number *
         </label>
-        <input type="text" formControlName="plotNumber" (input)="onInputChange($event, 'text')"
+        <input type="text" formControlName="plotNumber" maxlength="50"
+          (beforeinput)="onLimitBeforeInput($any($event), 'plotNumber')"
+          (input)="onInputChange($event, 'text'); onLimitInput($event, 'plotNumber')" (blur)="limitHit['plotNumber'] = false"
           class="dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <div *ngIf="isFieldInvalid('plotNumber')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("plotNumber") }}
+        <div *ngIf="limitHit['plotNumber']; else plotNumberErrors" class="text-red-500 text-sm mt-1">
+          Plot Number or Building Number cannot exceed 50 characters
         </div>
+        <ng-template #plotNumberErrors>
+          <div *ngIf="isFieldInvalid('plotNumber')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("plotNumber") }}
+          </div>
+        </ng-template>
       </div>
 
       <div class="flex-1">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
           Street Name *
         </label>
-        <input type="text" formControlName="street" (input)="onInputChange($event, 'text')"
+        <input type="text" formControlName="street" maxlength="50"
+          (beforeinput)="onLimitBeforeInput($any($event), 'street')"
+          (input)="onInputChange($event, 'text'); onLimitInput($event, 'street')" (blur)="limitHit['street'] = false"
           class="dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
-        <div *ngIf="isFieldInvalid('street')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("street") }}
+        <div *ngIf="limitHit['street']; else streetErrors" class="text-red-500 text-sm mt-1">
+          Street Name cannot exceed 50 characters
         </div>
+        <ng-template #streetErrors>
+          <div *ngIf="isFieldInvalid('street')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("street") }}
+          </div>
+        </ng-template>
       </div>
     </div>
 

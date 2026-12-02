@@ -221,8 +221,7 @@
                   currentPage: page,
                   totalItems: totalItems
                 };
-              let i = index"           
-              class="[&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-700">
+              let i = index" class="[&>td]:border-b [&>td]:border-gray-200 dark:[&>td]:border-gray-700">
             <td
               class="sticky left-0 z-30 box-border w-[70px] min-w-[70px] max-w-[70px] border-b border-gray-200 bg-tileLight px-4 py-3 text-left text-[#000000] dark:border-gray-700 dark:bg-tileBlack dark:text-textDark shadow-[2px_0_0_0_#ffffff] dark:shadow-[2px_0_0_0_#272F45]">
               {{ (page - 1) * itemsPerPage + i + 1 }}
@@ -233,10 +232,14 @@
             </td>
             <td
               class="sticky left-[250px] z-30 box-border w-[220px] min-w-[220px] max-w-[220px] border-b border-gray-200 bg-tileLight px-4 py-3 text-left text-[#000000] dark:border-gray-700 dark:bg-tileBlack dark:text-textDark shadow-[2px_0_0_0_#ffffff] dark:shadow-[2px_0_0_0_#272F45]">
-              {{ item.centerName }}
+              <span class="block truncate" [title]="item.centerName">
+                {{ item.centerName }}
+              </span>
             </td>
-            <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark">
-              {{ item.companyName }}
+            <td class="w-[220px] min-w-[220px] max-w-[220px] px-4 py-3 text-left text-[#000000] dark:text-textDark">
+              <span class="block truncate" [title]="item.companyName">
+                {{ item.companyName }}
+              </span>
             </td>
 
             <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark">

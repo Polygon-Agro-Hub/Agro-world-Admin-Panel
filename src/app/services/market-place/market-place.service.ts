@@ -926,5 +926,16 @@ export class MarketPlaceService {
     const headers = new HttpHeaders({ Authorization: `Bearer ${this.token}` });
     return this.http.post<any>(`${this.apiUrl}market-place/check-price-list-ids/${type}`, { items }, { headers });
   }
+
+  updateCoupenStatus(id: number, status: string): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+  });
+  return this.http.patch<any>(
+    `${this.apiUrl}market-place/update-coupen-status/${id}`,
+    { status },
+    { headers }
+  );
+}
 }
 

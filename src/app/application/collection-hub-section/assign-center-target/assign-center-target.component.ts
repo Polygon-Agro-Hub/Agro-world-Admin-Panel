@@ -186,8 +186,10 @@ export class AssignCenterTargetComponent {
 
     let data = {
       id: editId,
-      qty: qty,
-      date: this.selectDate,
+      qty: this.toGrams(qty) / 1000,
+      // YYYY-MM-DD, same as the bulk save. A raw Date picked from the calendar is local
+      // midnight, which serialises to the previous day in UTC (e.g. 18:30Z in Sri Lanka).
+      date: this.formatDate(this.selectDate),
       companyCenterId: this.companyCenterId,
       grade: grade,
       varietyId: item.varietyId,
@@ -395,7 +397,20 @@ export class AssignCenterTargetComponent {
   onSubmit() {
     this.newTargetObj.companyCenterId = this.companyCenterId;
     this.newTargetObj.date = this.formatDate(this.selectDate);
-    this.newTargetObj.crop = this.assignCropsArr;
+    // Only the not-yet-assigned rows. Already-assigned rows are edited one grade at a time
+    // via the pencil/Save in the cell (PATCH), so sending them here would re-insert them.
+    this.newTargetObj.crop = this.assignCropsArr
+      .filter((crop) => crop.isNew)
+      .map((crop) => ({
+        ...crop,
+        targetA: this.toGrams(crop.targetA) / 1000,
+        targetB: this.toGrams(crop.targetB) / 1000,
+        targetC: this.toGrams(crop.targetC) / 1000,
+      }));
+
+    if (this.newTargetObj.crop.length === 0) {
+      return;
+    }
 
     Swal.fire({
       title: 'Please wait...',

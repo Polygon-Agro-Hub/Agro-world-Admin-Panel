@@ -208,8 +208,11 @@
 
             <!-- Last Modify At -->
             <td class="px-4 py-3 text-left text-textLight dark:text-textDark whitespace-nowrap">
-              {{ item.modifiedAt | date : "hh:mm a" }}<br />
-              {{ item.modifiedAt | date : "MMMM dd, y" }}
+              <ng-container *ngIf="item.modifiedAt; else noModified">
+                {{ item.modifiedAt | date : "hh:mm a" }}<br />
+                {{ item.modifiedAt | date : "MMMM dd, y" }}
+              </ng-container>
+              <ng-template #noModified>--</ng-template>
             </td>
 
             <!-- Last Modified By -->

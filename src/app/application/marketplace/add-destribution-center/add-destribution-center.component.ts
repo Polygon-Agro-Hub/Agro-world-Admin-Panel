@@ -115,7 +115,11 @@ export class AddDestributionCenterComponent implements OnInit {
       {
         name: [
           '',
-          [Validators.required, this.englishLettersOnlyValidator],
+          [
+            Validators.required,
+            Validators.maxLength(30),
+            this.englishLettersOnlyValidator,
+          ],
           [this.nameExistsValidator()],
         ],
         company: ['', Validators.required],
@@ -146,7 +150,7 @@ export class AddDestributionCenterComponent implements OnInit {
           '',
           [
             Validators.required,
-            Validators.maxLength(100),
+            Validators.maxLength(50),
             this.noWhitespaceOnlyValidator,
           ],
         ],
@@ -480,6 +484,30 @@ export class AddDestributionCenterComponent implements OnInit {
         target.value = value;
         target.dispatchEvent(new Event('input'));
       }
+    }
+  }
+
+  /** Per field: true while the user is trying to type/paste past the input's maxlength. */
+  limitHit: { [field: string]: boolean } = {};
+
+  // Fires before the character is inserted, so we can tell when maxlength blocked it
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
     }
   }
 

@@ -39,7 +39,7 @@ export interface DistributionCenterDto {
   label: string;
   fullName: string;
 }
- 
+
 export interface ShortageFinalizeItemDto {
   shortageAssignedId: number;
   shortageKg: number;
@@ -54,7 +54,7 @@ export interface ShortageFinalizeItemDto {
   distributionCenters?: DistributionCenterDto[];
   selectedDC?: DistributionCenterDto | null;
 }
- 
+
 export interface FinalizeShortagePayload {
   shortageAssignedId: number;
   comCenId: number;
@@ -80,7 +80,7 @@ export class ProcumentsService {
   private apiUrl = `${environment.API_URL}`;
   private token = this.tokenService.getToken();
 
-  constructor(private http: HttpClient, private tokenService: TokenService) {}
+  constructor(private http: HttpClient, private tokenService: TokenService) { }
 
   getRecievedOrdersQuantity(
     page: number,
@@ -184,7 +184,7 @@ export class ProcumentsService {
           () =>
             new Error(
               error.error?.message ||
-                'An error occurred while fetching marketplace items'
+              'An error occurred while fetching marketplace items'
             )
         );
       })
@@ -281,7 +281,7 @@ export class ProcumentsService {
           return {
             invNo: response.data.invNo,
             packages: response.data.packages,
-            additionalItems:response.additionalItems
+            additionalItems: response.additionalItems
           };
         } else {
           throw new Error(response.message);
@@ -293,7 +293,7 @@ export class ProcumentsService {
           () =>
             new Error(
               error.error?.message ||
-                'An error occurred while fetching order packages'
+              'An error occurred while fetching order packages'
             )
         );
       })
@@ -351,16 +351,16 @@ export class ProcumentsService {
     return this.http.get<any>(url, { headers });
   }
 
-  updateDefinePackageItemData(array: any, id:number): Observable<any> {
+  updateDefinePackageItemData(array: any, id: number): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
     });
-  
+
     const url = `${this.apiUrl}procument/update-define-package-data`;
-  
+
     // Send the array as a named field in the body
-    return this.http.post<any>(url, { definePackageItems: array, orderId:id}, { headers });
+    return this.http.post<any>(url, { definePackageItems: array, orderId: id }, { headers });
   }
 
   getExcludedItems(orderId: number): Observable<any> {
@@ -368,54 +368,54 @@ export class ProcumentsService {
       Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
     });
-  
-  
+
+
     let url = `${this.apiUrl}procument/get-excluded-items/${orderId}`;
-  
+
     return this.http.get<any>(url, { headers });
   }
-  
+
   getDistributionOrders(
-  page: number,
-  limit: number,
-  centerId: string = '',
-  deliveryDate: string = '',
-  search: string = ''
-): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+    page: number,
+    limit: number,
+    centerId: string = '',
+    deliveryDate: string = '',
+    search: string = ''
+  ): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  let url = `${this.apiUrl}procument/get-distribution-orders?page=${page}&limit=${limit}`;
+    let url = `${this.apiUrl}procument/get-distribution-orders?page=${page}&limit=${limit}`;
 
-  if (centerId) {
-    url += `&centerId=${centerId}`;
+    if (centerId) {
+      url += `&centerId=${centerId}`;
+    }
+
+    if (deliveryDate) {
+      url += `&deliveryDate=${deliveryDate}`;
+    }
+
+    if (search) {
+      url += `&search=${encodeURIComponent(search)}`;
+    }
+
+    return this.http.get<any>(url, { headers });
   }
 
-  if (deliveryDate) {
-    url += `&deliveryDate=${deliveryDate}`;
+  getAllCenters(): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/get-all-distribution-centers`;
+
+    return this.http.get<any>(url, { headers });
   }
 
-  if (search) {
-    url += `&search=${encodeURIComponent(search)}`;
-  }
-
-  return this.http.get<any>(url, { headers });
-}
-
-getAllCenters(): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
-
-  const url = `${this.apiUrl}procument/get-all-distribution-centers`;
-
-  return this.http.get<any>(url, { headers });
-}
-
-// ---------------------------------------------------------------------
+  // ---------------------------------------------------------------------
   // Shortage Finalization
   // ---------------------------------------------------------------------
 
@@ -471,66 +471,66 @@ getAllCenters(): Observable<any> {
     );
   }
 
-getShortageDetails(): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+  getShortageDetails(): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  const url = `${this.apiUrl}procument/shortage-details`;
+    const url = `${this.apiUrl}procument/shortage-details`;
 
-  return this.http.get<any>(url, { headers });
-}
-
-getShortageDetailsById(id: number | string): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
-
-  const url = `${this.apiUrl}procument/shortage-details/${id}`;
-
-  return this.http.get<any>(url, { headers });
-}
-
-assignShortage(id: number | string, data: { comCenId: number; qty: number; ceilling: number }): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
-
-  const url = `${this.apiUrl}procument/assign-shortage/${id}`;
-
-  return this.http.post<any>(url, data, { headers });
-}
-
-getShortageAssignedDetails(id: number | string): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
-
-  const url = `${this.apiUrl}procument/shortage-assigned-details/${id}`;
-
-  return this.http.get<any>(url, { headers });
-}
-
-getAllShortageAssignedDetails(date?: string): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
-
-  let url = `${this.apiUrl}procument/get-all-shortage-details`;
-
-  if (date) {
-    url += `?date=${date}`;
+    return this.http.get<any>(url, { headers });
   }
 
-  return this.http.get<any>(url, { headers });
-}
+  getShortageDetailsById(id: number | string): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-createPackingTargetLimit(tarValue: number): Observable<any> {
+    const url = `${this.apiUrl}procument/shortage-details/${id}`;
+
+    return this.http.get<any>(url, { headers });
+  }
+
+  assignShortage(id: number | string, data: { comCenId: number; qty: number; ceilling: number }): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/assign-shortage/${id}`;
+
+    return this.http.post<any>(url, data, { headers });
+  }
+
+  getShortageAssignedDetails(id: number | string): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/shortage-assigned-details/${id}`;
+
+    return this.http.get<any>(url, { headers });
+  }
+
+  getAllShortageAssignedDetails(date?: string): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    let url = `${this.apiUrl}procument/get-all-shortage-details`;
+
+    if (date) {
+      url += `?date=${date}`;
+    }
+
+    return this.http.get<any>(url, { headers });
+  }
+
+  createPackingTargetLimit(tarValue: number): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
@@ -572,42 +572,42 @@ createPackingTargetLimit(tarValue: number): Observable<any> {
   }
 
   getLoadMismatchReportsToday(date?: string): Observable<MismatchReport[]> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  let params = new HttpParams();
-  if (date) {
-    params = params.set('date', date); // format: YYYY-MM-DD
-  }
+    let params = new HttpParams();
+    if (date) {
+      params = params.set('date', date); // format: YYYY-MM-DD
+    }
 
-  const url = `${this.apiUrl}procument/get-load-mismatch-reports-today`;
+    const url = `${this.apiUrl}procument/get-load-mismatch-reports-today`;
 
-  return this.http
-    .get<{ success: boolean; total: number; data: MismatchReport[] }>(url, {
-      headers,
-      params,
-    })
-    .pipe(
-      map((response) => {
-        if (response.success) {
-          return response.data;
-        }
-        throw new Error('Failed to fetch load mismatch reports');
-      }),
-      catchError((error) => {
-        console.error('Error fetching load mismatch reports:', error);
-        return throwError(
-          () =>
-            new Error(
-              error.error?.message ||
-                'An error occurred while fetching load mismatch reports'
-            )
-        );
+    return this.http
+      .get<{ success: boolean; total: number; data: MismatchReport[] }>(url, {
+        headers,
+        params,
       })
-    );
-}
+      .pipe(
+        map((response) => {
+          if (response.success) {
+            return response.data;
+          }
+          throw new Error('Failed to fetch load mismatch reports');
+        }),
+        catchError((error) => {
+          console.error('Error fetching load mismatch reports:', error);
+          return throwError(
+            () =>
+              new Error(
+                error.error?.message ||
+                'An error occurred while fetching load mismatch reports'
+              )
+          );
+        })
+      );
+  }
 
   getTransportLoadFullDetails(loadedItemId: number | string): Observable<any> {
     const headers = new HttpHeaders({
@@ -651,71 +651,71 @@ createPackingTargetLimit(tarValue: number): Observable<any> {
   }
 
   createCrate(labelName: string, weight: number): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  // Structure the data to match the endpoint's expected format
-  const requestData = {
-    labelName: labelName,
-    weight: weight,
-  };
+    // Structure the data to match the endpoint's expected format
+    const requestData = {
+      labelName: labelName,
+      weight: weight,
+    };
 
-  return this.http
-    .post(`${this.apiUrl}procument/create-crate`, requestData, {
-      headers,
-    })
-    .pipe(
-      catchError((error) => {
-        console.error('Error in createCrate:', error);
-        return throwError(() => error);
+    return this.http
+      .post(`${this.apiUrl}procument/create-crate`, requestData, {
+        headers,
       })
-    );
-}
+      .pipe(
+        catchError((error) => {
+          console.error('Error in createCrate:', error);
+          return throwError(() => error);
+        })
+      );
+  }
 
-updateCrate(id: number, labelName: string, weight: number): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+  updateCrate(id: number, labelName: string, weight: number): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  // Structure the data to match the endpoint's expected format
-  const requestData = {
-    labelName: labelName,
-    weight: weight,
-  };
+    // Structure the data to match the endpoint's expected format
+    const requestData = {
+      labelName: labelName,
+      weight: weight,
+    };
 
-  return this.http
-    .put(`${this.apiUrl}procument/update-crate/${id}`, requestData, {
-      headers,
-    })
-    .pipe(
-      catchError((error) => {
-        console.error('Error in updateCrate:', error);
-        return throwError(() => error);
+    return this.http
+      .put(`${this.apiUrl}procument/update-crate/${id}`, requestData, {
+        headers,
       })
-    );
-}
+      .pipe(
+        catchError((error) => {
+          console.error('Error in updateCrate:', error);
+          return throwError(() => error);
+        })
+      );
+  }
 
-getCrateById(id: number): Observable<any> {
-  const headers = new HttpHeaders({
-    Authorization: `Bearer ${this.token}`,
-    'Content-Type': 'application/json',
-  });
+  getCrateById(id: number): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
 
-  return this.http
-    .get(`${this.apiUrl}procument/get-crate/${id}`, {
-      headers,
-    })
-    .pipe(
-      catchError((error) => {
-        console.error('Error in getCrateById:', error);
-        return throwError(() => error);
+    return this.http
+      .get(`${this.apiUrl}procument/get-crate/${id}`, {
+        headers,
       })
-    );
-}
-  
+      .pipe(
+        catchError((error) => {
+          console.error('Error in getCrateById:', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
   getManageContainerSizes(): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
@@ -750,7 +750,7 @@ getCrateById(id: number): Observable<any> {
     return this.http.put<any>(url, { orderedIds }, { headers });
   }
 
-    getAllOrders(
+  getAllOrders(
     page: number,
     limit: number,
     status: string = '',
@@ -799,6 +799,29 @@ getCrateById(id: number): Observable<any> {
     const url = `${this.apiUrl}procument/download-orders`;
 
     return this.http.get(url, { headers, params, responseType: 'blob' });
+  }
+
+  getCollectionEndShift(date: string): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const params = new HttpParams().set('date', date);
+    const url = `${this.apiUrl}procument/get-end-collection-shift`;
+
+    return this.http.get<any>(url, { headers, params });
+  }
+
+  endCollectionShift(date: string, ids: number[]): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/end-collection-shift`;
+
+    return this.http.post<any>(url, { date, ids }, { headers });
   }
 }
 

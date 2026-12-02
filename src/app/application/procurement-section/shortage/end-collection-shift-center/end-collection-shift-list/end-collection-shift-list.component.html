@@ -1,0 +1,57 @@
+<!-- Centre Cards -->
+<div class="flex flex-col gap-3 p-4">
+    <div *ngFor="let shift of shifts" class="flex flex-col gap-2">
+        <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4 flex flex-col gap-3"
+            [ngClass]="isReady(shift) ? 'bg-white dark:bg-tileBlack' : 'bg-[#FAFAFA] dark:bg-tileBlack'">
+
+            <div class="flex items-center gap-3">
+                <span class="text-[12px] font-[700] px-2 py-0.5 rounded border"
+                    [ngClass]="isReady(shift) ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]' : 'bg-[#E2E8F0] text-[#475569] border-[#CBD5E1]'">
+                    {{ shift.regCode }}
+                </span>
+                <h3 class="text-[16px] font-[700] m-0"
+                    [ngClass]="isReady(shift) ? 'text-[#000000] dark:text-textDark' : 'text-[#334155] dark:text-textDark'">
+                    {{ shift.centerName }}
+                </h3>
+
+                <span *ngIf="isReady(shift)"
+                    class="flex items-center text-[11px] font-[600] text-[#065F46] bg-[#D1FAE5] px-2 py-0.5 rounded-full border border-green-100">
+                    <span class="w-1.5 h-1.5 bg-[#10B981] rounded-full mr-1.5"></span>
+                    Ready for Closure
+                </span>
+                <span *ngIf="!isReady(shift)"
+                    class="flex items-center text-[11px] font-[600] text-[#92400E] bg-[#FEF3C7] px-2 py-0.5 rounded-full border border-yellow-100">
+                    <span class="w-1.5 h-1.5 bg-[#F59E0B] rounded-full mr-1.5"></span>
+                    Closure Pending
+                </span>
+            </div>
+
+            <!-- Ready: requester details -->
+            <div *ngIf="isReady(shift)" class="flex flex-wrap items-center gap-6 text-xs text-gray-500 dark:text-gray-400">
+                <span *ngIf="shift.empId || shift.officerName" class="flex items-center gap-1.5 font-[700] text-[12px]">
+                    <i class="fa-regular fa-user"></i>
+                    <span class="text-[#64748B]">Requested By :</span>
+                    <span class="text-[#334155] dark:text-textDark">
+                        {{ shift.empId }}<ng-container *ngIf="shift.empId && shift.officerName"> - </ng-container>{{ shift.officerName }}
+                    </span>
+                </span>
+                <span *ngIf="shift.reqAt" class="flex items-center gap-1.5 font-[700] text-[12px]">
+                    <i class="fa-regular fa-user"></i>
+                    <span class="text-[#64748B]">Requested At :</span>
+                    <span class="text-[#334155] dark:text-textDark">
+                        {{ shift.reqAt | date: 'hh:mm a' }} |
+                        {{ dayWithSuffix(shift.reqAt).day }}<sup>{{ dayWithSuffix(shift.reqAt).suffix }}</sup>
+                        {{ shift.reqAt | date: 'MMMM yyyy' }}
+                    </span>
+                </span>
+            </div>
+        </div>
+
+        <!-- Pending: info banner below the centre card -->
+        <div *ngIf="!isReady(shift)"
+            class="bg-[#F0F9FF] dark:bg-transparent text-[#0369A1] dark:text-blue-300 text-[12px] font-[700] px-4 py-3 rounded-lg flex items-center gap-2 border border-[#BAE6FDCC] dark:border-blue-900">
+            <i class="fa-solid fa-circle-info text-[#0284C7]"></i>
+            The {{ shift.centerName }} hasn't requested shift closure yet.
+        </div>
+    </div>
+</div>

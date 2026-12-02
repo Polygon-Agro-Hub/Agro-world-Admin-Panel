@@ -127,7 +127,7 @@
     />
   </div>
 
-  <div *ngIf="checkDelete" class="flex flex-col items-start">
+  <!-- <div *ngIf="checkDelete" class="flex flex-col items-start">
     <button
       (click)="deleteAllCoupon()"
       class="border border-[#D16D6A] border-spacing-1 rounded-lg px-2 py-1 transition duration-300 ease-in-out w-36"
@@ -137,7 +137,7 @@
         <p class="text-[#D16D6A] ml-3">Delete All</p>
       </div>
     </button>
-  </div>
+  </div> -->
 
   <div *ngIf="hasData" class="overflow-x-auto">
     <table
@@ -145,7 +145,7 @@
     >
       <thead>
         <tr>
-          <th *ngIf="permissionService.hasPermission('Delete coupon') || tokenService.getUserDetails().role === '1'"
+          <!-- <th *ngIf="permissionService.hasPermission('Delete coupon') || tokenService.getUserDetails().role === '1'"
             class="py-3 font-normal text-textLight dark:text-textDark text-left"
           >
             <input
@@ -154,7 +154,7 @@
               [(ngModel)]="checkDelete"
               [value]="true"
             />
-          </th>
+          </th> -->
           <th
             class="py-3 font-normal text-textLight dark:text-textDark text-left"
           >
@@ -200,7 +200,7 @@
           "
           class="border-b border-gray-200 dark:border-[#4B555A]"
         >
-          <td *ngIf="permissionService.hasPermission('Delete coupon') || tokenService.getUserDetails().role === '1'" class="py-3 text-textLight dark:text-textDark"></td>
+          <!-- <td *ngIf="permissionService.hasPermission('Delete coupon') || tokenService.getUserDetails().role === '1'" class="py-3 text-textLight dark:text-textDark"></td> -->
           <td class="py-3 text-textLight dark:text-textDark">
             {{ item.code }}
           </td>

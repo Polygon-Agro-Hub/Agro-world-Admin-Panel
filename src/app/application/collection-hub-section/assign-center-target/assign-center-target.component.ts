@@ -526,24 +526,37 @@ export class AssignCenterTargetComponent {
     }
   }
 
+  /**
+   * kg -> whole grams. Targets have max 3 decimals, so comparing in integer grams
+   * avoids JS floating-point errors (e.g. 0.003 + 2.123 + 0.656 = 2.7820000000000005,
+   * which would wrongly exceed a remaining of 2.782).
+   */
+  private toGrams(value: number | string | null | undefined): number {
+    return Math.round((Number(value) || 0) * 1000);
+  }
+
   isQtyExceeded(item: AssignCrops): boolean {
+    const remaining = this.toGrams(item.remaining);
+
     if (item.isNew) {
       const total =
-        (item.targetA || 0) + (item.targetB || 0) + (item.targetC || 0);
-      return total > item.remaining;
+        this.toGrams(item.targetA) +
+        this.toGrams(item.targetB) +
+        this.toGrams(item.targetC);
+      return total > remaining;
     }
 
     const addedA = item.editingA
-      ? (item.targetA || 0) - (item.preValueA || 0)
+      ? this.toGrams(item.targetA) - this.toGrams(item.preValueA)
       : 0;
     const addedB = item.editingB
-      ? (item.targetB || 0) - (item.preValueB || 0)
+      ? this.toGrams(item.targetB) - this.toGrams(item.preValueB)
       : 0;
     const addedC = item.editingC
-      ? (item.targetC || 0) - (item.preValueC || 0)
+      ? this.toGrams(item.targetC) - this.toGrams(item.preValueC)
       : 0;
 
-    return addedA + addedB + addedC > item.remaining;
+    return addedA + addedB + addedC > remaining;
   }
 
   maxQty(item: AssignCrops): number {

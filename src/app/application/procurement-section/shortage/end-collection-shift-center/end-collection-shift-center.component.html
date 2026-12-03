@@ -1,0 +1,77 @@
+<app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+
+<div class="min-h-max">
+    <button class="mb-5 text-textLight dark:text-textDark" (click)="goBack()">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+    </button>
+
+    <div class="bg-white dark:bg-tileBlack rounded-lg shadow-sm overflow-hidden min-h-[80vh]">
+
+        <div class="px-7 py-5 border-b-2 border-gray-100 dark:border-gray-700">
+            <h2 class="text-[18px] font-[600] text-[#000000] dark:text-textDark m-0">
+                End Collection Shift for Centres
+            </h2>
+        </div>
+
+        <div class="mx-6 my-4 rounded-xl border border-gray-100 dark:border-gray-700">
+            <!-- Top Action Bar -->
+            <div
+                class="bg-[#F8FAFC80] dark:bg-transparent flex flex-row flex-wrap justify-end items-center gap-3 px-4 py-6 rounded-t-xl border-b border-gray-100 dark:border-gray-700">
+
+                <!-- Date Label (always today) -->
+                <div
+                    class="flex items-center gap-2 h-8 px-3 border border-[#E2E8F0] dark:border-gray-600 bg-white dark:bg-[#272F45] rounded-md">
+                    <i class="fa-solid fa-calendar text-[12px] text-black dark:text-textDark"></i>
+                    <span class="whitespace-nowrap text-[12px] font-[700] text-[#334155] dark:text-textDark">
+                        Collection Shortage Date: {{ today | date: 'yyyy/MM/dd' }}
+                    </span>
+                </div>
+
+                <!-- Refresh Button -->
+                <button type="button"
+                    class="flex items-center h-8 border border-gray-300 bg-white px-3 rounded-md text-[12px] font-[700] text-[#334155] hover:bg-gray-50 transition-colors duration-200"
+                    (click)="refresh()">
+                    <i class="pi pi-sync mr-2 text-[12px] text-[#94A3B8]"></i>
+                    Refresh
+                </button>
+
+                <!-- Shift Ended -->
+                <button *ngIf="status === 'SHIFT_ENDED'; else endShiftBtn" type="button" disabled
+                    class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] bg-[#2BC4A5] cursor-default shadow-md">
+                    Shift Ended
+                    <i class="fa-solid fa-check ml-2 text-[12px]"></i>
+                </button>
+
+                <!-- End Shift Button -->
+                <ng-template #endShiftBtn>
+                    <button type="button" [disabled]="!canEndShift"
+                        class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] transition-colors duration-200 shadow-md"
+                        [ngClass]="canEndShift ? 'bg-[#3E78C2] hover:bg-[#2f63a6]' : 'bg-[#C1C1C1] cursor-not-allowed'"
+                        (click)="confirmEndShift()">
+                        End Shift
+                        <i class="fa-solid fa-chevron-right ml-2 text-[10px]"></i>
+                    </button>
+                </ng-template>
+            </div>
+
+            <ng-container *ngIf="hasLoaded">
+                <!-- Open shifts -->
+                <app-end-collection-shift-list *ngIf="status === 'OPEN'" [shifts]="shiftsArr">
+                </app-end-collection-shift-list>
+
+                <!-- Shift ended: show today's shortages -->
+                <app-shortage-today *ngIf="status === 'SHIFT_ENDED'" [embedded]="true"></app-shortage-today>
+
+                <!-- No shifts for the date -->
+                <div *ngIf="status === 'NO_SHIFTS'" class="flex flex-col justify-center items-center min-h-[300px]">
+                    <p class="text-[14px] text-[#494949] dark:text-textDark mb-4">
+                        --No Centre Target Assigned for Today--
+                    </p>
+                    <img src="assets/images/NoData.png" alt="No Data" class="w-12 h-12" />
+                </div>
+            </ng-container>
+        </div>
+
+    </div>
+</div>

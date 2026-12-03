@@ -9,6 +9,8 @@ import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loa
 import { ProcumentsService } from '../../../services/procuments/procuments.service'; // <-- your service
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
 import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
+import { PermissionService } from '../../../services/roles-permission/permission.service';
+import { TokenService } from '../../../services/token/services/token.service';
 
 interface AllOrder {
   id: number;
@@ -24,6 +26,7 @@ interface AllOrder {
   paymentMethod: string | null;
   moneyPaid: number;
   amount: number;
+  total: number;
   status: string;
   qrCode: string;
   orderdDate: Date; // spelled this way in the API response
@@ -68,6 +71,7 @@ export class ViewAllOrdersComponent implements OnInit {
   showDownloadModal = false;
   dlOrderedFrom: Date | null = null;
   dlOrderedTo: Date | null = null;
+  readonly today: Date = new Date();
   dlScheduledFrom: Date | null = null;
   dlScheduledTo: Date | null = null;
   dlConfirmation = '';
@@ -101,7 +105,9 @@ export class ViewAllOrdersComponent implements OnInit {
     private procumentsSrv: ProcumentsService,
     private finalInvoiceService: FinalinvoiceService,
     private postInvoiceService: PostinvoiceService,
-  ) {}
+    public permissionService: PermissionService,
+    public tokenService: TokenService,
+  ) { }
 
   ngOnInit(): void {
     this.fetchAllOrders();
@@ -211,7 +217,7 @@ export class ViewAllOrdersComponent implements OnInit {
   }
 
   confirmDownload() {
-     if (!this.isDownloadFormValid) return;
+    if (!this.isDownloadFormValid) return;
     const filters = {
       orderedFrom: this.toYmd(this.dlOrderedFrom),
       orderedTo: this.toYmd(this.dlOrderedTo),
@@ -226,7 +232,7 @@ export class ViewAllOrdersComponent implements OnInit {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `All Orders ordered between ${filters.orderedFrom} - ${filters.orderedTo}.xlsx`;
+        link.download = `All Orders ordered between ${filters.orderedFrom} - ${filters.orderedTo}_${filters.confirmation}.xlsx`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -294,6 +300,15 @@ export class ViewAllOrdersComponent implements OnInit {
     return isConfirmed || (isPackage && isFinalized);
   }
 
+  // True when credit alone covers the full order total (no cash/card paid),
+  // in which case only the Credit Paid pill is shown.
+  isCreditOnly(item: AllOrder): boolean {
+    const credit = Number(item.creditPaid) || 0;
+    const money = Number(item.moneyPaid) || 0;
+    const total = Number(item.total) || 0;
+    return credit > 0 && money === 0 && Math.abs(credit - total) < 0.01;
+  }
+
   downloadQRCode(item: AllOrder) {
     if (!item.qrCode) return;
     const fileName = `QR_${item.invNo}.png`;
@@ -319,7 +334,7 @@ export class ViewAllOrdersComponent implements OnInit {
       });
   }
 
-    get isDownloadFormValid(): boolean {
+  get isDownloadFormValid(): boolean {
     return !!(
       this.dlOrderedFrom &&
       this.dlOrderedTo &&

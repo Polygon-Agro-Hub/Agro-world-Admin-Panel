@@ -78,6 +78,7 @@ export class EditDistributionCentreComponent implements OnInit {
   companyOptions: { label: string; value: number }[] = [];
   provinceOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
+  limitHit: { [field: string]: boolean } = {};
 
   isLoadingregcode: boolean = false;
   private updatingDropdowns = false;
@@ -1555,6 +1556,26 @@ export class EditDistributionCentreComponent implements OnInit {
 
   navigatePath(path: string) {
     this.router.navigate([path]);
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
+    }
+  }
+
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
   }
 }
 

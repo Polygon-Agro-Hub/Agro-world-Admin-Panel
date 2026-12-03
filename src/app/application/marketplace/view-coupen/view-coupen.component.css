@@ -159,3 +159,16 @@
   height: 1.0rem !important;
   line-height: 1.0rem !important;
 }
+
+/* Dropdown selected value + placeholder text in dark mode */
+::ng-deep .dark .p-dropdown .p-dropdown-label,
+::ng-deep .dark .p-dropdown .p-dropdown-label.p-placeholder,
+::ng-deep .dark .p-dropdown .p-inputtext {
+  color: #B1B1B1 !important;
+}
+
+/* Dropdown arrow and clear icon in dark mode */
+::ng-deep .dark .p-dropdown .p-dropdown-trigger,
+::ng-deep .dark .p-dropdown .p-dropdown-clear {
+  color: #B1B1B1 !important;
+}

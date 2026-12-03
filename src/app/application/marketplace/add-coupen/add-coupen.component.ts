@@ -95,7 +95,7 @@ export class AddCoupenComponent {
       this.coupenObj.code = '';
       this.coupenObj.type = 'Percentage';
       this.coupenObj.percentage = null!;
-      this.coupenObj.status = 'Enabled';
+      this.coupenObj.status = 'Disabled';
       this.coupenObj.applicatedTo = 'Package Orders Only';
     } else {
       this.coupenObj.status = 'Disabled';
@@ -108,8 +108,15 @@ export class AddCoupenComponent {
 
   onInitialCodeInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const value = input.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 4);
-    input.value = value;
+    const caret = input.selectionStart;
+    const value = input.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4);
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.min(caret, value.length);
+        input.setSelectionRange(pos, pos);
+      }
+    }
     this.coupenObj.initialCode = value;
     this.voucherErrors.initialCode = '';
   }
@@ -165,7 +172,7 @@ export class AddCoupenComponent {
     const payload: any = {
       category: 'Voucher',
       applicatedTo: c.applicatedTo,
-      initialCode: c.initialCode,
+      initialCode: c.initialCode.toUpperCase(),
       generationCount: Number(c.generationCount),
       allowCount: Number(c.allowCount),
       fixDiscount: Number(c.fixDiscount),
@@ -180,7 +187,7 @@ export class AddCoupenComponent {
 
   private buildPromoPayload() {
     const { initialCode, generationCount, allowCount, applicatedTo, ...promo } = this.coupenObj;
-    return { ...promo, category: 'Promo' };
+    return { ...promo, code: (promo.code || '').toUpperCase(), category: 'Promo' };
   }
 
   private submitVoucher(): void {
@@ -557,12 +564,18 @@ export class AddCoupenComponent {
 
   onCodeInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const trimmedValue = input.value.trimStart();
+    const caret = input.selectionStart;
+    const removed = input.value.length - input.value.trimStart().length;
+    const value = input.value.trimStart().toUpperCase();
 
-    if (input.value !== trimmedValue) {
-      input.value = trimmedValue;
-      this.coupenObj.code = trimmedValue;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
     }
+    this.coupenObj.code = value;
   }
 
   DateConverter(date: any): Date {

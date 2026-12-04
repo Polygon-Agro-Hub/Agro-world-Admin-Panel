@@ -18,7 +18,7 @@
   <!-- Category tabs -->
   <div class="flex gap-3 px-12 py-4 border-b border-gray-200 dark:border-[#4B555A]">
     <button type="button" (click)="switchCategory('Promos')"
-      class="px-5 py-1 rounded-full border text-sm flex items-center gap-2" [ngClass]="
+      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
         selectedCategory === 'Promos'
           ? 'border-[#3B5BFF] text-[#3B5BFF]'
           : 'border-gray-400 text-gray-600 dark:text-textDark'
@@ -27,7 +27,7 @@
       Promos
     </button>
     <button type="button" (click)="switchCategory('Vouchers')"
-      class="px-5 py-1 rounded-full border text-sm flex items-center gap-2" [ngClass]="
+      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
         selectedCategory === 'Vouchers'
           ? 'border-[#3B5BFF] text-[#3B5BFF]'
           : 'border-gray-400 text-gray-600 dark:text-textDark'
@@ -60,7 +60,8 @@
         </div>
         <div>
           <div class="flex items-center rounded-full bg-gray-100 dark:bg-[#272F45] px-4 py-2 w-80">
-            <input type="text" placeholder="Search by Code" class="bg-transparent outline-none w-full text-gray-600"
+            <input type="text" placeholder="Search by Code"
+              class="bg-transparent outline-none w-full text-gray-600 dark:text-textDark dark:placeholder:text-[#B1B1B1]"
               [(ngModel)]="searchText" (input)="onSearchInput($event)" (keydown.enter)="searchCode()" />
             <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2"
               (click)="searchCode()">
@@ -175,26 +176,27 @@
                 *ngIf="permissionService.hasPermission('Edit coupon') || tokenService.getUserDetails().role === '1'; else statusOnly">
                 <button *ngIf="item.status === 'Enabled'" type="button" (click)="toggleStatus(item)"
                   title="Click to disable"
-                  class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg w-full hover:opacity-80">
+                  class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
                   {{ item.status }}
                 </button>
                 <button *ngIf="item.status === 'Disabled'" type="button" (click)="toggleStatus(item)"
                   title="Click to enable"
-                  class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg w-full hover:opacity-80">
+                  class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
                   {{ item.status }}
                 </button>
-                <div *ngIf="item.status === 'Finished'" class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg">
+                <div *ngIf="item.status === 'Finished'"
+                  class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">
                   {{ item.status }}
                 </div>
               </ng-container>
 
               <ng-template #statusOnly>
-                <div *ngIf="item.status === 'Enabled'" class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg">{{
-                  item.status }}</div>
-                <div *ngIf="item.status === 'Finished'" class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg">{{
-                  item.status }}</div>
-                <div *ngIf="item.status === 'Disabled'" class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg">{{
-                  item.status }}</div>
+                <div *ngIf="item.status === 'Enabled'"
+                  class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                <div *ngIf="item.status === 'Finished'"
+                  class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                <div *ngIf="item.status === 'Disabled'"
+                  class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
               </ng-template>
             </td>
 

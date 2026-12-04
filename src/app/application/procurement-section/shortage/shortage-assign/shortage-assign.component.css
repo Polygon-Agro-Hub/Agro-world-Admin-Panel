@@ -357,3 +357,8 @@ input[type="date"]:valid::before {
   font-weight: inherit;
   font-size: inherit;
 }
+
+:host-context(.dark) ::ng-deep .shortage-centre-dropdown {
+  background-color: transparent !important;
+  border-color: #4b5563;
+}

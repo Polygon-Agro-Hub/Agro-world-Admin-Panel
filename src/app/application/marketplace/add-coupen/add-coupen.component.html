@@ -100,7 +100,7 @@
               placeholder="Enter Code Here"
               (input)="onInitialCodeInput($event)"
               [class.border-red-500]="voucherErrors.initialCode"
-              class="mt-2 block w-full p-2.5 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack"
+              class="mt-2 block w-full p-2.5 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack uppercase placeholder:normal-case"
             />
             <div
               *ngIf="voucherErrors.initialCode"
@@ -197,7 +197,7 @@
               #codeInput="ngModel"
               required
               (input)="onCodeInput($event)"
-              class="mt-1 block w-full p-2 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack"
+              class="mt-1 block w-full p-2 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack uppercase"
             />
             <!-- <div *ngIf="codeInput.touched && codeInput.errors?.['required']" class="text-red-500 text-sm mt-1">
           Code is required.

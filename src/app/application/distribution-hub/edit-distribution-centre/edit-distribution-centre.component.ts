@@ -78,6 +78,7 @@ export class EditDistributionCentreComponent implements OnInit {
   companyOptions: { label: string; value: number }[] = [];
   provinceOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
+  limitHit: { [field: string]: boolean } = {};
 
   isLoadingregcode: boolean = false;
   private updatingDropdowns = false;
@@ -344,7 +345,7 @@ export class EditDistributionCentreComponent implements OnInit {
   initializeForm(): void {
     this.distributionForm = this.fb.group(
       {
-        name: ['', Validators.required], // Removed lettersOnlyValidator - now allows numbers and special characters
+        name: ['', [Validators.required, Validators.maxLength(30)]], // Removed lettersOnlyValidator - now allows numbers and special characters
         company: ['', Validators.required],
         contact1Code: ['+94', Validators.required],
         contact1: [
@@ -400,7 +401,7 @@ export class EditDistributionCentreComponent implements OnInit {
           '',
           [
             Validators.required,
-            Validators.maxLength(100),
+            Validators.maxLength(50),
             this.noWhitespaceOnlyValidator,
           ],
         ],
@@ -850,7 +851,12 @@ export class EditDistributionCentreComponent implements OnInit {
     const missingFields: string[] = [];
 
     // Check required fields
-    if (this.distributionForm.get('name')?.invalid) {
+    const nameControl = this.distributionForm.get('name');
+    if (nameControl?.errors?.['maxlength']) {
+      missingFields.push(
+        `Distribution Centre Name - Cannot exceed ${nameControl.errors['maxlength'].requiredLength} characters`,
+      );
+    } else if (nameControl?.invalid) {
       missingFields.push('Distribution Centre Name is Required');
     }
 
@@ -1555,6 +1561,26 @@ export class EditDistributionCentreComponent implements OnInit {
 
   navigatePath(path: string) {
     this.router.navigate([path]);
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
+    }
+  }
+
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
   }
 }
 

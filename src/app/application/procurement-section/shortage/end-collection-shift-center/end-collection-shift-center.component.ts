@@ -75,29 +75,30 @@ export class EndCollectionShiftCenterComponent implements OnInit {
   }
 
   confirmEndShift(): void {
-    if (!this.canEndShift) return;
+  if (!this.canEndShift) return;
 
-    Swal.fire({
-      title: 'Collection Shift Closure Confirmation',
-      html: 'Are you sure you want to close the shift?<br>This action will end your current collection shift.',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Close',
-      cancelButtonText: 'No, Go Back',
-      confirmButtonColor: '#3980C0',
-      cancelButtonColor: '#74788D',
-      reverseButtons: true,
-      customClass: {
-        popup: 'bg-white dark:bg-tileBlack text-black dark:text-white rounded-2xl pt-2',
-        title: 'font-semibold text-lg',
-        confirmButton: 'px-10 py-2 rounded-md',
-        cancelButton: 'px-10 py-2 rounded-md',
-      },
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.endShift();
-      }
-    });
-  }
+  Swal.fire({
+    title: 'Collection Shift Closure Confirmation',
+    html: 'Are you sure you want to close the shift?<br>This action will end your current collection shift.',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, Close',
+    cancelButtonText: 'No, Go Back',
+    confirmButtonColor: '#3980C0',
+    cancelButtonColor: '#74788D',
+    reverseButtons: true,
+    customClass: {
+      popup: 'bg-white dark:bg-tileBlack text-black dark:text-white rounded-2xl pt-2',
+      title: 'font-[600] tracking-wide text-lg',
+      htmlContainer: 'tracking-wide',
+      confirmButton: 'px-10 py-2 rounded-md font-[600] tracking-wide',
+      cancelButton: 'px-10 py-2 rounded-md font-[600] tracking-wide',
+    },
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.endShift();
+    }
+  });
+}
 
   private endShift(): void {
     const ids = this.shiftsArr.map((s) => s.id);

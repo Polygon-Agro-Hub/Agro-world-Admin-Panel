@@ -132,31 +132,33 @@ export class MarketPlaceService {
   }
 
   getAllCoupen(
-    page: number = 1,
-    limit: number = 10,
-    status: any,
-    types: any,
-    search: string
-  ): Observable<any> {
+  page: number = 1,
+  limit: number = 10,
+  category: string,
+  status: any,
+  types: any,
+  search: string
+): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+  });
 
-    const headers = new HttpHeaders({
-      Authorization: `Bearer ${this.token}`,
-    });
-    let url = `${this.apiUrl}market-place/get-all-coupen?page=${page}&limit=${limit}`;
+  let url = `${this.apiUrl}market-place/get-all-coupen?page=${page}&limit=${limit}&category=${category}`;
 
-    if (status) {
-      url += `&status=${status}`;
-    }
-
-    if (types) {
-      url += `&types=${types}`;
-    }
-
-    if (search) {
-      url += `&searchText=${search}`;
-    }
-    return this.http.get<any>(url, { headers });
+  if (status) {
+    url += `&status=${status}`;
   }
+
+  if (types) {
+    url += `&types=${types}`;
+  }
+
+  if (search) {
+    url += `&searchText=${encodeURIComponent(search)}`;
+  }
+
+  return this.http.get<any>(url, { headers });
+}
 
   deleteCoupenById(id: number): Observable<any> {
     const headers = new HttpHeaders({
@@ -924,5 +926,16 @@ export class MarketPlaceService {
     const headers = new HttpHeaders({ Authorization: `Bearer ${this.token}` });
     return this.http.post<any>(`${this.apiUrl}market-place/check-price-list-ids/${type}`, { items }, { headers });
   }
+
+  updateCoupenStatus(id: number, status: string): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+  });
+  return this.http.patch<any>(
+    `${this.apiUrl}market-place/update-coupen-status/${id}`,
+    { status },
+    { headers }
+  );
+}
 }
 

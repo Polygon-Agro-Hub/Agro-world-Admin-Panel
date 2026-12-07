@@ -145,7 +145,8 @@
             <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark whitespace-nowrap">
               {{ item.regCode }}
             </td>
-            <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark">
+            <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark max-w-[200px] truncate"
+              [title]="item.centerName">
               {{ item.centerName }}
             </td>
             <!-- <td class="px-4 py-3 text-left text-[#000000] dark:text-textDark">

@@ -60,6 +60,35 @@
         <ng-container *ngIf="coupenObj.category === 'Voucher'">
           <div class="mb-8">
             <label class="text-[#534E4E] dark:text-textDark"
+              >Applicable To *</label
+            >
+            <div class="mt-2">
+              <p-dropdown
+                id="applicatedTo"
+                name="applicatedTo"
+                [options]="applicatedToOptions"
+                optionLabel="label"
+                optionValue="value"
+                [(ngModel)]="coupenObj.applicatedTo"
+                (onChange)="voucherErrors.applicatedTo = ''"
+                [showClear]="false"
+                placeholder="Select Applicable To"
+                styleClass="w-full"
+                panelStyleClass="custom-dropdown-panel"
+                class="block w-full p-dropdown-custom"
+              >
+              </p-dropdown>
+            </div>
+            <div
+              *ngIf="voucherErrors.applicatedTo"
+              class="text-red-500 text-sm mt-1"
+            >
+              {{ voucherErrors.applicatedTo }}
+            </div>
+          </div>
+
+          <div class="mb-8">
+            <label class="text-[#534E4E] dark:text-textDark"
               >Initial Code (Maximum 4 Characters) *</label
             >
             <input
@@ -71,7 +100,7 @@
               placeholder="Enter Code Here"
               (input)="onInitialCodeInput($event)"
               [class.border-red-500]="voucherErrors.initialCode"
-              class="mt-2 block w-full p-2.5 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack"
+              class="mt-2 block w-full p-2.5 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack uppercase placeholder:normal-case"
             />
             <div
               *ngIf="voucherErrors.initialCode"
@@ -168,7 +197,7 @@
               #codeInput="ngModel"
               required
               (input)="onCodeInput($event)"
-              class="mt-1 block w-full p-2 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack"
+              class="mt-1 block w-full p-2 border border-gray-300 rounded-md text-textLight dark:text-textDark bg-tileLight dark:bg-tileBlack uppercase"
             />
             <!-- <div *ngIf="codeInput.touched && codeInput.errors?.['required']" class="text-red-500 text-sm mt-1">
           Code is required.

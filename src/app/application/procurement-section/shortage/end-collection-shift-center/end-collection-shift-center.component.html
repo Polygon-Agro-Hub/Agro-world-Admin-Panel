@@ -9,9 +9,9 @@
     <div class="bg-white dark:bg-tileBlack rounded-lg shadow-sm overflow-hidden min-h-[80vh]">
 
         <div class="px-7 py-5 border-b-2 border-gray-100 dark:border-gray-700">
-            <h2 class="text-[18px] font-[600] text-[#000000] dark:text-textDark m-0">
-                End Collection Shift for Centres
-            </h2>
+           <h2 class="font-['Inter',sans-serif] font-semibold text-[18px] tracking-wide text-[#000000] dark:text-textDark m-0">
+    End Collection Shift for Centres
+</h2>
         </div>
 
         <div class="mx-6 my-4 rounded-xl border border-gray-100 dark:border-gray-700">
@@ -23,14 +23,15 @@
                 <div
                     class="flex items-center gap-2 h-8 px-3 border border-[#E2E8F0] dark:border-gray-600 bg-white dark:bg-[#272F45] rounded-md">
                     <i class="fa-solid fa-calendar text-[12px] text-black dark:text-textDark"></i>
-                    <span class="whitespace-nowrap text-[12px] font-[700] text-[#334155] dark:text-textDark">
+                    <span
+                        class="font-['Inter',sans-serif] whitespace-nowrap text-[12px] font-[600] tracking-wide text-[#334155] dark:text-textDark">
                         Collection Shortage Date: {{ today | date: 'yyyy/MM/dd' }}
                     </span>
                 </div>
 
                 <!-- Refresh Button -->
                 <button type="button"
-                    class="flex items-center h-8 border border-gray-300 bg-white px-3 rounded-md text-[12px] font-[700] text-[#334155] hover:bg-gray-50 transition-colors duration-200"
+                    class="font-['Inter',sans-serif] flex items-center h-8 border border-gray-300 bg-white px-3 rounded-md text-[12px] font-[600] tracking-wide text-[#334155] hover:bg-gray-50 transition-colors duration-200"
                     (click)="refresh()">
                     <i class="pi pi-sync mr-2 text-[12px] text-[#94A3B8]"></i>
                     Refresh
@@ -38,7 +39,7 @@
 
                 <!-- Shift Ended -->
                 <button *ngIf="status === 'SHIFT_ENDED'; else endShiftBtn" type="button" disabled
-                    class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] bg-[#2BC4A5] cursor-default shadow-md">
+                    class="font-['Inter',sans-serif] flex items-center h-10 px-5 rounded-md text-[14px] font-bold tracking-wide text-[#FFFFFF] bg-[#2BC4A5] cursor-default shadow-md">
                     Shift Ended
                     <i class="fa-solid fa-check ml-2 text-[12px]"></i>
                 </button>
@@ -46,7 +47,7 @@
                 <!-- End Shift Button -->
                 <ng-template #endShiftBtn>
                     <button type="button" [disabled]="!canEndShift"
-                        class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] transition-colors duration-200 shadow-md"
+                        class="font-['Inter',sans-serif] flex items-center h-10 px-5 rounded-md text-[14px] font-bold tracking-wide text-[#FFFFFF] transition-colors duration-200 shadow-md"
                         [ngClass]="canEndShift ? 'bg-[#3E78C2] hover:bg-[#2f63a6]' : 'bg-[#C1C1C1] cursor-not-allowed'"
                         (click)="confirmEndShift()">
                         End Shift

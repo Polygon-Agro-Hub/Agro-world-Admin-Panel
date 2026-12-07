@@ -36,9 +36,9 @@
                     Refresh
                 </button>
 
-                <!-- Shift Ended (all shifts for the date are closed) -->
+                <!-- Shift Ended -->
                 <button *ngIf="status === 'SHIFT_ENDED'; else endShiftBtn" type="button" disabled
-                    class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] bg-[#2BC4A5] cursor-default">
+                    class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] bg-[#2BC4A5] cursor-default shadow-md">
                     Shift Ended
                     <i class="fa-solid fa-check ml-2 text-[12px]"></i>
                 </button>
@@ -46,7 +46,7 @@
                 <!-- End Shift Button -->
                 <ng-template #endShiftBtn>
                     <button type="button" [disabled]="!canEndShift"
-                        class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] transition-colors duration-200"
+                        class="flex items-center h-10 px-5 rounded-md text-[14px] font-[700] text-[#FFFFFF] transition-colors duration-200 shadow-md"
                         [ngClass]="canEndShift ? 'bg-[#3E78C2] hover:bg-[#2f63a6]' : 'bg-[#C1C1C1] cursor-not-allowed'"
                         (click)="confirmEndShift()">
                         End Shift

@@ -72,13 +72,13 @@ export class AddDestributionCenterComponent implements OnInit {
   provinces: string[] = [
     'Central',
     'Eastern',
-    'Northern',
-    'Southern',
-    'Western',
-    'North Western',
     'North Central',
-    'Uva',
+    'North Western',
+    'Northern',
     'Sabaragamuwa',
+    'Southern',
+    'Uva',
+    'Western',
   ];
 
   districtsMap: { [key: string]: string[] } = {
@@ -99,7 +99,7 @@ export class AddDestributionCenterComponent implements OnInit {
     private distributionService: DestributionService,
     private emailValidationService: EmailvalidationsService,
     private location: Location,
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.initializeForm();
@@ -115,7 +115,11 @@ export class AddDestributionCenterComponent implements OnInit {
       {
         name: [
           '',
-          [Validators.required, this.englishLettersOnlyValidator],
+          [
+            Validators.required,
+            Validators.maxLength(30),
+            this.englishLettersOnlyValidator,
+          ],
           [this.nameExistsValidator()],
         ],
         company: ['', Validators.required],
@@ -146,7 +150,7 @@ export class AddDestributionCenterComponent implements OnInit {
           '',
           [
             Validators.required,
-            Validators.maxLength(100),
+            Validators.maxLength(50),
             this.noWhitespaceOnlyValidator,
           ],
         ],
@@ -483,6 +487,30 @@ export class AddDestributionCenterComponent implements OnInit {
     }
   }
 
+  /** Per field: true while the user is trying to type/paste past the input's maxlength. */
+  limitHit: { [field: string]: boolean } = {};
+
+  // Fires before the character is inserted, so we can tell when maxlength blocked it
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
+    }
+  }
+
   onInputChange(event: any, fieldType: string) {
     const target = event.target as HTMLInputElement;
     let value = target.value;
@@ -753,8 +781,31 @@ export class AddDestributionCenterComponent implements OnInit {
     const missingFields: string[] = [];
     const formControls = this.distributionForm.controls;
 
-    // Check each form control for validation errors
-    Object.keys(formControls).forEach((key) => {
+    // Check each form control for validation errors, in the same order as the inputs on the page
+    const fieldOrder = [
+      'name',
+      'company',
+      'contact1Code',
+      'contact1',
+      'contact2Code',
+      'contact2',
+      'longitude',
+      'latitude',
+      'email',
+      'country',
+      'plotNumber',
+      'street',
+      'city',
+      'province',
+      'district',
+      'regCode',
+    ];
+    const orderedKeys = [
+      ...fieldOrder.filter((k) => k in formControls),
+      ...Object.keys(formControls).filter((k) => !fieldOrder.includes(k)),
+    ];
+
+    orderedKeys.forEach((key) => {
       const control = formControls[key];
 
       if (control.errors && control.touched) {
@@ -776,7 +827,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact1' &&
           this.getFieldError('contact1') ===
-            'Please enter a valid contact number (format: +947XXXXXXXX)'
+          'Please enter a valid contact number (format: +947XXXXXXXX)'
         ) {
           missingFields.push(
             'Contact Number -1 - Must be a valid Contact Number format',
@@ -784,7 +835,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact2' &&
           this.getFieldError('contact2') ===
-            'Please enter a valid contact number (format: +947XXXXXXXX)'
+          'Please enter a valid contact number (format: +947XXXXXXXX)'
         ) {
           missingFields.push(
             'Contact Number -2 - Must be a valid Contact Number format',
@@ -792,7 +843,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'contact2' &&
           this.getFieldError('contact2') ===
-            'Contact Number - 1 and Contact Number - 2 cannot be the same'
+          'Contact Number - 1 and Contact Number - 2 cannot be the same'
         ) {
           missingFields.push(
             'Contact Number - 1 and Contact Number - 2 cannot be the same',
@@ -802,7 +853,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'latitude' &&
           this.getFieldError('latitude') ===
-            'Latitude must be between -90 and 90'
+          'Latitude must be between -90 and 90'
         ) {
           missingFields.push('Latitude - Must be be between -90 and 90');
         } else if (key === 'longitude' && control.errors['required']) {
@@ -810,7 +861,7 @@ export class AddDestributionCenterComponent implements OnInit {
         } else if (
           key === 'longitude' &&
           this.getFieldError('longitude') ===
-            'Longitude must be between -180 and 180'
+          'Longitude must be between -180 and 180'
         ) {
           missingFields.push('Longitude - Must be between -180 and 180');
         } else if (key === 'address' && control.errors['required']) {

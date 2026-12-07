@@ -109,19 +109,22 @@ export class MarketPlaceService {
 
           return throwError(() => ({
             error: error.error?.error || 'Validation failed',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         } else if (error.status === 409) {
 
           return throwError(() => ({
             error: error.error?.error || 'Coupon with this code already exists',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         } else {
 
           return throwError(() => ({
             error: 'An error occurred while creating coupon',
-            status: false
+            status: false,
+            httpStatus: error.status
           }));
         }
       })

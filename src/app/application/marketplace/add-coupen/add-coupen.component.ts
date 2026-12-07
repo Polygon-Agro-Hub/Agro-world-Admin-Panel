@@ -5,11 +5,12 @@ import Swal from 'sweetalert2';
 import { MarketPlaceService } from '../../../services/market-place/market-place.service';
 import { Router } from '@angular/router';
 import { CalendarModule } from 'primeng/calendar';
+import { DropdownModule } from 'primeng/dropdown';
 
 @Component({
   selector: 'app-add-coupen',
   standalone: true,
-  imports: [CommonModule, FormsModule, CalendarModule],
+  imports: [CommonModule, FormsModule, CalendarModule, DropdownModule],
   templateUrl: './add-coupen.component.html',
   styleUrls: ['./add-coupen.component.css'],
 })
@@ -21,6 +22,17 @@ export class AddCoupenComponent {
   minDate: Date = new Date();
   priceLimitDisplay: string = '';
   fixDiscountDisplay: string = '';
+  categoryOptions = [
+    { label: 'Promo', value: 'Promo' },
+    { label: 'Voucher', value: 'Voucher' },
+  ];
+  applicatedToOptions = [
+    { label: 'Package Orders Only', value: 'Package Orders Only' },
+    { label: 'Entire Order Value', value: 'Entire Order Value' },
+  ];
+  readonly MAX_VOUCHER_COUNT = 1000;
+  voucherErrors: VoucherErrors = {};
+  isSubmitting = false;
 
   constructor(
     private marketSrv: MarketPlaceService,
@@ -71,6 +83,204 @@ export class AddCoupenComponent {
     });
   }
 
+
+  onCategoryChange(category: 'Promo' | 'Voucher'): void {
+    this.clearValidationMessages();
+    this.voucherErrors = {};
+    this.coupenObj.fixDiscount = null!;
+    this.fixDiscountDisplay = '';
+
+    if (category === 'Voucher') {
+      // clear hidden promo fields
+      this.coupenObj.code = '';
+      this.coupenObj.type = 'Percentage';
+      this.coupenObj.percentage = null!;
+      this.coupenObj.status = 'Disabled';
+      this.coupenObj.applicatedTo = 'Package Orders Only';
+    } else {
+      this.coupenObj.status = 'Disabled';
+      this.coupenObj.applicatedTo = '';
+      this.coupenObj.initialCode = '';
+      this.coupenObj.generationCount = null!;
+      this.coupenObj.allowCount = null!;
+    }
+  }
+
+  onInitialCodeInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const caret = input.selectionStart;
+    const value = input.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4);
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.min(caret, value.length);
+        input.setSelectionRange(pos, pos);
+      }
+    }
+    this.coupenObj.initialCode = value;
+    this.voucherErrors.initialCode = '';
+  }
+
+  onIntegerInput(event: Event, field: 'generationCount' | 'allowCount'): void {
+    const input = event.target as HTMLInputElement;
+    const value = input.value.replace(/\D/g, '').replace(/^0+/, '');
+    input.value = value;
+    this.coupenObj[field] = value ? parseInt(value, 10) : null!;
+    this.voucherErrors[field] = '';
+    if (field === 'generationCount' && this.coupenObj.generationCount > this.MAX_VOUCHER_COUNT) {
+      this.voucherErrors.generationCount = `Maximum ${this.MAX_VOUCHER_COUNT} vouchers can be generated at once`;
+    }
+  }
+
+  private validateVoucher(): string[] {
+    const e: VoucherErrors = {};
+    const c = this.coupenObj;
+
+    if (!c.applicatedTo) e.applicatedTo = 'Applicable To is required';
+
+    if (!c.initialCode) e.initialCode = 'Initial Code is required';
+    else if (!/^[A-Za-z0-9]{1,4}$/.test(c.initialCode)) e.initialCode = 'Initial Code must be 1-4 letters or numbers';
+
+    if (c.generationCount === null || c.generationCount === undefined) e.generationCount = 'Voucher Code Generation Count is required';
+    else if (!Number.isInteger(c.generationCount) || c.generationCount < 1) e.generationCount = 'Voucher Code Generation Count must be a whole number greater than 0';
+    else if (c.generationCount > this.MAX_VOUCHER_COUNT) e.generationCount = `Maximum ${this.MAX_VOUCHER_COUNT} vouchers can be generated at once`;
+
+    if (c.allowCount === null || c.allowCount === undefined) e.allowCount = 'Orders Allowed per Voucher is required';
+    else if (!Number.isInteger(c.allowCount) || c.allowCount < 1) e.allowCount = 'Orders Allowed per Voucher must be a whole number greater than 0';
+
+    if (c.fixDiscount === null || c.fixDiscount === undefined || isNaN(c.fixDiscount)) e.fixDiscount = 'Discount Amount is required';
+    else if (c.fixDiscount <= 0) e.fixDiscount = 'Discount Amount must be greater than 0';
+
+    if (c.checkLimit) {
+      if (c.priceLimit === null || c.priceLimit === undefined || isNaN(c.priceLimit)) e.priceLimit = 'Price Limit is required';
+      else if (c.priceLimit <= 0) e.priceLimit = 'Price Limit must be greater than 0';
+    }
+
+    if (!c.status) e.status = 'Status is required';
+    if (!c.startDate) e.startDate = 'Start Date is required';
+    if (!c.endDate) e.endDate = 'Expire Date is required';
+    else if (c.startDate && this.DateConverter(c.endDate) < this.DateConverter(c.startDate)) {
+      e.endDate = 'Expire Date cannot be earlier than Start Date';
+    }
+
+    this.voucherErrors = e;
+    return Object.values(e).filter((m): m is string => !!m);
+  }
+
+  private buildVoucherPayload() {
+    const c = this.coupenObj;
+    const payload: any = {
+      category: 'Voucher',
+      applicatedTo: c.applicatedTo,
+      initialCode: c.initialCode.toUpperCase(),
+      generationCount: Number(c.generationCount),
+      allowCount: Number(c.allowCount),
+      fixDiscount: Number(c.fixDiscount),
+      status: c.status,
+      checkLimit: !!c.checkLimit,
+      startDate: this.formatDateForAPI(this.DateConverter(c.startDate)),
+      endDate: this.formatDateForAPI(this.DateConverter(c.endDate)),
+    };
+    if (c.checkLimit) payload.priceLimit = Number(c.priceLimit);
+    return payload;
+  }
+
+  private buildPromoPayload() {
+    const { initialCode, generationCount, allowCount, applicatedTo, ...promo } = this.coupenObj;
+    return { ...promo, code: (promo.code || '').toUpperCase(), category: 'Promo' };
+  }
+
+  private submitVoucher(): void {
+    if (this.isSubmitting) return;
+
+    const errors = this.validateVoucher();
+    if (errors.length > 0) {
+      let errorMessage = '<div class="text-left"><p class="mb-2">Please fix the following issues:</p><ul class="list-disc pl-5">';
+      errors.forEach((msg) => (errorMessage += `<li>${msg}</li>`));
+      errorMessage += '</ul></div>';
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Missing or Invalid Information',
+        html: errorMessage,
+        confirmButtonText: 'OK',
+        customClass: {
+          popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+          title: 'font-semibold text-lg',
+          htmlContainer: 'text-left',
+        },
+      });
+      return;
+    }
+
+    Swal.fire({
+      title: 'Are you sure?',
+      text: `Do you want to generate ${this.coupenObj.generationCount} ${this.coupenObj.generationCount === 1 ? 'voucher' : 'vouchers'}?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, Create it!',
+      cancelButtonText: 'No, Cancel',
+      customClass: {
+        popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+        title: 'font-semibold text-lg',
+      },
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.isSubmitting = true;
+      this.marketSrv.createCoupen(this.buildVoucherPayload()).subscribe({
+        next: (res) => {
+          this.isSubmitting = false;
+          if (!res.status) {
+            this.showVoucherError(res.error || 'Failed to create vouchers');
+            return;
+          }
+
+          const insertedCount = res.result?.insertedCount ?? 0;
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Success!',
+            text: `${insertedCount} ${insertedCount === 1 ? 'voucher' : 'vouchers'} created successfully!`,
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          }).then(() => {
+            this.coupenObj = new Coupen();
+            this.router.navigate(['market/action/view-coupen']);
+          });
+        },
+        error: (err) => {
+          this.isSubmitting = false;
+          const message =
+            err?.error?.error ||
+            (typeof err?.error === 'string' ? err.error : '') ||
+            'An unexpected error occurred.';
+          const httpStatus = err?.httpStatus ?? (typeof err?.status === 'number' ? err.status : undefined);
+
+          if (httpStatus === 409) {
+            this.voucherErrors = { ...this.voucherErrors, initialCode: message };
+            return;
+          }
+          this.showVoucherError(message);
+        },
+      });
+    });
+  }
+
+  private showVoucherError(message: string): void {
+    Swal.fire({
+      icon: 'error',
+      title: 'Submission Failed',
+      text: message,
+      customClass: {
+        popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+        title: 'font-semibold text-lg',
+      },
+    });
+  }
 
   clearValidationMessages(): void {
     this.checkPrecentageValueMessage = '';
@@ -134,6 +344,11 @@ export class AddCoupenComponent {
   onSubmit() {
     this.clearValidationMessages();
 
+
+    if (this.coupenObj.category === 'Voucher') {
+      this.submitVoucher();
+      return;
+    }
 
     const missingFields: string[] = [];
 
@@ -201,7 +416,7 @@ export class AddCoupenComponent {
       if (result.isConfirmed) {
         this.coupenObj.startDate = this.formatDateForAPI(this.DateConverter(this.coupenObj.startDate));
         this.coupenObj.endDate = this.formatDateForAPI(this.DateConverter(this.coupenObj.endDate));
-        this.marketSrv.createCoupen(this.coupenObj).subscribe({
+        this.marketSrv.createCoupen(this.buildPromoPayload()).subscribe({
           next: (res) => {
             if (res.status) {
               Swal.fire({
@@ -349,12 +564,18 @@ export class AddCoupenComponent {
 
   onCodeInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const trimmedValue = input.value.trimStart();
+    const caret = input.selectionStart;
+    const removed = input.value.length - input.value.trimStart().length;
+    const value = input.value.trimStart().toUpperCase();
 
-    if (input.value !== trimmedValue) {
-      input.value = trimmedValue;
-      this.coupenObj.code = trimmedValue;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
     }
+    this.coupenObj.code = value;
   }
 
   DateConverter(date: any): Date {
@@ -487,7 +708,24 @@ onFixDiscountInput(event: Event): void {
 }
 }
 
+interface VoucherErrors {
+  applicatedTo?: string;
+  initialCode?: string;
+  generationCount?: string;
+  allowCount?: string;
+  fixDiscount?: string;
+  priceLimit?: string;
+  status?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 class Coupen {
+  category: 'Promo' | 'Voucher' = 'Promo';
+  applicatedTo: string = 'Package Orders Only';
+  initialCode!: string;
+  generationCount!: number;
+  allowCount!: number;
   code!: string;
   type: string = 'Percentage';
   percentage!: number;

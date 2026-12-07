@@ -39,6 +39,8 @@ interface DistributionCenter {
   contact01: string;
   code2: string;
   contact02: string;
+  plotNumber: string;
+  street: string;
   city: string;
   district: string;
   province: string;
@@ -76,6 +78,7 @@ export class EditDistributionCentreComponent implements OnInit {
   companyOptions: { label: string; value: number }[] = [];
   provinceOptions: { label: string; value: string }[] = [];
   districtOptions: { label: string; value: string }[] = [];
+  limitHit: { [field: string]: boolean } = {};
 
   isLoadingregcode: boolean = false;
   private updatingDropdowns = false;
@@ -342,7 +345,7 @@ export class EditDistributionCentreComponent implements OnInit {
   initializeForm(): void {
     this.distributionForm = this.fb.group(
       {
-        name: ['', Validators.required], // Removed lettersOnlyValidator - now allows numbers and special characters
+        name: ['', [Validators.required, Validators.maxLength(30)]], // Removed lettersOnlyValidator - now allows numbers and special characters
         company: ['', Validators.required],
         contact1Code: ['+94', Validators.required],
         contact1: [
@@ -386,6 +389,22 @@ export class EditDistributionCentreComponent implements OnInit {
           ],
         ],
         country: ['Sri Lanka', Validators.required],
+        plotNumber: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(50),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
+        street: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(50),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
         province: ['', Validators.required],
         district: ['', Validators.required],
         city: ['', [Validators.required, this.englishLettersOnlyValidator]],
@@ -409,6 +428,13 @@ export class EditDistributionCentreComponent implements OnInit {
     return englishLettersOnly.test(control.value)
       ? null
       : { englishLettersOnly: true };
+  }
+
+  private noWhitespaceOnlyValidator(control: AbstractControl) {
+    if (!control.value) return null; // required handles empty
+    return control.value.toString().trim().length === 0
+      ? { whitespace: true }
+      : null;
   }
 
   onCoordinateInput(event: any, fieldName: string) {
@@ -731,6 +757,8 @@ export class EditDistributionCentreComponent implements OnInit {
       longitude: data.longitude,
       email: data.email,
       country: data.country,
+      plotNumber: data.plotNumber,
+      street: data.street,
       province: data.province,
       district: data.district,
       city: data.city,
@@ -823,7 +851,12 @@ export class EditDistributionCentreComponent implements OnInit {
     const missingFields: string[] = [];
 
     // Check required fields
-    if (this.distributionForm.get('name')?.invalid) {
+    const nameControl = this.distributionForm.get('name');
+    if (nameControl?.errors?.['maxlength']) {
+      missingFields.push(
+        `Distribution Centre Name - Cannot exceed ${nameControl.errors['maxlength'].requiredLength} characters`,
+      );
+    } else if (nameControl?.invalid) {
       missingFields.push('Distribution Centre Name is Required');
     }
 
@@ -863,6 +896,30 @@ export class EditDistributionCentreComponent implements OnInit {
           'Contact Number 01 and Contact Number 02 cannot be the same',
         );
       }
+    }
+
+    const plotNumberControl = this.distributionForm.get('plotNumber');
+    if (
+      plotNumberControl?.errors?.['required'] ||
+      plotNumberControl?.errors?.['whitespace']
+    ) {
+      missingFields.push('Plot Number or Building Number is Required');
+    } else if (plotNumberControl?.errors?.['maxlength']) {
+      missingFields.push(
+        `Plot Number or Building Number - Cannot exceed ${plotNumberControl.errors['maxlength'].requiredLength} characters`,
+      );
+    }
+
+    const streetControl = this.distributionForm.get('street');
+    if (
+      streetControl?.errors?.['required'] ||
+      streetControl?.errors?.['whitespace']
+    ) {
+      missingFields.push('Street Name is Required');
+    } else if (streetControl?.errors?.['maxlength']) {
+      missingFields.push(
+        `Street Name - Cannot exceed ${streetControl.errors['maxlength'].requiredLength} characters`,
+      );
     }
 
     if (this.distributionForm.get('city')?.invalid) {
@@ -977,6 +1034,8 @@ export class EditDistributionCentreComponent implements OnInit {
           contact1: this.distributionForm.value.contact1,
           contact2Code: this.distributionForm.value.contact2Code || '',
           contact2: this.distributionForm.value.contact2 || '',
+          plotNumber: this.distributionForm.value.plotNumber,
+          street: this.distributionForm.value.street,
           city: this.distributionForm.value.city,
           district: this.distributionForm.value.district,
           province: this.distributionForm.value.province,
@@ -1155,6 +1214,14 @@ export class EditDistributionCentreComponent implements OnInit {
       return `${this.getFieldLabel(fieldName)} is required`;
     }
 
+    if (field.errors['whitespace']) {
+      return `${this.getFieldLabel(fieldName)} is required`;
+    }
+
+    if (field.errors['maxlength']) {
+      return `${this.getFieldLabel(fieldName)} cannot exceed ${field.errors['maxlength'].requiredLength} characters`;
+    }
+
     if (fieldName.includes('contact')) {
       if (field.errors['pattern']) {
         return 'Please enter a valid contact number (format: +947XXXXXXXX)';
@@ -1213,6 +1280,8 @@ export class EditDistributionCentreComponent implements OnInit {
       longitude: 'Longitude',
       email: 'Email',
       country: 'Country',
+      plotNumber: 'Plot Number or Building Number',
+      street: 'Street Name',
       province: 'Province',
       district: 'District',
       city: 'City',
@@ -1309,10 +1378,13 @@ export class EditDistributionCentreComponent implements OnInit {
         } else {
           value = value.trimStart();
 
-          // ✅ Capitalize first letter for centre name and city
+          // ✅ Capitalize first letter for centre name, city, plot number and street
           const fieldName = target.getAttribute('formControlName');
           if (
-            (fieldName === 'name' || fieldName === 'city') &&
+            (fieldName === 'name' ||
+              fieldName === 'city' ||
+              fieldName === 'plotNumber' ||
+              fieldName === 'street') &&
             value.length > 0
           ) {
             value = value.charAt(0).toUpperCase() + value.slice(1);
@@ -1489,6 +1561,26 @@ export class EditDistributionCentreComponent implements OnInit {
 
   navigatePath(path: string) {
     this.router.navigate([path]);
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
+    }
+  }
+
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
   }
 }
 

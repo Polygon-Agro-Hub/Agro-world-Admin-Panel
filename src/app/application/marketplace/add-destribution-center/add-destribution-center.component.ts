@@ -72,13 +72,13 @@ export class AddDestributionCenterComponent implements OnInit {
   provinces: string[] = [
     'Central',
     'Eastern',
-    'Northern',
-    'Southern',
-    'Western',
-    'North Western',
     'North Central',
-    'Uva',
+    'North Western',
+    'Northern',
     'Sabaragamuwa',
+    'Southern',
+    'Uva',
+    'Western',
   ];
 
   districtsMap: { [key: string]: string[] } = {
@@ -115,7 +115,11 @@ export class AddDestributionCenterComponent implements OnInit {
       {
         name: [
           '',
-          [Validators.required, this.englishLettersOnlyValidator],
+          [
+            Validators.required,
+            Validators.maxLength(30),
+            this.englishLettersOnlyValidator,
+          ],
           [this.nameExistsValidator()],
         ],
         company: ['', Validators.required],
@@ -134,6 +138,22 @@ export class AddDestributionCenterComponent implements OnInit {
           ],
         ],
         country: [{ value: 'Sri Lanka', disabled: true }, Validators.required],
+        plotNumber: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(50),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
+        street: [
+          '',
+          [
+            Validators.required,
+            Validators.maxLength(50),
+            this.noWhitespaceOnlyValidator,
+          ],
+        ],
         province: ['', Validators.required],
         district: ['', Validators.required],
         city: ['', Validators.required],
@@ -238,6 +258,13 @@ export class AddDestributionCenterComponent implements OnInit {
     return englishLettersOnly.test(control.value)
       ? null
       : { englishLettersOnly: true };
+  }
+
+  private noWhitespaceOnlyValidator(control: AbstractControl) {
+    if (!control.value) return null; // required handles empty
+    return control.value.toString().trim().length === 0
+      ? { whitespace: true }
+      : null;
   }
 
   private numericDecimalValidator(control: AbstractControl) {
@@ -360,6 +387,12 @@ export class AddDestributionCenterComponent implements OnInit {
     if (field.errors['required']) {
       return `${this.getFieldLabel(fieldName)} is required`;
     }
+    if (field.errors['whitespace']) {
+      return `${this.getFieldLabel(fieldName)} is required`;
+    }
+    if (field.errors['maxlength']) {
+      return `${this.getFieldLabel(fieldName)} cannot exceed ${field.errors['maxlength'].requiredLength} characters`;
+    }
     if (field.errors['email'] || field.errors['customEmail']) {
       return field.errors['customEmail'] || 'Please enter a valid email';
     }
@@ -454,6 +487,30 @@ export class AddDestributionCenterComponent implements OnInit {
     }
   }
 
+  /** Per field: true while the user is trying to type/paste past the input's maxlength. */
+  limitHit: { [field: string]: boolean } = {};
+
+  // Fires before the character is inserted, so we can tell when maxlength blocked it
+  onLimitBeforeInput(event: InputEvent, field: string): void {
+    const target = event.target as HTMLInputElement;
+    const max = target.maxLength;
+    if (!event.inputType?.startsWith('insert') || max < 0) {
+      return;
+    }
+    const inserted =
+      event.data ?? event.dataTransfer?.getData('text') ?? '';
+    const selected = (target.selectionEnd ?? 0) - (target.selectionStart ?? 0);
+    this.limitHit[field] =
+      target.value.length - selected + inserted.length > max;
+  }
+
+  onLimitInput(event: Event, field: string): void {
+    const target = event.target as HTMLInputElement;
+    if (target.value.length < target.maxLength) {
+      this.limitHit[field] = false;
+    }
+  }
+
   onInputChange(event: any, fieldType: string) {
     const target = event.target as HTMLInputElement;
     let value = target.value;
@@ -465,6 +522,15 @@ export class AddDestributionCenterComponent implements OnInit {
         if (value.length > 0 && value.startsWith(' ')) {
           value = value.trimStart();
           target.value = value;
+        }
+        // Capitalize first letter in real-time
+        if (value.length > 0) {
+          const capitalizedValue =
+            value.charAt(0).toUpperCase() + value.slice(1);
+          if (capitalizedValue !== value) {
+            target.value = capitalizedValue;
+            value = capitalizedValue;
+          }
         }
         break;
       case 'email':
@@ -674,6 +740,8 @@ export class AddDestributionCenterComponent implements OnInit {
       longitude: 'Longitude',
       email: 'Email',
       country: 'Country',
+      plotNumber: 'Plot Number or Building Number',
+      street: 'Street Name',
       province: 'Province',
       district: 'District',
       city: 'City',
@@ -713,8 +781,31 @@ export class AddDestributionCenterComponent implements OnInit {
     const missingFields: string[] = [];
     const formControls = this.distributionForm.controls;
 
-    // Check each form control for validation errors
-    Object.keys(formControls).forEach((key) => {
+    // Check each form control for validation errors, in the same order as the inputs on the page
+    const fieldOrder = [
+      'name',
+      'company',
+      'contact1Code',
+      'contact1',
+      'contact2Code',
+      'contact2',
+      'longitude',
+      'latitude',
+      'email',
+      'country',
+      'plotNumber',
+      'street',
+      'city',
+      'province',
+      'district',
+      'regCode',
+    ];
+    const orderedKeys = [
+      ...fieldOrder.filter((k) => k in formControls),
+      ...Object.keys(formControls).filter((k) => !fieldOrder.includes(k)),
+    ];
+
+    orderedKeys.forEach((key) => {
       const control = formControls[key];
 
       if (control.errors && control.touched) {
@@ -781,6 +872,23 @@ export class AddDestributionCenterComponent implements OnInit {
           missingFields.push('District is Required');
         } else if (key === 'province' && control.errors['required']) {
           missingFields.push('Province is Required');
+        } else if (
+          key === 'plotNumber' &&
+          (control.errors['required'] || control.errors['whitespace'])
+        ) {
+          missingFields.push('Plot Number or Building Number is Required');
+        } else if (
+          key === 'street' &&
+          (control.errors['required'] || control.errors['whitespace'])
+        ) {
+          missingFields.push('Street Name is Required');
+        } else if (
+          (key === 'plotNumber' || key === 'street') &&
+          control.errors['maxlength']
+        ) {
+          missingFields.push(
+            `${this.getFieldLabel(key)} - Cannot exceed ${control.errors['maxlength'].requiredLength} characters`,
+          );
         } else if (control.errors['required']) {
           // Generic required field message for other fields
           const fieldName = this.formatFieldName(key);

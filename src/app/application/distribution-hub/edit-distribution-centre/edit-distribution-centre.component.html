@@ -17,14 +17,21 @@
         <label class="block text-sm font-medium text-[#534E4E] dark:text-textDark mb-2">
           Distribution Centre Name *
         </label>
-        <input type="text" formControlName="name" (input)="onInputChange($event, 'text')" (blur)="onCentreNameBlur()"
-          [class]="
-        'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-        (isFieldInvalid('name') ? 'border-red-500' : 'border-gray-300')
-      " />
-        <div *ngIf="isFieldInvalid('name')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("name") }}
+        <input type="text" formControlName="name" maxlength="30"
+          (beforeinput)="onLimitBeforeInput($any($event), 'name')"
+          (input)="onInputChange($event, 'text'); onLimitInput($event, 'name')"
+          (blur)="onCentreNameBlur(); limitHit['name'] = false" [class]="
+    'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+    (isFieldInvalid('name') || limitHit['name'] ? 'border-red-500' : 'border-gray-300')
+  " />
+        <div *ngIf="limitHit['name']; else nameErrors" class="text-red-500 text-sm mt-1">
+          Distribution Centre Name cannot exceed 30 characters
         </div>
+        <ng-template #nameErrors>
+          <div *ngIf="isFieldInvalid('name')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("name") }}
+          </div>
+        </ng-template>
       </div>
 
       <!-- Company Dropdown - Updated to searchable -->
@@ -51,24 +58,25 @@
         </label>
         <div class="flex min-w-0 items-stretch gap-2">
           <div class="contact-code-wrapper">
-            <p-dropdown formControlName="contact1Code" [options]="countries" optionLabel="dialCode" optionValue="dialCode"
+            <p-dropdown formControlName="contact1Code" [options]="countries" optionLabel="dialCode"
+              optionValue="dialCode"
               styleClass="border border-gray-300 rounded-md bg-white dark:bg-tileBlack text-gray-800 dark:text-white custom-dropdown"
               [ngClass]="{ 'border-red-500': isFieldInvalid('contact1Code') }">
-            <!-- Dropdown items -->
-            <ng-template let-country pTemplate="item">
-              <div class="flex items-center gap-2">
-                <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
-                <span>{{ country.dialCode }}</span>
-              </div>
-            </ng-template>
+              <!-- Dropdown items -->
+              <ng-template let-country pTemplate="item">
+                <div class="flex items-center gap-2">
+                  <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
+                  <span>{{ country.dialCode }}</span>
+                </div>
+              </ng-template>
 
-            <!-- Selected item -->
-            <ng-template let-country pTemplate="selectedItem">
-              <div class="flex items-center gap-2" *ngIf="country">
-                <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
-                <span>{{ country.dialCode }}</span>
-              </div>
-            </ng-template>
+              <!-- Selected item -->
+              <ng-template let-country pTemplate="selectedItem">
+                <div class="flex items-center gap-2" *ngIf="country">
+                  <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
+                  <span>{{ country.dialCode }}</span>
+                </div>
+              </ng-template>
             </p-dropdown>
           </div>
 
@@ -99,24 +107,25 @@
         </label>
         <div class="flex min-w-0 items-stretch gap-2">
           <div class="contact-code-wrapper">
-            <p-dropdown formControlName="contact2Code" [options]="countries" optionLabel="dialCode" optionValue="dialCode"
+            <p-dropdown formControlName="contact2Code" [options]="countries" optionLabel="dialCode"
+              optionValue="dialCode"
               styleClass="border border-gray-300 rounded-md bg-white dark:bg-tileBlack text-gray-800 dark:text-textDark custom-dropdown"
               [ngClass]="{ 'border-red-500': isFieldInvalid('contact2Code') }">
-            <!-- Dropdown items -->
-            <ng-template let-country pTemplate="item">
-              <div class="flex items-center gap-2">
-                <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
-                <span>{{ country.dialCode }}</span>
-              </div>
-            </ng-template>
+              <!-- Dropdown items -->
+              <ng-template let-country pTemplate="item">
+                <div class="flex items-center gap-2">
+                  <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
+                  <span>{{ country.dialCode }}</span>
+                </div>
+              </ng-template>
 
-            <!-- Selected item -->
-            <ng-template let-country pTemplate="selectedItem">
-              <div class="flex items-center gap-2" *ngIf="country">
-                <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
-                <span>{{ country.dialCode }}</span>
-              </div>
-            </ng-template>
+              <!-- Selected item -->
+              <ng-template let-country pTemplate="selectedItem">
+                <div class="flex items-center gap-2" *ngIf="country">
+                  <img [src]="getFlagUrl(country.code)" width="24" height="18" [alt]="country.name" />
+                  <span>{{ country.dialCode }}</span>
+                </div>
+              </ng-template>
             </p-dropdown>
           </div>
 
@@ -173,6 +182,7 @@
         </div>
       </div>
     </div>
+
     <!-- Row 4 -->
     <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
       <div class="flex-1 mb-4 md:mb-0">
@@ -208,8 +218,66 @@
       </div>
     </div>
 
-    <!-- Row 5 -->
+    <!-- Row 5: Plot Number + Street -->
     <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
+      <div class="flex-1 mb-4 md:mb-0">
+        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
+          Plot Number or Building Number *
+        </label>
+        <input type="text" formControlName="plotNumber" maxlength="50"
+          (beforeinput)="onLimitBeforeInput($any($event), 'plotNumber')"
+          (input)="onInputChange($event, 'text'); onLimitInput($event, 'plotNumber')"
+          (blur)="limitHit['plotNumber'] = false" [class]="
+  'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+  (isFieldInvalid('plotNumber') || limitHit['plotNumber'] ? 'border-red-500' : 'border-gray-300')
+" />
+        <div *ngIf="limitHit['plotNumber']; else plotNumberErrors" class="text-red-500 text-sm mt-1">
+          Plot Number or Building Number cannot exceed 50 characters
+        </div>
+        <ng-template #plotNumberErrors>
+          <div *ngIf="isFieldInvalid('plotNumber')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("plotNumber") }}
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="flex-1">
+        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
+          Street Name *
+        </label>
+        <input type="text" formControlName="street" maxlength="50"
+          (beforeinput)="onLimitBeforeInput($any($event), 'street')"
+          (input)="onInputChange($event, 'text'); onLimitInput($event, 'street')" (blur)="limitHit['street'] = false"
+          [class]="
+  'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+  (isFieldInvalid('street') || limitHit['street'] ? 'border-red-500' : 'border-gray-300')
+" />
+        <div *ngIf="limitHit['street']; else streetErrors" class="text-red-500 text-sm mt-1">
+          Street Name cannot exceed 50 characters
+        </div>
+        <ng-template #streetErrors>
+          <div *ngIf="isFieldInvalid('street')" class="text-red-500 text-sm mt-1">
+            {{ getFieldError("street") }}
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Row 6: City + District -->
+    <div class="flex flex-col md:flex-row md:space-x-4 mb-4 gap-8">
+      <div class="flex-1 mb-4 md:mb-0">
+        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
+          City *
+        </label>
+        <input type="text" formControlName="city" (input)="onInputChange($event, 'text'); onCityChange()" [class]="
+          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
+          (isFieldInvalid('city') ? 'border-red-500' : 'border-gray-300')
+        " />
+        <div *ngIf="isFieldInvalid('city')" class="text-red-500 text-sm mt-1">
+          {{ getFieldError("city") }}
+        </div>
+      </div>
+
       <!-- Province Dropdown - Updated to searchable -->
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
@@ -224,6 +292,12 @@
           {{ getFieldError("province") }}
         </div>
       </div>
+
+
+    </div>
+
+    <!-- Row 7: Province + Reg Code -->
+    <div class="flex flex-col md:flex-row md:space-x-4 mb-6 gap-8">
 
       <!-- District Dropdown - Updated to searchable -->
       <div class="flex-1">
@@ -240,22 +314,7 @@
           {{ getFieldError("district") }}
         </div>
       </div>
-    </div>
 
-    <!-- Row 6 -->
-    <div class="flex flex-col md:flex-row md:space-x-4 mb-6 gap-8">
-      <div class="flex-1 mb-4 md:mb-0">
-        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
-          City *
-        </label>
-        <input type="text" formControlName="city" (input)="onInputChange($event, 'text'); onCityChange()" [class]="
-          'dark:text-textDark bg-tileLight dark:bg-tileBlack w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ' +
-          (isFieldInvalid('city') ? 'border-red-500' : 'border-gray-300')
-        " />
-        <div *ngIf="isFieldInvalid('city')" class="text-red-500 text-sm mt-1">
-          {{ getFieldError("city") }}
-        </div>
-      </div>
       <div class="flex-1 mb-4 md:mb-0">
         <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">Distribution Centre Registration
           Code</label>

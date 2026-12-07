@@ -9,107 +9,69 @@
     <div class="bg-white dark:bg-tileBlack rounded-lg shadow-sm overflow-hidden min-h-[80vh]">
 
         <div class="px-7 py-5 border-b-2 border-gray-100 dark:border-gray-700">
-            <h2 class="text-[18px] font-[600] text-[#000000] dark:text-textDark m-0">
-                End Collection Shift for Centres
-            </h2>
+           <h2 class="font-['Inter',sans-serif] font-semibold text-[18px] tracking-wide text-[#000000] dark:text-textDark m-0">
+    End Collection Shift for Centres
+</h2>
         </div>
 
-        <div class="rounded-xl border-gray-100 mx-6 my-4">
+        <div class="mx-6 my-4 rounded-xl border border-gray-100 dark:border-gray-700">
             <!-- Top Action Bar -->
-            <div class="bg-[#F8FAFC80] flex flex-row justify-end items-center gap-3 px-4 py-8 rounded-t-lg mb-6">
+            <div
+                class="bg-[#F8FAFC80] dark:bg-transparent flex flex-row flex-wrap justify-end items-center gap-3 px-4 py-6 rounded-t-xl border-b border-gray-100 dark:border-gray-700">
 
-                <!-- Date Picker -->
+                <!-- Date Label (always today) -->
                 <div
-                    class="flex items-center border border-gray-300 bg-white rounded-md px-3 py-1 text-sm text-gray-700 relative">
-                    <!-- Custom FontAwesome Icon (Visible) -->
-                    <i class="fa-regular fa-calendar mr-2 text-gray-500"></i>
-
-                    <label for="shortageDate" class="mr-2 cursor-pointer">Collection Shortage Date:</label>
-
-                    <!-- Date Input with Native Icon Hidden but Clickable -->
-                    <div class="relative flex items-center">
-                        <input type="date" id="shortageDate" class="bg-transparent focus:outline-none text-sm text-gray-700 cursor-pointer
-                   [&::-webkit-calendar-picker-indicator]:opacity-0
-                   [&::-webkit-calendar-picker-indicator]:absolute
-                   [&::-webkit-calendar-picker-indicator]:inset-0
-                   [&::-webkit-calendar-picker-indicator]:w-full
-                   [&::-webkit-calendar-picker-indicator]:h-full
-                   [&::-webkit-calendar-picker-indicator]:cursor-pointer" value="2026-11-29">
-                    </div>
+                    class="flex items-center gap-2 h-8 px-3 border border-[#E2E8F0] dark:border-gray-600 bg-white dark:bg-[#272F45] rounded-md">
+                    <i class="fa-solid fa-calendar text-[12px] text-black dark:text-textDark"></i>
+                    <span
+                        class="font-['Inter',sans-serif] whitespace-nowrap text-[12px] font-[600] tracking-wide text-[#334155] dark:text-textDark">
+                        Collection Shortage Date: {{ today | date: 'yyyy/MM/dd' }}
+                    </span>
                 </div>
 
                 <!-- Refresh Button -->
-                <button
-                    class="flex items-center border border-gray-300 bg-white px-4 py-1 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                <button type="button"
+                    class="font-['Inter',sans-serif] flex items-center h-8 border border-gray-300 bg-white px-3 rounded-md text-[12px] font-[600] tracking-wide text-[#334155] hover:bg-gray-50 transition-colors duration-200"
                     (click)="refresh()">
-                    <i class="fa-solid fa-rotate-right mr-2"></i>
+                    <i class="pi pi-sync mr-2 text-[12px] text-[#94A3B8]"></i>
                     Refresh
                 </button>
 
-                <!-- End Shift Button -->
-                <button
-                    class="flex items-center bg-[#B8C0CC] px-4 py-1.5 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-400 transition-colors duration-200"
-                    (click)="endShift()">
-                    End Shift
-                    <i class="fa-solid fa-chevron-right ml-2 text-[10px]"></i>
+                <!-- Shift Ended -->
+                <button *ngIf="status === 'SHIFT_ENDED'; else endShiftBtn" type="button" disabled
+                    class="font-['Inter',sans-serif] flex items-center h-10 px-5 rounded-md text-[14px] font-bold tracking-wide text-[#FFFFFF] bg-[#2BC4A5] cursor-default shadow-md">
+                    Shift Ended
+                    <i class="fa-solid fa-check ml-2 text-[12px]"></i>
                 </button>
+
+                <!-- End Shift Button -->
+                <ng-template #endShiftBtn>
+                    <button type="button" [disabled]="!canEndShift"
+                        class="font-['Inter',sans-serif] flex items-center h-10 px-5 rounded-md text-[14px] font-bold tracking-wide text-[#FFFFFF] transition-colors duration-200 shadow-md"
+                        [ngClass]="canEndShift ? 'bg-[#3E78C2] hover:bg-[#2f63a6]' : 'bg-[#C1C1C1] cursor-not-allowed'"
+                        (click)="confirmEndShift()">
+                        End Shift
+                        <i class="fa-solid fa-chevron-right ml-2 text-[10px]"></i>
+                    </button>
+                </ng-template>
             </div>
 
-            <!-- List Items (Centre Cards) Container -->
-            <div *ngFor="let shift of shiftsArr" class="flex flex-col gap-4 px-4 pb-4">
+            <ng-container *ngIf="hasLoaded">
+                <!-- Open shifts -->
+                <app-end-collection-shift-list *ngIf="status === 'OPEN'" [shifts]="shiftsArr">
+                </app-end-collection-shift-list>
 
-                <!-- Card 1: Ready for Closure -->
-                <div class="border border-gray-200 rounded-lg p-4 bg-white flex flex-col gap-3">
-                    <div class="flex items-center gap-3">
-                        <span
-                            class="bg-[#EEF2FF] text-[#4F46E5] text-xs font-bold px-2 py-1 rounded border border-[#E0E7FF]">{{shift.regCode}}</span>
-                        <h3 class="text-[16px] font-bold text-gray-800 m-0">{{shift.centerName}}</h3>
-                        <span *ngIf="shift.isEnded"
-                            class="flex items-center text-xs font-medium text-green-700 bg-green-50 px-2 py-1 rounded-full ml-2">
-                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full mr-1.5"></span>
-                            Ready for Closure
-                        </span>
-                        <span *ngIf="!shift.isEnded"
-                            class="flex items-center text-xs font-medium text-yellow-700 bg-yellow-50 px-2 py-1 rounded-full ml-2 border border-yellow-100">
-                            <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-1.5"></span>
-                            Closure Pending
-                        </span>
-                    </div>
-                    <div *ngIf="shift.isEnded" class="flex items-center gap-6 text-xs text-gray-500">
-                        <span class="flex items-center gap-1.5">
-                            <i class="fa-regular fa-user"></i> Requested By :{{shift.empId}} - {{shift.officerName}}
-                        </span>
-                        <span class="flex items-center gap-1.5">
-                            <i class="fa-regular fa-clock"></i> Requested At : {{ shift.reqAt | date:'hh:mm a' }} | {{shift.reqAt | date:'dd MMMM yyyy' }} </span>
-                    </div>
-                    <div *ngIf="!shift.isEnded"
-                        class="bg-blue-50 text-blue-800 text-sm p-3 rounded-md flex items-center gap-2 border border-blue-100">
-                        <i class="fa-solid fa-circle-info text-blue-500"></i>
-                        The {{shift.centerName}} Centre hasn't requested shift closure yet.
-                    </div>
+                <!-- Shift ended: show today's shortages -->
+                <app-shortage-today *ngIf="status === 'SHIFT_ENDED'" [embedded]="true"></app-shortage-today>
+
+                <!-- No shifts for the date -->
+                <div *ngIf="status === 'NO_SHIFTS'" class="flex flex-col justify-center items-center min-h-[300px]">
+                    <p class="text-[14px] text-[#494949] dark:text-textDark mb-4">
+                        --No Centre Target Assigned for Today--
+                    </p>
+                    <img src="assets/images/NoData.png" alt="No Data" class="w-12 h-12" />
                 </div>
-
-
-                <!-- Card 3: Closure Pending with Alert -->
-                <!-- <div class="border border-gray-200 rounded-lg p-4 bg-[#FAFAFA] flex flex-col gap-0 overflow-hidden">
-                    <div class="flex items-center gap-3 pb-4">
-                        <span
-                            class="bg-[#F3F4F6] text-gray-500 text-xs font-bold px-2 py-1 rounded border border-gray-200">NOPP-01</span>
-                        <h3 class="text-[16px] font-bold text-gray-600 m-0">Thambuththegama Centre</h3>
-                        <span
-                            class="flex items-center text-xs font-medium text-yellow-700 bg-yellow-50 px-2 py-1 rounded-full ml-2 border border-yellow-100">
-                            <span class="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-1.5"></span>
-                            Closure Pending
-                        </span>
-                    </div>
-                    <div
-                        class="bg-blue-50 text-blue-800 text-sm p-3 rounded-md flex items-center gap-2 border border-blue-100">
-                        <i class="fa-solid fa-circle-info text-blue-500"></i>
-                        The Thambuththegama Centre hasn't requested shift closure yet.
-                    </div>
-                </div> -->
-
-            </div>
+            </ng-container>
         </div>
 
     </div>

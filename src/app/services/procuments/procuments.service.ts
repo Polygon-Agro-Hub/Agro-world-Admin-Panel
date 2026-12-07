@@ -801,15 +801,27 @@ export class ProcumentsService {
     return this.http.get(url, { headers, params, responseType: 'blob' });
   }
 
-  getCollectionEndShift(): Observable<any> {
+  getCollectionEndShift(date: string): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
     });
 
+    const params = new HttpParams().set('date', date);
     const url = `${this.apiUrl}procument/get-end-collection-shift`;
 
-    return this.http.get<any>(url, { headers });
+    return this.http.get<any>(url, { headers, params });
+  }
+
+  endCollectionShift(date: string, ids: number[]): Observable<any> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/end-collection-shift`;
+
+    return this.http.post<any>(url, { date, ids }, { headers });
   }
 }
 

@@ -32,6 +32,7 @@ export class ViewCoupenComponent implements OnInit {
   hasData: boolean = true;
   checkDelete: boolean = false;
 
+  selectedCategory: 'Promos' | 'Vouchers' = 'Promos';
   selectedStatus: any | null = null;
   selectedType: any | null = null;
   searchText: string | null = null;
@@ -51,8 +52,8 @@ export class ViewCoupenComponent implements OnInit {
     private marketSrv: MarketPlaceService,
     private router: Router,
     public permissionService: PermissionService,
-    public tokenService: TokenService
-  ) { }
+    public tokenService: TokenService,
+  ) {}
 
   back(): void {
     this.router.navigate(['market/action']);
@@ -62,14 +63,31 @@ export class ViewCoupenComponent implements OnInit {
     this.fetchAllCoupon();
   }
 
+  get totalLabel(): string {
+    const label = this.selectedCategory === 'Promos' ? 'Promos' : 'Vouchers';
+    return `All ${label} (${String(this.totalItems).padStart(2, '0')})`;
+  }
+
+  switchCategory(category: 'Promos' | 'Vouchers') {
+    if (this.selectedCategory === category) return;
+
+    this.selectedCategory = category;
+    this.selectedType = null;
+    this.selectedStatus = null;
+    this.searchText = '';
+    this.page = 1;
+    this.fetchAllCoupon(this.page, this.itemsPerPage);
+  }
+
   fetchAllCoupon(page: number = 1, limit: number = this.itemsPerPage) {
     const status = this.selectedStatus?.name || '';
-    const types = this.selectedType?.name || '';
+    const types =
+      this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
     this.isLoading = true;
     this.hasData = true;
     this.marketSrv
-      .getAllCoupen(page, limit, status, types, search)
+      .getAllCoupen(page, limit, this.selectedCategory, status, types, search)
       .subscribe(
         (res) => {
           this.coupenObj = res.items;
@@ -87,7 +105,7 @@ export class ViewCoupenComponent implements OnInit {
           this.checkDelete = false;
           this.isLoading = false;
           Swal.fire('Error', 'Failed to load coupons', 'error');
-        }
+        },
       );
   }
 
@@ -119,11 +137,17 @@ export class ViewCoupenComponent implements OnInit {
 
   getDiscountValue(item: Coupen): number | string {
     if (item.type === 'Fixed Amount') {
-      if (item.fixDiscount === null || item.fixDiscount === undefined || item.fixDiscount === '') {
+      if (
+        item.fixDiscount === null ||
+        item.fixDiscount === undefined ||
+        item.fixDiscount === ''
+      ) {
         return '--';
       }
 
-      return Number(item.fixDiscount);
+      return Number(item.fixDiscount).toLocaleString('en-US', {
+        maximumFractionDigits: 2,
+      });
     }
 
     if (item.type === 'Percentage') {
@@ -156,7 +180,7 @@ export class ViewCoupenComponent implements OnInit {
               Swal.fire(
                 'Failed!',
                 'The coupon could not be deleted. Please try again later.',
-                'error'
+                'error',
               );
               this.isLoading = false;
             }
@@ -166,10 +190,10 @@ export class ViewCoupenComponent implements OnInit {
             Swal.fire(
               'Error!',
               'There was an error deleting the coupon.',
-              'error'
+              'error',
             );
             this.isLoading = false;
-          }
+          },
         );
       }
     });
@@ -194,7 +218,7 @@ export class ViewCoupenComponent implements OnInit {
               Swal.fire(
                 'Deleted!',
                 'All Coupons have been deleted.',
-                'success'
+                'success',
               );
               this.page = 1;
               this.fetchAllCoupon(this.page, this.itemsPerPage);
@@ -202,7 +226,7 @@ export class ViewCoupenComponent implements OnInit {
               Swal.fire(
                 'Failed!',
                 'The Coupons could not be deleted. Please try again later.',
-                'error'
+                'error',
               );
               this.isLoading = false;
             }
@@ -212,10 +236,10 @@ export class ViewCoupenComponent implements OnInit {
             Swal.fire(
               'Error!',
               'There was an error deleting the coupons.',
-              'error'
+              'error',
             );
             this.isLoading = false;
-          }
+          },
         );
       }
     });
@@ -246,17 +270,75 @@ export class ViewCoupenComponent implements OnInit {
       this.searchText = trimmedValue;
     }
   }
+
+  toggleStatus(item: Coupen) {
+    if (item.status === 'Finished') return;
+
+    const newStatus = item.status === 'Enabled' ? 'Disabled' : 'Enabled';
+    const action = newStatus === 'Enabled' ? 'Enable' : 'Disable';
+
+    Swal.fire({
+      title: 'Please Confirm!',
+      text: `Are you sure you want to ${action} this coupon?`,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonText: `Yes, ${action}`,
+      cancelButtonText: 'No, Go Back',
+      buttonsStyling: false,
+      customClass: {
+        popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+        title: 'text-lg font-bold text-black dark:text-white',
+        htmlContainer: 'text-black dark:text-[#B1B1B1]',
+        actions: 'gap-4',
+        confirmButton: 'bg-[#3980C0] text-white px-8 py-2 rounded-lg',
+        cancelButton: 'bg-[#767A94] text-white px-8 py-2 rounded-lg',
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.isLoading = true;
+        this.marketSrv.updateCoupenStatus(item.id, newStatus).subscribe(
+          () => {
+            this.fetchAllCoupon(this.page, this.itemsPerPage);
+
+            Swal.fire({
+              title: 'Success!',
+              text: `Coupon ${newStatus === 'Enabled' ? 'enabled' : 'disabled'} successfully.`,
+              icon: 'success',
+              timer: 2000,
+              showConfirmButton: false,
+              buttonsStyling: false,
+              customClass: {
+                popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+                title: 'text-lg font-bold text-black dark:text-white',
+                htmlContainer: 'text-black dark:text-[#B1B1B1]',
+              },
+            });
+          },
+          (error: any) => {
+            console.error('Error updating coupon status:', error);
+            this.isLoading = false;
+            Swal.fire('Error!', 'Failed to update the coupon status.', 'error');
+          },
+        );
+      }
+    });
+  }
 }
 
 class Coupen {
   id!: number;
   code!: string;
+  category!: string;
   type!: string;
   percentage!: number;
   fixDiscount!: number | string | null;
   status!: string;
   checkLimit!: string;
+  allowCount!: number;
   startDate!: string;
   endDate!: string;
   createdAt!: string;
+  modifiedAt!: string;
+  modifiedBy!: string | null;
+  applicatedTo!: string;
 }

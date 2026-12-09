@@ -26,6 +26,10 @@ export class AddCoupenComponent {
     { label: 'Promo', value: 'Promo' },
     { label: 'Voucher', value: 'Voucher' },
   ];
+  applicatedToOptions = [
+    { label: 'Package Orders Only', value: 'Package Orders Only' },
+    { label: 'Entire Order Value', value: 'Entire Order Value' },
+  ];
   readonly MAX_VOUCHER_COUNT = 1000;
   voucherErrors: VoucherErrors = {};
   isSubmitting = false;
@@ -91,9 +95,11 @@ export class AddCoupenComponent {
       this.coupenObj.code = '';
       this.coupenObj.type = 'Percentage';
       this.coupenObj.percentage = null!;
-      this.coupenObj.status = 'Enabled';
+      this.coupenObj.status = 'Disabled';
+      this.coupenObj.applicatedTo = 'Package Orders Only';
     } else {
       this.coupenObj.status = 'Disabled';
+      this.coupenObj.applicatedTo = '';
       this.coupenObj.initialCode = '';
       this.coupenObj.generationCount = null!;
       this.coupenObj.allowCount = null!;
@@ -102,8 +108,15 @@ export class AddCoupenComponent {
 
   onInitialCodeInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const value = input.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 4);
-    input.value = value;
+    const caret = input.selectionStart;
+    const value = input.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 4);
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.min(caret, value.length);
+        input.setSelectionRange(pos, pos);
+      }
+    }
     this.coupenObj.initialCode = value;
     this.voucherErrors.initialCode = '';
   }
@@ -122,6 +135,8 @@ export class AddCoupenComponent {
   private validateVoucher(): string[] {
     const e: VoucherErrors = {};
     const c = this.coupenObj;
+
+    if (!c.applicatedTo) e.applicatedTo = 'Applicable To is required';
 
     if (!c.initialCode) e.initialCode = 'Initial Code is required';
     else if (!/^[A-Za-z0-9]{1,4}$/.test(c.initialCode)) e.initialCode = 'Initial Code must be 1-4 letters or numbers';
@@ -156,7 +171,8 @@ export class AddCoupenComponent {
     const c = this.coupenObj;
     const payload: any = {
       category: 'Voucher',
-      initialCode: c.initialCode,
+      applicatedTo: c.applicatedTo,
+      initialCode: c.initialCode.toUpperCase(),
       generationCount: Number(c.generationCount),
       allowCount: Number(c.allowCount),
       fixDiscount: Number(c.fixDiscount),
@@ -170,8 +186,8 @@ export class AddCoupenComponent {
   }
 
   private buildPromoPayload() {
-    const { initialCode, generationCount, allowCount, ...promo } = this.coupenObj;
-    return { ...promo, category: 'Promo' };
+    const { initialCode, generationCount, allowCount, applicatedTo, ...promo } = this.coupenObj;
+    return { ...promo, code: (promo.code || '').toUpperCase(), category: 'Promo' };
   }
 
   private submitVoucher(): void {
@@ -238,9 +254,13 @@ export class AddCoupenComponent {
         },
         error: (err) => {
           this.isSubmitting = false;
-          const message = typeof err?.error === 'string' ? err.error : 'An unexpected error occurred.';
+          const message =
+            err?.error?.error ||
+            (typeof err?.error === 'string' ? err.error : '') ||
+            'An unexpected error occurred.';
+          const httpStatus = err?.httpStatus ?? (typeof err?.status === 'number' ? err.status : undefined);
 
-          if (err?.httpStatus === 409) {
+          if (httpStatus === 409) {
             this.voucherErrors = { ...this.voucherErrors, initialCode: message };
             return;
           }
@@ -544,12 +564,18 @@ export class AddCoupenComponent {
 
   onCodeInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const trimmedValue = input.value.trimStart();
+    const caret = input.selectionStart;
+    const removed = input.value.length - input.value.trimStart().length;
+    const value = input.value.trimStart().toUpperCase();
 
-    if (input.value !== trimmedValue) {
-      input.value = trimmedValue;
-      this.coupenObj.code = trimmedValue;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
     }
+    this.coupenObj.code = value;
   }
 
   DateConverter(date: any): Date {
@@ -683,6 +709,7 @@ onFixDiscountInput(event: Event): void {
 }
 
 interface VoucherErrors {
+  applicatedTo?: string;
   initialCode?: string;
   generationCount?: string;
   allowCount?: string;
@@ -695,7 +722,7 @@ interface VoucherErrors {
 
 class Coupen {
   category: 'Promo' | 'Voucher' = 'Promo';
-  // voucher-only fields
+  applicatedTo: string = 'Package Orders Only';
   initialCode!: string;
   generationCount!: number;
   allowCount!: number;

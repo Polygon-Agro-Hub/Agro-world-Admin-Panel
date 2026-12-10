@@ -25,6 +25,7 @@ import Swal from 'sweetalert2';
 })
 export class ViewWholesaleCustomersComponent implements OnInit {
   customerObj: Customers[] = [];
+  cityArr: City[] = [];
   searchText: string = '';
   isPopupOpen: boolean = false;
   cusObjDetails: Customers = new Customers();
@@ -56,7 +57,8 @@ export class ViewWholesaleCustomersComponent implements OnInit {
   selectedCustomerForCredit: Customers | null = null;
   newCreditLimit: number | null = null;
   isUpdatingCredit: boolean = false;
-  readonly MIN_CREDIT_LIMIT = 3500;
+  selectCityFilter: string = '';
+  readonly MIN_CREDIT_LIMIT = 0;
 
   ratingFilterOptions = [
     {
@@ -84,9 +86,10 @@ export class ViewWholesaleCustomersComponent implements OnInit {
     private router: Router,
     public permissionService: PermissionService,
     public tokenService: TokenService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    this.fetchDelevaryCity();
     this.fetchWholesaleCustomers();
   }
 
@@ -103,10 +106,11 @@ export class ViewWholesaleCustomersComponent implements OnInit {
     limit: number = this.itemsPerPage,
     searchText: string = this.searchText,
     ratingFilter: string = this.selectedRatingFilter,
+    cityFilter: string = this.selectCityFilter
   ) {
     this.isLoading = true;
     this.marketSrv
-      .fetchAllWholesaleCustomers(page, limit, searchText, ratingFilter)
+      .fetchAllWholesaleCustomers(page, limit, searchText, ratingFilter, cityFilter)
       .subscribe(
         (res) => {
           this.customerObj = res.items;
@@ -411,6 +415,21 @@ export class ViewWholesaleCustomersComponent implements OnInit {
     }
     input.setSelectionRange(pos, pos);
   }
+
+  fetchDelevaryCity() {
+    this.marketSrv.getAllDeliveryCharges().subscribe(
+      (res) => {
+        this.cityArr = res
+
+      }
+    )
+  }
+
+  applyCityFilter() {
+    console.log('Selected City Filter:', this.selectCityFilter);
+    this.page = 1;
+    this.fetchWholesaleCustomers();
+  }
 }
 
 // ─────────────────────────────────────────
@@ -445,4 +464,9 @@ class Customers {
   rateofCus?: string;
   creditLimit!: number;
   nearesCity?: string;
+}
+
+class City {
+  id!: string;
+  city!: string;
 }

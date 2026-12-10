@@ -68,6 +68,7 @@ export class CustomersComponent implements OnInit {
   // ── Table data ─────────────────────────────────────────────────────────────
   customers: Customers[] = [];
   filteredCustomers: Customers[] = [];
+  cityArr: City[] = [];
   isLoading = true;
   hasData = true;
 
@@ -90,11 +91,21 @@ export class CustomersComponent implements OnInit {
   selectedAgentFilter: number | string = '';
   agentFilterOptions: Array<{ label: string; value: number }> = [];
 
+  selectCityFilter: string = '';
+
   // ── Update-rating popup ───────────────────────────────────────────────────
   isRatingPopupOpen = false;
   selectedCustomerForRating: Customers | null = null;
   selectedNewRating = '';
   isUpdatingRating = false;
+
+  // ── Update-credit popup ───────────────────────────────────────────────────
+  selectedCustomerForCredit: Customers | null = null;
+  newCreditLimit: number | null = null;
+  isCreditPopupOpen: boolean = false;
+  readonly MIN_CREDIT_LIMIT = 3500;
+  isUpdatingCredit: boolean = false;
+
 
   /** Options shown in the filter dropdown (header bar) */
   ratingFilterOptions = [
@@ -125,9 +136,11 @@ export class CustomersComponent implements OnInit {
     public permissionService: PermissionService,
     private marketSrv: MarketPlaceService,
 
+
   ) { }
 
   ngOnInit() {
+    this.fetchDelevaryCity();
     this.fetchAllCustomers();
     this.fetchApprovedAgents();
   }
@@ -149,6 +162,7 @@ export class CustomersComponent implements OnInit {
         this.searchText,
         this.selectedRatingFilter,
         this.selectedAgentFilter,
+        this.selectCityFilter
       )
       .subscribe(
         (response: any) => {
@@ -361,16 +375,6 @@ export class CustomersComponent implements OnInit {
       .some((f) => f?.toLowerCase().includes(lowerSearch));
   }
 
-  selectedCustomerForCredit: Customers | null = null;
-  newCreditLimit: number | null = null;
-  isCreditPopupOpen: boolean = false;
-  readonly MIN_CREDIT_LIMIT = 3500;
-  isUpdatingCredit: boolean = false;
-
-
-
-
-
   openUpdateCreditPopup(customer: Customers) {
     this.selectedCustomerForCredit = customer;
     this.newCreditLimit =
@@ -467,4 +471,24 @@ export class CustomersComponent implements OnInit {
 
     this.newCreditLimit = cleaned ? parseInt(cleaned, 10) : null;
   }
+
+  fetchDelevaryCity() {
+    this.marketSrv.getAllDeliveryCharges().subscribe(
+      (res) => {
+        this.cityArr = res
+
+      }
+    )
+  }
+
+  applyCityFilter() {
+    console.log('Selected City Filter:', this.selectCityFilter);
+    this.page = 1;
+    this.fetchAllCustomers();
+  }
+}
+
+class City {
+  id!: string;
+  city!: string;
 }

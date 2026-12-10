@@ -64,3 +64,34 @@
 ::ng-deep .p-dropdown-label.p-inputtext.p-placeholder {
   font-style: italic !important;
 }
+/* Pricing row: side by side only when the form itself is wide enough,
+   otherwise stacked vertically (labels never wrap). */
+.pricing-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 640px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Top row (name + Add Image): side by side when the form is wide enough,
+   otherwise the image picker drops below the name (no overlap, no wrapping). */
+.top-row-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 520px) {
+  .top-row {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1.5rem;
+  }
+  .top-row > :first-child {
+    width: auto;
+  }
+  .top-row-image {
+    padding-bottom: 0.125rem;
+  }
+}

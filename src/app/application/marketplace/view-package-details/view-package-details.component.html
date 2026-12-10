@@ -78,10 +78,16 @@
               Rs. {{ (package?.packingFee || 0).toFixed(2) }}
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-gray-200">
+          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-b border-gray-200">
             <div class="text-sm text-[#3980C0] font-medium">Service Fee</div>
             <div class="text-sm text-[#00957D] font-medium text-right">
               Rs. {{ (package?.serviceFee || 0).toFixed(2) }}
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-gray-200">
+            <div class="text-sm text-[#3980C0] font-medium">Profit</div>
+            <div class="text-sm text-[#00957D] font-medium text-right">
+              {{ package?.profit != null ? 'Rs. ' + (package!.profit! | number: '1.2-2') : '—' }}
             </div>
           </div>
         </div>

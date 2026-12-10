@@ -124,3 +124,30 @@
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* Customer name tooltip: same look as the search bar hint
+   (bg-gray-800 / dark:bg-gray-700, white text-xs, rounded, py-1 px-2) */
+::ng-deep .search-style-tooltip .p-tooltip-text {
+  background-color: #1f2937; /* gray-800 */
+  color: #ffffff;
+  font-size: 0.75rem; /* text-xs */
+  line-height: 1rem;
+  border-radius: 0.25rem; /* rounded */
+  padding: 0.25rem 0.5rem; /* py-1 px-2 */
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+::ng-deep .search-style-tooltip .p-tooltip-arrow {
+  display: none;
+}
+
+::ng-deep .search-style-tooltip.p-tooltip {
+  max-width: none;
+  margin-top: 0.5rem; /* mt-2 */
+}
+
+::ng-deep .dark .search-style-tooltip .p-tooltip-text {
+  background-color: #374151; /* gray-700 */
+  color: #e5e7eb; /* gray-200 */
+}

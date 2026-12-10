@@ -68,6 +68,7 @@ export class ViewPackageDetailsComponent implements OnInit {
               productPrice: parseFloat(response.data.productPrice || '0'),
               packingFee: parseFloat(response.data.packingFee || '0'),
               serviceFee: parseFloat(response.data.serviceFee || '0'),
+              profit: response.data.profit != null ? parseFloat(response.data.profit) : null,
               date: response.data.definePackage?.createdAt || response.data.createdAt || new Date().toISOString(),
               totalPrice: definePackageTotal
             };
@@ -108,6 +109,7 @@ interface Package {
   productPrice: number;
   packingFee: number;
   serviceFee: number;
+  profit: number | null;
   date?: string;
   totalPrice?: number;
 }

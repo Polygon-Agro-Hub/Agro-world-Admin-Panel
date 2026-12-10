@@ -8,6 +8,7 @@ import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loa
 import { PermissionService } from '../../../services/roles-permission/permission.service';
 import { TokenService } from '../../../services/token/services/token.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -19,6 +20,7 @@ import Swal from 'sweetalert2';
     NgxPaginationModule,
     LoadingSpinnerComponent,
     DropdownModule,
+    TooltipModule,
   ],
   templateUrl: './view-retail-customeres.component.html',
   styleUrls: ['./view-retail-customeres.component.css'],
@@ -278,6 +280,12 @@ export class ViewRetailCustomeresComponent implements OnInit {
     }
   }
 
+  /** Contact is always shown in local form: 0 + number (phone code is ignored). */
+  formatContact(phoneNumber: string): string {
+    if (!phoneNumber) return '—';
+    return phoneNumber.startsWith('0') ? phoneNumber : '0' + phoneNumber;
+  }
+
   openUpdateCreditPopup(customer: Customers) {
     this.selectedCustomerForCredit = customer;
     this.newCreditLimit =
@@ -357,22 +365,44 @@ export class ViewRetailCustomeresComponent implements OnInit {
   }
 
   blockInvalidCreditPaste(event: ClipboardEvent): void {
+    // Allow digits, optionally with thousands separators (e.g. "12,500")
     const pasted = event.clipboardData?.getData('text') ?? '';
-    if (!/^\d+$/.test(pasted)) {
+    if (!/^[\d,]+$/.test(pasted.trim())) {
       event.preventDefault();
     }
   }
 
+  /** Display value for the credit input: 12500 -> "12,500" (empty when not set). */
+  formatCreditDisplay(value: number | null): string {
+    return value === null || value === undefined ? '' : value.toLocaleString('en-US');
+  }
+
   onCreditInputChange(event: Event): void {
     const input = event.target as HTMLInputElement;
+
+    // Remember how many digits were before the caret, so it stays put after re-formatting
+    const caret = input.selectionStart ?? input.value.length;
+    const digitsBeforeCaret = input.value.slice(0, caret).replace(/[^0-9]/g, '').length;
+
+    // Keep digits only (commas are display-only), drop leading zeros
     let cleaned = input.value.replace(/[^0-9]/g, '');
     cleaned = cleaned.replace(/^0+(?=\d)/, '');
 
-    if (cleaned !== input.value) {
-      input.value = cleaned;
-    }
-
+    // Model stays a plain number - this is what is sent to the backend
     this.newCreditLimit = cleaned ? parseInt(cleaned, 10) : null;
+
+    // Show it comma separated
+    const formatted = this.formatCreditDisplay(this.newCreditLimit);
+    input.value = formatted;
+
+    // Restore caret after the same number of digits
+    let pos = 0;
+    let seen = 0;
+    while (pos < formatted.length && seen < digitsBeforeCaret) {
+      if (/\d/.test(formatted[pos])) seen++;
+      pos++;
+    }
+    input.setSelectionRange(pos, pos);
   }
 }
 

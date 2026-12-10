@@ -274,7 +274,7 @@ export class EditCompanyDetailsComponent implements OnInit {
     const errors: { field: string; message: string }[] = [];
 
     // Logo validation
-    if (!this.logoFile && !this.logoPreview) {
+    if (!this.hasLogo()) {
       errors.push({
         field: 'Company Logo',
         message: 'Company logo is required',
@@ -414,10 +414,8 @@ export class EditCompanyDetailsComponent implements OnInit {
     this.companyForm.markAllAsTouched();
     this.validateContactNumbers();
 
-    // Check if logo is required (for new uploads, but keep existing logo)
-    if (!this.logoFile && !this.logoPreview) {
-      this.logoRequiredError = true;
-    }
+    // Logo is required: a new upload or an existing (real) logo
+    this.logoRequiredError = !this.hasLogo();
 
     const validationErrors = this.getAllValidationErrors();
 
@@ -454,7 +452,20 @@ export class EditCompanyDetailsComponent implements OnInit {
   }
 
   // EXTRACTED UPDATE LOGIC
+  /** True when a new logo was picked or the company already has a real logo URL. */
+  private hasLogo(): boolean {
+    if (this.logoFile) return true;
+    const preview = typeof this.logoPreview === 'string' ? this.logoPreview.trim() : this.logoPreview;
+    return !!preview && preview !== 'null' && preview !== 'undefined';
+  }
+
   private performUpdate(): void {
+    // Final guard: never send an update without a logo
+    if (!this.hasLogo()) {
+      this.logoRequiredError = true;
+      this.showValidationErrorPopup([{ field: 'Company Logo', message: 'Company logo is required' }]);
+      return;
+    }
     this.isLoading = true;
     const formData = new FormData();
     const val = this.companyForm.value;

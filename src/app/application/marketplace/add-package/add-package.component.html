@@ -15,6 +15,7 @@
       </button>
       <button type="button" class="bg-[#3980C0] text-sm sm:text-lg text-white px-4 sm:px-5 py-1 rounded-lg"
         (click)="onSubmit()" [disabled]="
+          this.packageObj.packagePrice < 0.0 ||
           this.packageObj.productPrice < 0.0 ||
           this.packageObj.packageFee < 0.0 ||
           this.packageObj.serviceFee < 0.0
@@ -69,10 +70,21 @@
 
       <hr class="my-8 border border-[#D9D9D9] dark:border-gray-700" />
 
+      <!-- Package Price -->
+      <div class="mb-6">
+        <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+          Package Price (Rs.)*
+        </label>
+        <input type="text" inputmode="decimal" name="packagePrice" [value]="priceDisplay['packagePrice']"
+          (input)="onPriceInput($event, 'packagePrice')" (focus)="onPriceFocus('packagePrice')"
+          (blur)="onPackagePriceBlur(); onPriceBlur('packagePrice')" placeholder="Enter Amount"
+          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
+      </div>
+
       <!-- Pricing Inputs with validation -->
       <div class="package-pricing-fields grid grid-cols-3 gap-8 mb-6">
         <div>
-          <label class="package-pricing-label block text-sm text-[#534E4E] font-medium mb-2 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
             Price of Products (Rs.)*
           </label>
           <input type="text" inputmode="decimal" name="productPrice" [value]="priceDisplay['productPrice']"
@@ -85,7 +97,7 @@
         </div>
 
         <div>
-          <label class="package-pricing-label block text-sm text-[#534E4E] font-medium mb-2 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
             Packaging Fee (Rs.)*
           </label>
           <input type="text" inputmode="decimal" name="packageFee" [value]="priceDisplay['packageFee']"
@@ -98,7 +110,7 @@
         </div>
 
         <div>
-          <label class="package-pricing-label block text-sm text-[#534E4E] font-medium mb-2 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
             Service Fee (Rs.) *
           </label>
           <input type="text" inputmode="decimal" name="serviceFee" [value]="priceDisplay['serviceFee']"
@@ -111,13 +123,14 @@
         </div>
       </div>
 
-      <!-- Approximated Price -->
+      <!-- Profit (auto-filled, may be negative): Package Price - (Price of Products + Packaging Fee + Service Fee) -->
       <div>
-        <label class="block text-sm font-medium text-[#534E4E] mb-2 dark:text-textDark">
-          Approximated Package Price (Rs.)
+        <label class="block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+          Profit (Rs.)
         </label>
-        <input disabled type="text" [value]="packageObj.approximatedPrice | number: '1.2-2'" placeholder="--"
-          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 bg-gray-100 dark:bg-gray-700 text-black dark:text-textDark" />
+        <input readonly tabindex="-1" type="text" [value]="packageObj.profit != null ? (packageObj.profit | number: '1.2-2') : ''"
+          placeholder="--Auto Fill--"
+          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack cursor-default focus:outline-none" />
       </div>
 
       <hr class="my-8 border border-[#D9D9D9] dark:border-gray-700" />

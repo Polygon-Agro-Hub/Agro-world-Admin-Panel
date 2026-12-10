@@ -54,6 +54,16 @@
 
       <hr class="my-8 border-[1px] border-[#D9D9D9] dark:border-gray-600" />
 
+      <!-- Package Price -->
+      <div class="mb-6">
+        <label class="block text-sm text-[#534E4E] dark:text-textDark mb-2">Package Price (Rs.)*</label>
+        <input type="text" [(ngModel)]="packageObj.packagePrice" name="packagePrice"
+          (blur)="validateDecimalInput($event)" (keypress)="allowDecimalNumbers($event)"
+          (change)="calculateApproximatedPrice()" (input)="calculateApproximatedPrice()"
+          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 focus:outline-none dark:bg-gray-800 dark:text-white"
+          placeholder="Enter Amount" />
+      </div>
+
       <!-- Pricing -->
       <div class="grid grid-cols-3 gap-8 mb-6">
         <div>
@@ -81,14 +91,12 @@
             placeholder="Enter Amount" />
         </div>
       </div>
-      <!-- Final Price -->
+      <!-- Profit (auto-filled, may be negative): Package Price - (Price of Products + Packaging Fee + Service Fee) -->
       <div>
-        <label class=" text-sm font-medium text-[#534E4E] dark:text-textDark  mb-2">
-          Approximated Package Price (Rs.)
-        </label>
-        <input disabled type="text" id="approximatedPrice" name="approximatedPrice"
-          [value]="packageObj.approximatedPrice | number : '1.2-2'" placeholder="--"
-          class="w-full border border-[#D9D9D9] rounded-md px-3 py-2" />
+        <label class="block text-sm text-[#534E4E] dark:text-textDark mb-2">Profit (Rs.)</label>
+        <input readonly tabindex="-1" type="text" name="profit"
+          [value]="packageObj.profit != null ? (packageObj.profit | number : '1.2-2') : ''" placeholder="--Auto Fill--"
+          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 focus:outline-none dark:bg-gray-800 dark:text-white cursor-default" />
       </div>
 
       <hr class="my-8 border-[1px] border-[#D9D9D9] dark:border-gray-600" />

@@ -28,6 +28,13 @@ export class ViewRetailCustomeresComponent implements OnInit {
   searchText: string = '';
   isPopupOpen: boolean = false;
   cusObjDetails: Customers = new Customers();
+
+  // ─── Update Credit Balance Popup ───
+  isCreditPopupOpen: boolean = false;
+  selectedCustomerForCredit: Customers | null = null;
+  newCreditLimit: number | null = null;
+  isUpdatingCredit: boolean = false;
+  readonly MIN_CREDIT_LIMIT = 3500;
   hasData: boolean = false;
   page: number = 1;
   totalItems: number = 0;
@@ -270,6 +277,103 @@ export class ViewRetailCustomeresComponent implements OnInit {
       event.preventDefault();
     }
   }
+
+  openUpdateCreditPopup(customer: Customers) {
+    this.selectedCustomerForCredit = customer;
+    this.newCreditLimit =
+      customer.creditLimit != null ? Math.round(customer.creditLimit) : null;
+    this.isCreditPopupOpen = true;
+  }
+
+  closeUpdateCreditPopup() {
+    this.isCreditPopupOpen = false;
+    this.selectedCustomerForCredit = null;
+    this.newCreditLimit = null;
+  }
+
+  submitUpdateCredit() {
+    if (
+      !this.selectedCustomerForCredit ||
+      this.newCreditLimit === null ||
+      this.newCreditLimit === undefined ||
+      this.newCreditLimit < this.MIN_CREDIT_LIMIT ||
+      !Number.isInteger(this.newCreditLimit)
+    )
+      return;
+
+    this.isUpdatingCredit = true;
+
+    this.marketSrv
+      .updateWholesaleCustomerCreditLimit({
+        id: this.selectedCustomerForCredit.id,
+        creditLimit: this.newCreditLimit,
+      })
+      .subscribe(
+        () => {
+          const target = this.customerObj.find(
+            (c) => c.id === this.selectedCustomerForCredit!.id,
+          );
+          if (target) target.creditLimit = this.newCreditLimit!;
+
+          this.isUpdatingCredit = false;
+          this.closeUpdateCreditPopup();
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Credit limit updated successfully!',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup:
+                'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+        (err) => {
+          console.error('Error updating credit balance', err);
+          this.isUpdatingCredit = false;
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update credit balance. Please try again.',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup:
+                'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+      );
+  }
+
+  blockInvalidCreditKeys(event: KeyboardEvent): void {
+    const blockedKeys = ['-', '+', '.', ',', 'e', 'E'];
+    if (blockedKeys.includes(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  blockInvalidCreditPaste(event: ClipboardEvent): void {
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    if (!/^\d+$/.test(pasted)) {
+      event.preventDefault();
+    }
+  }
+
+  onCreditInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let cleaned = input.value.replace(/[^0-9]/g, '');
+    cleaned = cleaned.replace(/^0+(?=\d)/, '');
+
+    if (cleaned !== input.value) {
+      input.value = cleaned;
+    }
+
+    this.newCreditLimit = cleaned ? parseInt(cleaned, 10) : null;
+  }
 }
 
 // ─────────────────────────────────────────
@@ -300,4 +404,6 @@ class Customers {
   Apartcity!: string;
   rateofCus?: string;   // 'VVIP' | 'VIP' | 'COR' | 'NOR' | 'VVP'
   nearesCity?: string;
+  creditLimit?: number | null;
+  companyName?: string; // not returned for retail; keeps the shared credit popup template valid
 }

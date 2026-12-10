@@ -88,13 +88,15 @@ export class FinanceDashboardComponent implements OnInit {
       iconColor: '#EF6C00',
       isExpense: true,
     },
-    {
-      label: 'GoViMart Sales Income',
-      key: 'goviMartSalesIncome',
-      faIcon: 'fa-solid fa-coins',
-      iconBg: '#F7E4FF',
-      iconColor: '#6A1B9A',
-    },
+        // Hidden for now. Uncomment to show the SalesDash Sales Income card again.
+    // {
+    //   label: 'GoViMart Sales Income',
+    //   key: 'goviMartSalesIncome',
+    //   faIcon: 'fa-solid fa-coins',
+    //   iconBg: '#F7E4FF',
+    //   iconColor: '#6A1B9A',
+    // },
+
     {
       label: 'SalesDash Sales Income',
       key: 'salesDashIncome',

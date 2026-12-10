@@ -25,6 +25,7 @@ import Swal from 'sweetalert2';
 })
 export class ViewRetailCustomeresComponent implements OnInit {
   customerObj: Customers[] = [];
+  cityArr: City[] = [];
   searchText: string = '';
   isPopupOpen: boolean = false;
   cusObjDetails: Customers = new Customers();
@@ -46,6 +47,8 @@ export class ViewRetailCustomeresComponent implements OnInit {
 
   // ─── Rating Filter ───
   selectedRatingFilter: string = '';
+  selectCityFilter: string = '';
+
 
   // ─── Update Rating Popup ───
   isRatingPopupOpen: boolean = false;
@@ -57,19 +60,19 @@ export class ViewRetailCustomeresComponent implements OnInit {
   /** Options shown in the filter dropdown (header bar) */
   ratingFilterOptions = [
     { label: 'X 2 Stars', value: 'VVIP', icon: 'assets/images/ratings/VIP.png' },
-    { label: 'X 1 Star',   value: 'VIP',  icon: 'assets/images/ratings/VIP.png'  },
-    { label: 'X 1 Star',   value: 'COR',  icon: 'assets/images/ratings/COR2.png' },
-    { label: 'X 1 Star',   value: 'NOR',  icon: 'assets/images/ratings/NOR.png'  },
-    { label: 'X 1 Star',   value: 'VVP',  icon: 'assets/images/ratings/vvp.png'  },
+    { label: 'X 1 Star', value: 'VIP', icon: 'assets/images/ratings/VIP.png' },
+    { label: 'X 1 Star', value: 'COR', icon: 'assets/images/ratings/COR2.png' },
+    { label: 'X 1 Star', value: 'NOR', icon: 'assets/images/ratings/NOR.png' },
+    { label: 'X 1 Star', value: 'VVP', icon: 'assets/images/ratings/vvp.png' },
   ];
 
   /** Options shown inside the Update Ratings popup dropdown */
   ratingUpdateOptions = [
     { label: 'X 2 Stars', value: 'VVIP' },
-    { label: 'X 1 Star',   value: 'VIP'  },
-    { label: 'X 1 Star',   value: 'COR'  },
-    { label: 'X 1 Star',   value: 'NOR'  },
-    { label: 'X 1 Star',   value: 'VVP'  },
+    { label: 'X 1 Star', value: 'VIP' },
+    { label: 'X 1 Star', value: 'COR' },
+    { label: 'X 1 Star', value: 'NOR' },
+    { label: 'X 1 Star', value: 'VVP' },
   ];
 
   constructor(
@@ -77,9 +80,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
     private router: Router,
     public permissionService: PermissionService,
     public tokenService: TokenService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    this.fetchDelevaryCity();
     this.fetchRetailCustomers();
   }
 
@@ -95,12 +99,14 @@ export class ViewRetailCustomeresComponent implements OnInit {
     page: number = this.page,
     limit: number = this.itemsPerPage,
     searchText: string = this.searchText,
-    ratingFilter: string = this.selectedRatingFilter
+    ratingFilter: string = this.selectedRatingFilter,
+    cityFilter: string = this.selectCityFilter
+
   ) {
     this.isLoading = true;
 
     this.marketSrv
-      .fetchAllRetailCustomers(page, limit, searchText, ratingFilter)
+      .fetchAllRetailCustomers(page, limit, searchText, ratingFilter, cityFilter)
       .subscribe(
         (res) => {
           this.customerObj = res.items;
@@ -167,51 +173,51 @@ export class ViewRetailCustomeresComponent implements OnInit {
   }
 
   submitUpdateRating() {
-  if (!this.selectedCustomerForRating || !this.selectedNewRating) return;
+    if (!this.selectedCustomerForRating || !this.selectedNewRating) return;
 
-  this.isUpdatingRating = true;
+    this.isUpdatingRating = true;
 
-  this.marketSrv
-    .updateCustomerRating(this.selectedCustomerForRating.id, this.selectedNewRating)
-    .subscribe(
-      () => {
-        // Update the row in-place so the table refreshes instantly
-        const target = this.customerObj.find(
-          (c) => c.id === this.selectedCustomerForRating!.id
-        );
-        if (target) target.rateofCus = this.selectedNewRating;
+    this.marketSrv
+      .updateCustomerRating(this.selectedCustomerForRating.id, this.selectedNewRating)
+      .subscribe(
+        () => {
+          // Update the row in-place so the table refreshes instantly
+          const target = this.customerObj.find(
+            (c) => c.id === this.selectedCustomerForRating!.id
+          );
+          if (target) target.rateofCus = this.selectedNewRating;
 
-        this.isUpdatingRating = false;
-        this.closeUpdateRatingPopup();
+          this.isUpdatingRating = false;
+          this.closeUpdateRatingPopup();
 
-        Swal.fire({
-          icon: 'success',
-          title: 'Success',
-          text: 'Rating updated successfully!',
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-            title: 'font-semibold text-lg',
-          },
-        });
-      },
-      (err) => {
-        console.error('Error updating rating', err);
-        this.isUpdatingRating = false;
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Rating updated successfully!',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+        (err) => {
+          console.error('Error updating rating', err);
+          this.isUpdatingRating = false;
 
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Failed to update rating. Please try again.',
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-            title: 'font-semibold text-lg',
-          },
-        });
-      }
-    );
-}
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update rating. Please try again.',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        }
+      );
+  }
 
   // ─────────────────────────────────────────
   //  Helpers
@@ -221,10 +227,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
   getRatingIcon(rating: string): string {
     const map: Record<string, string> = {
       VVIP: 'assets/images/ratings/VIP.png',
-      VIP:  'assets/images/ratings/VIP.png',
-      COR:  'assets/images/ratings/COR2.png',
-      NOR:  'assets/images/ratings/NOR.png',
-      VVP:  'assets/images/ratings/vvp.png',
+      VIP: 'assets/images/ratings/VIP.png',
+      COR: 'assets/images/ratings/COR2.png',
+      NOR: 'assets/images/ratings/NOR.png',
+      VVP: 'assets/images/ratings/vvp.png',
     };
     return map[rating] ?? '';
   }
@@ -233,10 +239,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
   getRatingLabel(rating: string): string {
     const map: Record<string, string> = {
       VVIP: 'X 2 Stars',
-      VIP:  'X 1 Star',
-      COR:  'X 1 Star',
-      NOR:  'X 1 Star',
-      VVP:  'X 1 Star',
+      VIP: 'X 1 Star',
+      COR: 'X 1 Star',
+      NOR: 'X 1 Star',
+      VVP: 'X 1 Star',
     };
     return map[rating] ?? rating;
   }
@@ -374,6 +380,21 @@ export class ViewRetailCustomeresComponent implements OnInit {
 
     this.newCreditLimit = cleaned ? parseInt(cleaned, 10) : null;
   }
+
+  fetchDelevaryCity() {
+    this.marketSrv.getAllDeliveryCharges().subscribe(
+      (res) => {
+        this.cityArr = res
+
+      }
+    )
+  }
+
+  applyCityFilter() {
+    console.log('Selected City Filter:', this.selectCityFilter);
+    this.page = 1;
+    this.fetchRetailCustomers();
+  }
 }
 
 // ─────────────────────────────────────────
@@ -406,4 +427,9 @@ class Customers {
   nearesCity?: string;
   creditLimit?: number | null;
   companyName?: string; // not returned for retail; keeps the shared credit popup template valid
+}
+
+class City {
+  id!: string;
+  city!: string;
 }

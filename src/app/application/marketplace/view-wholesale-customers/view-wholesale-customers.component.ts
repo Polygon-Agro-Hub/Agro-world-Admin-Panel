@@ -56,7 +56,7 @@ export class ViewWholesaleCustomersComponent implements OnInit {
   selectedCustomerForCredit: Customers | null = null;
   newCreditLimit: number | null = null;
   isUpdatingCredit: boolean = false;
-  readonly MIN_CREDIT_LIMIT = 3500;
+  readonly MIN_CREDIT_LIMIT = 0;
 
   ratingFilterOptions = [
     {

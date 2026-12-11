@@ -513,7 +513,10 @@
             (input)="onCreditInputChange($event)"
             class="no-spinner flex-1 bg-transparent outline-none text-xl font-medium text-[#000000] dark:text-white" />
         </div>
-        <p *ngIf="newCreditLimit !== null && newCreditLimit < MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
+        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Retail' && newCreditLimit < RETAIL_MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
+          Minimum credit limit is Rs. 3,500.00
+        </p>
+        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Wholesale' && newCreditLimit < WHOLESALE_MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
           Minimum credit limit is Rs. 3,500.00
         </p>
       </div>
@@ -524,7 +527,11 @@
           Cancel
         </button>
         <button (click)="submitUpdateCredit()"
-          [disabled]="newCreditLimit === null || newCreditLimit === undefined || newCreditLimit < MIN_CREDIT_LIMIT || isUpdatingCredit"
+          [disabled]="newCreditLimit === null || 
+                      newCreditLimit === undefined || 
+                      (selectedCustomerForCredit?.buyerType === 'Retail' && newCreditLimit < RETAIL_MIN_CREDIT_LIMIT) || 
+                      (selectedCustomerForCredit?.buyerType === 'Wholesale' && newCreditLimit < WHOLESALE_MIN_CREDIT_LIMIT) ||
+                      isUpdatingCredit"
           class="flex-1 bg-[#3980C0] text-white py-3 rounded-xl font-medium hover:bg-[#2563eb] transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
           {{ isUpdatingCredit ? 'Updating...' : 'Update' }}
         </button>

@@ -45,6 +45,7 @@ interface Customers {
   rateofCus?: string; // 'VVIP' | 'VIP' | 'COR' | 'NOR' | 'VVP'
   nearesCity?: string;
   creditLimit?: number | 0;
+  buyerType?: string;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -103,7 +104,8 @@ export class CustomersComponent implements OnInit {
   selectedCustomerForCredit: Customers | null = null;
   newCreditLimit: number | null = null;
   isCreditPopupOpen: boolean = false;
-  readonly MIN_CREDIT_LIMIT = 3500;
+  readonly RETAIL_MIN_CREDIT_LIMIT = 3500;
+  readonly WHOLESALE_MIN_CREDIT_LIMIT = 0;
   isUpdatingCredit: boolean = false;
 
 
@@ -393,7 +395,8 @@ export class CustomersComponent implements OnInit {
       !this.selectedCustomerForCredit ||
       this.newCreditLimit === null ||
       this.newCreditLimit === undefined ||
-      this.newCreditLimit < this.MIN_CREDIT_LIMIT ||
+      (this.selectedCustomerForCredit.buyerType === 'Retail' && this.newCreditLimit < this.RETAIL_MIN_CREDIT_LIMIT )||
+      (this.selectedCustomerForCredit.buyerType === 'Wholesale' && this.newCreditLimit < this.WHOLESALE_MIN_CREDIT_LIMIT )||
       !Number.isInteger(this.newCreditLimit)
     )
       return;

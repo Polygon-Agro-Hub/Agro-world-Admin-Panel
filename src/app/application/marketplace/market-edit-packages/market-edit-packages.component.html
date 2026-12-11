@@ -164,8 +164,8 @@
             </ng-template>
 
             <p class="text-base sm:text-lg text-[#00957D] font-bold"
-              *ngIf="packageObj.approximatedPrice > 0; else noPrice">
-              Rs.{{ packageObj.approximatedPrice | number : '1.2-2' }}
+              *ngIf="packageObj.packagePrice > 0; else noPrice">
+              Rs.{{ packageObj.packagePrice | number : '1.2-2' }}
             </p>
             <ng-template #noPrice>
               <p class="text-sm text-gray-500 italic">--Price--</p>

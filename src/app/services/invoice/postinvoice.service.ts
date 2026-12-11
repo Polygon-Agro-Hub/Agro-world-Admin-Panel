@@ -307,7 +307,7 @@ export class PostinvoiceService {
       15,
       30,
     );
-    doc.text('Contact No: 011 431 3433', 15, 35);
+    doc.text('Contact No: +94 71 2 795 795', 15, 35);
     doc.text('Email Address: info@polygon.lk', 15, 40);
 
     // Bill To section
@@ -587,10 +587,10 @@ export class PostinvoiceService {
             parseNum(pack.packingFee)
             : parseNum(pack.amount);
 
-        const calculatedTotal =
-          itemsTotal +
-          parseNum(pack.serviceFee) +
-          parseNum(pack.packingFee);
+        // const calculatedTotal =
+        //   itemsTotal +
+        //   parseNum(pack.serviceFee) +
+        //   parseNum(pack.packingFee);
 
         // Package price (right aligned, black, bold)
         const packPriceText = `Rs. ${formatNumberWithCommas(packPrice)}`;
@@ -598,36 +598,33 @@ export class PostinvoiceService {
         doc.setFontSize(9);
         doc.setTextColor(0, 0, 0);
         doc.text(packPriceText, 195, yPosition, { align: 'right' });
-        const packPriceWidth = doc.getTextWidth(packPriceText);
 
-        // Calculated total (struck through) only when it differs
-        const shouldStrikeThrough =
-          reviewValue === 0 && Math.abs(calculatedTotal - packPrice) > 0.01;
-
-        if (shouldStrikeThrough) {
-          const oldText = `Rs. ${formatNumberWithCommas(calculatedTotal)}`;
-          const oldRightX = 195 - packPriceWidth - 3; // 3mm gap
-
-          doc.setFont('helvetica', 'normal');
-          doc.setTextColor(0, 0, 0); // #000000
-
-          doc.text(oldText, oldRightX, yPosition, { align: 'right' });
-
-          // strike-through line
-          const oldWidth = doc.getTextWidth(oldText);
-          doc.setDrawColor(0, 0, 0); // #000000
-          doc.setLineWidth(0.3);
-          doc.line(
-            oldRightX - oldWidth,
-            yPosition - 1.1,
-            oldRightX,
-            yPosition - 1.1,
-          );
-
-          // reset
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(0, 0, 0);
-        }
+        // Temporarily hide the calculated total and its strike-through line.
+        // const packPriceWidth = doc.getTextWidth(packPriceText);
+        // const shouldStrikeThrough =
+        //   reviewValue === 0 && Math.abs(calculatedTotal - packPrice) > 0.01;
+        //
+        // if (shouldStrikeThrough) {
+        //   const oldText = `Rs. ${formatNumberWithCommas(calculatedTotal)}`;
+        //   const oldRightX = 195 - packPriceWidth - 3;
+        //
+        //   doc.setFont('helvetica', 'normal');
+        //   doc.setTextColor(0, 0, 0);
+        //   doc.text(oldText, oldRightX, yPosition, { align: 'right' });
+        //
+        //   const oldWidth = doc.getTextWidth(oldText);
+        //   doc.setDrawColor(0, 0, 0);
+        //   doc.setLineWidth(0.3);
+        //   doc.line(
+        //     oldRightX - oldWidth,
+        //     yPosition - 1.1,
+        //     oldRightX,
+        //     yPosition - 1.1,
+        //   );
+        //
+        //   doc.setFont('helvetica', 'bold');
+        //   doc.setTextColor(0, 0, 0);
+        // }
         yPosition += 5;
 
         doc.setDrawColor(215, 215, 215);

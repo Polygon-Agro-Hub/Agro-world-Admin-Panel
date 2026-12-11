@@ -19,15 +19,15 @@
 
           <!-- Upload Button -->
           <button type="button"
-            class="flex items-center gap-2 bg-gray-100 hover:bg-gray-600 text-white px-3 py-3 rounded-md border-2 border-[#3980C0]"
+            class="flex items-center gap-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 px-3 py-3 rounded-md border-2 border-[#3980C0] transition-colors duration-200"
             (click)="openFilePicker()">
-            <i class="fa-solid fa-plus text-gray-500 hover:text-gray-100"></i>
+            <i class="fa-solid fa-plus text-[#3980C0]"></i>
           </button>
           <!-- Logo Preview -->
           <div
-            class="w-11 h-11 border border-gray-300 rounded-md flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-800">
+            class="w-12 h-12 border border-gray-300 dark:border-gray-600 rounded-lg flex items-center justify-center overflow-hidden bg-gray-100 dark:bg-gray-800 shadow-md">
             <img *ngIf="logoPreview" [src]="logoPreview" alt="Company Logo" class="object-cover w-full h-full" />
-            <i *ngIf="!logoPreview" class="fa-solid fa-image text-gray-400 text-3xl"></i>
+            <i *ngIf="!logoPreview" class="fa-solid fa-image text-gray-400 text-4xl"></i>
           </div>
         </div>
         <div class="flex items-center gap-4">
@@ -242,8 +242,7 @@
       <div class="px-4 py-2 bg-[#74788D] text-white rounded-md cursor-pointer w-40 text-center" (click)="onCancel()">
         Cancel
       </div>
-      <button type="submit" class="px-6 py-2 bg-[#3980C0] text-white rounded-md w-40" [disabled]="isLoading"
-        (click)="onSubmit()">
+      <button type="submit" class="px-6 py-2 bg-[#3980C0] text-white rounded-md w-40" [disabled]="isLoading">
         Save
       </button>
     </div>

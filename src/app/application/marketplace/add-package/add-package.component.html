@@ -29,10 +29,12 @@
     <!-- Left Panel -->
     <div
       class="bg-[#FFFFFF] dark:bg-tileBlack py-10 px-6 sm:px-10 lg:px-14 shadow-md rounded-md w-full lg:flex-1 min-w-0">
-      <div class="flex flex-row justify-between items-center gap-6 mb-6">
+      <!-- Top Row: name + image side by side when wide enough, stacked when space is low -->
+      <div class="top-row-container mb-6">
+      <div class="top-row flex flex-col items-start gap-4">
         <!-- Display Package Name with validation -->
-        <div class="w-[70%]">
-          <label class="text-[#534E4E] dark:text-textDark">Display Package Name*</label>
+        <div class="w-full min-w-0 flex-1">
+          <label class="text-[#534E4E] dark:text-textDark whitespace-nowrap">Display Package Name*</label>
           <input type="text" id="name" name="name" [(ngModel)]="packageObj.displayName"
             (input)="onDisplayNameChange($event)" (blur)="onDisplayNameBlur()" placeholder="Fruit Pack"
             class="mt-1 block w-full p-2 border border-[#D9D9D9] dark:border-gray-600 rounded-md text-black dark:text-textDark bg-tileLight dark:bg-tileBlack placeholder-gray-400 dark:placeholder-gray-500" />
@@ -42,7 +44,7 @@
         </div>
 
         <!-- Image upload section with validation -->
-        <div class="flex flex-row items-center gap-3 mt-6 flex-shrink-0">
+        <div class="top-row-image flex flex-row items-center gap-3 flex-shrink-0">
           <input type="file" id="imageUpload" accept="image/*" class="hidden" (change)="onFileSelected($event)" />
           <label class="text-[#534E4E] font-semibold dark:text-textDark whitespace-nowrap">Add Image *</label>
           <div class="py-1 px-2 rounded-lg shadow-lg border border-[#3980C0] cursor-pointer"
@@ -50,6 +52,7 @@
             <i class="fa-solid fa-plus text-3xl text-[#A3A3A3]"></i>
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Image validation error message -->
@@ -72,7 +75,7 @@
 
       <!-- Package Price -->
       <div class="mb-6">
-        <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+        <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
           Package Price (Rs.)*
         </label>
         <input type="text" inputmode="decimal" name="packagePrice" [value]="priceDisplay['packagePrice']"
@@ -81,10 +84,11 @@
           class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
       </div>
 
-      <!-- Pricing Inputs with validation -->
-      <div class="package-pricing-fields grid grid-cols-3 gap-8 mb-6">
+      <!-- Pricing Inputs: 3 columns when the form is wide enough, stacked vertically when space is low -->
+      <div class="pricing-container mb-6">
+      <div class="package-pricing-fields pricing-grid grid grid-cols-1 gap-x-8 gap-y-6">
         <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
             Price of Products (Rs.)*
           </label>
           <input type="text" inputmode="decimal" name="productPrice" [value]="priceDisplay['productPrice']"
@@ -97,7 +101,7 @@
         </div>
 
         <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
             Packaging Fee (Rs.)*
           </label>
           <input type="text" inputmode="decimal" name="packageFee" [value]="priceDisplay['packageFee']"
@@ -110,7 +114,7 @@
         </div>
 
         <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
+          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
             Service Fee (Rs.) *
           </label>
           <input type="text" inputmode="decimal" name="serviceFee" [value]="priceDisplay['serviceFee']"
@@ -121,6 +125,7 @@
             Service Fee cannot be negative
           </div> -->
         </div>
+      </div>
       </div>
 
       <!-- Profit (auto-filled, may be negative): Package Price - (Price of Products + Packaging Fee + Service Fee) -->

@@ -588,7 +588,8 @@ export class MarketPlaceService {
     page: number = 1,
     limit: number = 10,
     searchText: string = '',
-    ratingFilter: string = ''
+    ratingFilter: string = '',
+    cityFilter: string = ''
   ): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
@@ -602,6 +603,10 @@ export class MarketPlaceService {
 
     if (ratingFilter) {
       url += `&ratingFilter=${ratingFilter}`;
+    }
+
+    if (cityFilter) {
+      url += `&city=${cityFilter}`;
     }
 
     return this.http.get<any>(url, { headers });
@@ -742,7 +747,8 @@ export class MarketPlaceService {
     page: number = 1,
     limit: number = 10,
     searchText: string = '',
-    ratingFilter: string = ''
+    ratingFilter: string = '',
+    cityFilter: string = ''
   ): Observable<any> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
@@ -756,6 +762,10 @@ export class MarketPlaceService {
 
     if (ratingFilter) {
       url += `&ratingFilter=${ratingFilter}`;  // ← new
+    }
+
+    if (cityFilter) {
+      url += `&city=${cityFilter}`;  // ← new
     }
 
     return this.http.get<any>(url, { headers });

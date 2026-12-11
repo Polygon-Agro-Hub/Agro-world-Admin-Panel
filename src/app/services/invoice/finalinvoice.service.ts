@@ -295,7 +295,7 @@ export class FinalinvoiceService {
       15,
       30,
     );
-    doc.text('Contact No: 011 431 3433', 15, 35);
+    doc.text('Contact No: +94 71 2 795 795', 15, 35);
     doc.text('Email Address: info@polygon.lk', 15, 40);
 
     // Bill To section

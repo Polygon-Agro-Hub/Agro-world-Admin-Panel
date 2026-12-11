@@ -1198,6 +1198,11 @@ export class PostinvoiceService {
     const GREEN_COLOR: [number, number, number] = [22, 163, 74];
     const ORANGE_COLOR: [number, number, number] = [217, 119, 6];
 
+    // Card / cash rows: green once paid, orange while pending.
+    // (Polygon Wallet credit is always already paid, so it stays green.)
+    const isPaid = Number(invoice.isPaid) === 1;
+    const paymentStatusColor = isPaid ? GREEN_COLOR : ORANGE_COLOR;
+
     const creditPaidNum = parseNum(invoice.creditPaid as any);
     const normalizedPaymentMethod = String(invoice.paymentMethod || '')
       .trim()
@@ -1248,7 +1253,7 @@ export class PostinvoiceService {
     };
 
     const pushCashRow = (amount: number) => {
-      pushPaymentRow(cashLabel, amount, ORANGE_COLOR);
+      pushPaymentRow(cashLabel, amount, paymentStatusColor);
       if (!isPickup && !isDelivered && !isFreeDeliveryCouponApplied) {
         showDeliveryNote = true;
       }
@@ -1262,7 +1267,7 @@ export class PostinvoiceService {
           pushPaymentRow(
             'Online Transferred Amount',
             remainingAfterCredit,
-            GREEN_COLOR,
+            paymentStatusColor,
           );
         } else {
           pushCashRow(remainingAfterCredit);
@@ -1273,7 +1278,7 @@ export class PostinvoiceService {
         pushPaymentRow(
           'Online Transferred Amount',
           finalGrandTotal,
-          GREEN_COLOR,
+          paymentStatusColor,
         );
       } else {
         pushCashRow(finalGrandTotal);

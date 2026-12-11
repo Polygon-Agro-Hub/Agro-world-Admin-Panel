@@ -138,10 +138,16 @@
     display: inline-flex !important;
 }
 
-@media (max-width: 1400px) {
-    .package-pricing-label {
-      min-height: 2.5rem;
-    }
+/* Pricing row: side by side only when the form itself is wide enough,
+   otherwise stacked vertically (labels never wrap). */
+.pricing-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 640px) {
+  .pricing-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Reduce dropdown item padding */
@@ -171,3 +177,22 @@
 }
 
 /* The rest of your existing calendar styles... */
+/* Top row (name + Add Image): side by side when the form is wide enough,
+   otherwise the image picker drops below the name (no overlap, no wrapping). */
+.top-row-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 520px) {
+  .top-row {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1.5rem;
+  }
+  .top-row > :first-child {
+    width: auto;
+  }
+  .top-row-image {
+    padding-bottom: 0.125rem;
+  }
+}

@@ -34,6 +34,7 @@ export class AddPackageComponent implements OnInit {
   fieldTouched = {
     displayName: false,
     description: false,
+    packagePrice: false,
     productPrice: false,
     packageFee: false,
     serviceFee: false,
@@ -51,7 +52,8 @@ export class AddPackageComponent implements OnInit {
     { label: 'Recurring Package', value: 'Recurring' },
   ];
 
-  priceDisplay: Record<'productPrice' | 'packageFee' | 'serviceFee', string> = {
+  priceDisplay: Record<PriceField, string> = {
+    packagePrice: '',
     productPrice: '',
     packageFee: '',
     serviceFee: '',
@@ -102,7 +104,7 @@ export class AddPackageComponent implements OnInit {
 
   onPriceInput(
     event: Event,
-    field: 'productPrice' | 'packageFee' | 'serviceFee',
+    field: PriceField,
   ) {
     const input = event.target as HTMLInputElement;
     let clean = input.value.replace(/[^0-9.]/g, '');
@@ -115,13 +117,13 @@ export class AddPackageComponent implements OnInit {
     this.calculateApproximatedPrice();
   }
 
-  onPriceFocus(field: 'productPrice' | 'packageFee' | 'serviceFee') {
+  onPriceFocus(field: PriceField) {
     this.priceDisplay[field] = this.priceDisplay[field]
       ? String(this.packageObj[field])
       : '';
   }
 
-  onPriceBlur(field: 'productPrice' | 'packageFee' | 'serviceFee') {
+  onPriceBlur(field: PriceField) {
     this.priceDisplay[field] = this.priceDisplay[field]
       ? this.formatPrice(this.packageObj[field])
       : '';
@@ -135,6 +137,10 @@ export class AddPackageComponent implements OnInit {
 
   onDescriptionBlur(): void {
     this.fieldTouched.description = true;
+  }
+
+  onPackagePriceBlur(): void {
+    this.fieldTouched.packagePrice = true;
   }
 
   onProductPriceBlur(): void {
@@ -285,13 +291,21 @@ export class AddPackageComponent implements OnInit {
     if (!this.packageObj.description?.trim()) {
       errorMessages.push('Description is required');
     }
-    if (!this.packageObj.productPrice) {
-      errorMessages.push('Total Package Price is required');
+    // Price fields: all four are required (empty input = not entered)
+    if (this.priceDisplay.packagePrice === '') {
+      errorMessages.push('Package Price is required');
+    } else if (!this.packageObj.packagePrice || this.packageObj.packagePrice <= 0) {
+      errorMessages.push('Package Price must be greater than 0');
     }
-    if (this.packageObj.packageFee === undefined) {
+    if (this.priceDisplay.productPrice === '') {
+      errorMessages.push('Price of Products is required');
+    } else if (!this.packageObj.productPrice || this.packageObj.productPrice <= 0) {
+      errorMessages.push('Price of Products must be greater than 0');
+    }
+    if (this.priceDisplay.packageFee === '') {
       errorMessages.push('Packaging Fee is required');
     }
-    if (this.packageObj.serviceFee === undefined) {
+    if (this.priceDisplay.serviceFee === '') {
       errorMessages.push('Service Fee is required');
     }
 
@@ -541,6 +555,19 @@ export class AddPackageComponent implements OnInit {
     this.packageObj.approximatedPrice =
       productPrice + (serviceFee + packageFee);
 
+    // Profit = Package Price - (Price of Products + Packaging Fee + Service Fee)
+    // Only calculated once all four price fields have been entered.
+    const allEntered = (['packagePrice', 'productPrice', 'packageFee', 'serviceFee'] as PriceField[])
+      .every((f) => this.priceDisplay[f] !== '');
+    if (allEntered) {
+      const packagePrice = Number(this.packageObj.packagePrice) || 0.0;
+      this.packageObj.profit = Math.round(
+        (packagePrice - (productPrice + packageFee + serviceFee)) * 100,
+      ) / 100;
+    } else {
+      this.packageObj.profit = null;
+    }
+
 
     return this.packageObj.approximatedPrice;
   }
@@ -595,7 +622,7 @@ export class AddPackageComponent implements OnInit {
 
   validateDecimalInput(
     event: Event,
-    fieldName: 'productPrice' | 'packageFee' | 'serviceFee',
+    fieldName: PriceField,
   ) {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -695,6 +722,8 @@ export class AddPackageComponent implements OnInit {
   }
 }
 
+type PriceField = 'packagePrice' | 'productPrice' | 'packageFee' | 'serviceFee';
+
 class Package {
   displayName!: string;
   status: string = 'Enabled';
@@ -707,6 +736,8 @@ class Package {
   packageFee!: number;
   serviceFee!: number;
   approximatedPrice!: number;
+  packagePrice!: number;
+  profit: number | null = null;
   quantities: { [id: number]: number } = {};
   packageType: string = ''; // 'OneTime' | 'Recurring'
   startDate!: Date;

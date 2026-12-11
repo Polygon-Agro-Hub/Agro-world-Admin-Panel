@@ -156,6 +156,8 @@ export class MarketEditPackagesComponent {
     if (
       !this.packageObj.displayName ||
       !this.packageObj.description ||
+      this.isEmptyValue(this.packageObj.packagePrice) ||
+      !(Number(this.packageObj.packagePrice) > 0) ||
       !this.packageObj.productPrice ||
       this.isEmptyValue(this.packageObj.packageFee) ||
       this.isEmptyValue(this.packageObj.serviceFee) ||
@@ -170,6 +172,10 @@ export class MarketEditPackagesComponent {
         errorMessage += 'Display Package Name is required.<br>';
       if (!this.packageObj.description)
         errorMessage += 'Description is required.<br>';
+      if (this.isEmptyValue(this.packageObj.packagePrice))
+        errorMessage += 'Package Price is required.<br>';
+      else if (!(Number(this.packageObj.packagePrice) > 0))
+        errorMessage += 'Package Price must be greater than 0.<br>';
       if (!this.packageObj.productPrice)
         errorMessage += 'Product price is required.<br>';
       if (this.isEmptyValue(this.packageObj.packageFee))
@@ -352,6 +358,23 @@ export class MarketEditPackagesComponent {
     this.packageObj.approximatedPrice =
       productPrice + (serviceFee + packageFee);
 
+    // Profit = Package Price - (Price of Products + Packaging Fee + Service Fee)
+    // Only calculated once all four price fields have been entered.
+    const allEntered = [
+      this.packageObj.packagePrice,
+      this.packageObj.productPrice,
+      this.packageObj.packageFee,
+      this.packageObj.serviceFee,
+    ].every((v) => !this.isEmptyValue(v));
+    if (allEntered) {
+      const packagePrice = Number(this.packageObj.packagePrice) || 0.0;
+      this.packageObj.profit = Math.round(
+        (packagePrice - (productPrice + packageFee + serviceFee)) * 100,
+      ) / 100;
+    } else {
+      this.packageObj.profit = null;
+    }
+
 
     return this.packageObj.approximatedPrice;
   }
@@ -442,7 +465,9 @@ export class MarketEditPackagesComponent {
     input.value = value;
 
     // Update the model if needed
-    if (input.name === 'productPrice') {
+    if (input.name === 'packagePrice') {
+      this.packageObj.packagePrice = value ? parseFloat(value) : (null as any);
+    } else if (input.name === 'productPrice') {
       this.packageObj.productPrice = value ? parseFloat(value) : 0;
     } else if (input.name === 'serviceFee') {
       this.packageObj.serviceFee = value ? parseFloat(value) : (null as any);
@@ -518,6 +543,8 @@ class Package {
   packageFee!: number;
   serviceFee!: number;
   approximatedPrice!: number;
+  packagePrice!: number;
+  profit: number | null = null;
   imageUrl!: string;
   packageItems: PackageItems[] = [];
   packageType: string = '';

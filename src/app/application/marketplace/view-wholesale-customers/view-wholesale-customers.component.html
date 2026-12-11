@@ -20,6 +20,13 @@
 
             <div class="flex items-center gap-3">
 
+              <p-dropdown
+                styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
+                [options]="cityArr" [checkmark]="false" optionLabel="city" optionValue="city" [filter]="true"
+                filterBy="city" [showClear]="!!selectCityFilter" placeholder="City" [(ngModel)]="selectCityFilter"
+                (onChange)="applyCityFilter()">
+              </p-dropdown>
+
               <!-- Ratings Filter Dropdown -->
               <p-dropdown
                 styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
@@ -122,7 +129,8 @@
 
                 <td class="px-3 py-3 dark:text-textDark">{{ item.cusId }}</td>
 
-                <td class="px-3 py-3 text-left dark:text-textDark whitespace-nowrap">
+                <td class="px-3 py-3 text-left dark:text-textDark max-w-[200px] truncate"
+                  [title]="(item.firstName && item.lastName) ? item.firstName + ' ' + item.lastName : (item.firstName || item.lastName || '—')">
                   {{ item.firstName }} {{ item.lastName }}
                 </td>
 
@@ -130,12 +138,13 @@
                   {{ item.nearesCity || '—' }}
                 </td>
 
-                <td class="px-3 py-3 text-left dark:text-textDark whitespace-nowrap">
+                <td class="px-3 py-3 text-left dark:text-textDark max-w-[200px] truncate"
+                  [title]="item.companyName || '—'">
                   {{ item.companyName || '—' }}
                 </td>
 
                 <td class="px-3 py-3 text-left dark:text-textDark whitespace-nowrap">
-                  {{ item.creditLimit ? (item.creditLimit | number:'1.2-2') : '—' }}
+                  {{ item.creditLimit != null ? (item.creditLimit | number:'1.2-2') : '—' }}
                 </td>
 
                 <td class="px-3 py-3 text-left dark:text-textDark whitespace-nowrap">
@@ -466,10 +475,11 @@
         <div class="flex items-center border border-gray-300 dark:border-[#4B555A] rounded-xl py-2 px-2">
           <span class="text-xl font-medium text-[#000000] dark:text-white">Rs.</span>
           <div class="w-px h-6 bg-gray-300 dark:bg-gray-500 mx-2"></div>
-          <input type="number" min="3500" step="1" inputmode="numeric" [(ngModel)]="newCreditLimit"
+          <!-- Shown comma separated (e.g. 12,500); newCreditLimit stays a plain number for the backend -->
+          <input type="text" inputmode="numeric" [value]="formatCreditDisplay(newCreditLimit)"
             (keydown)="blockInvalidCreditKeys($event)" (paste)="blockInvalidCreditPaste($event)"
             (input)="onCreditInputChange($event)"
-            class="no-spinner flex-1 bg-transparent outline-none text-xl font-medium text-[#000000] dark:text-white" />
+            class="flex-1 min-w-0 bg-transparent outline-none text-xl font-medium text-[#000000] dark:text-white" />
         </div>
         <p *ngIf="newCreditLimit !== null && newCreditLimit < MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
           Minimum credit limit is Rs. 3,500.00

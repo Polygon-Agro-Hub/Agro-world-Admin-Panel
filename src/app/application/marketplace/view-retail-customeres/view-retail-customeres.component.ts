@@ -8,6 +8,7 @@ import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loa
 import { PermissionService } from '../../../services/roles-permission/permission.service';
 import { TokenService } from '../../../services/token/services/token.service';
 import { DropdownModule } from 'primeng/dropdown';
+import { TooltipModule } from 'primeng/tooltip';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -19,15 +20,24 @@ import Swal from 'sweetalert2';
     NgxPaginationModule,
     LoadingSpinnerComponent,
     DropdownModule,
+    TooltipModule,
   ],
   templateUrl: './view-retail-customeres.component.html',
   styleUrls: ['./view-retail-customeres.component.css'],
 })
 export class ViewRetailCustomeresComponent implements OnInit {
   customerObj: Customers[] = [];
+  cityArr: City[] = [];
   searchText: string = '';
   isPopupOpen: boolean = false;
   cusObjDetails: Customers = new Customers();
+
+  // ─── Update Credit Balance Popup ───
+  isCreditPopupOpen: boolean = false;
+  selectedCustomerForCredit: Customers | null = null;
+  newCreditLimit: number | null = null;
+  isUpdatingCredit: boolean = false;
+  readonly MIN_CREDIT_LIMIT = 3500;
   hasData: boolean = false;
   page: number = 1;
   totalItems: number = 0;
@@ -39,6 +49,8 @@ export class ViewRetailCustomeresComponent implements OnInit {
 
   // ─── Rating Filter ───
   selectedRatingFilter: string = '';
+  selectCityFilter: string = '';
+
 
   // ─── Update Rating Popup ───
   isRatingPopupOpen: boolean = false;
@@ -50,19 +62,19 @@ export class ViewRetailCustomeresComponent implements OnInit {
   /** Options shown in the filter dropdown (header bar) */
   ratingFilterOptions = [
     { label: 'X 2 Stars', value: 'VVIP', icon: 'assets/images/ratings/VIP.png' },
-    { label: 'X 1 Star',   value: 'VIP',  icon: 'assets/images/ratings/VIP.png'  },
-    { label: 'X 1 Star',   value: 'COR',  icon: 'assets/images/ratings/COR2.png' },
-    { label: 'X 1 Star',   value: 'NOR',  icon: 'assets/images/ratings/NOR.png'  },
-    { label: 'X 1 Star',   value: 'VVP',  icon: 'assets/images/ratings/vvp.png'  },
+    { label: 'X 1 Star', value: 'VIP', icon: 'assets/images/ratings/VIP.png' },
+    { label: 'X 1 Star', value: 'COR', icon: 'assets/images/ratings/COR2.png' },
+    { label: 'X 1 Star', value: 'NOR', icon: 'assets/images/ratings/NOR.png' },
+    { label: 'X 1 Star', value: 'VVP', icon: 'assets/images/ratings/vvp.png' },
   ];
 
   /** Options shown inside the Update Ratings popup dropdown */
   ratingUpdateOptions = [
     { label: 'X 2 Stars', value: 'VVIP' },
-    { label: 'X 1 Star',   value: 'VIP'  },
-    { label: 'X 1 Star',   value: 'COR'  },
-    { label: 'X 1 Star',   value: 'NOR'  },
-    { label: 'X 1 Star',   value: 'VVP'  },
+    { label: 'X 1 Star', value: 'VIP' },
+    { label: 'X 1 Star', value: 'COR' },
+    { label: 'X 1 Star', value: 'NOR' },
+    { label: 'X 1 Star', value: 'VVP' },
   ];
 
   constructor(
@@ -70,9 +82,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
     private router: Router,
     public permissionService: PermissionService,
     public tokenService: TokenService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
+    this.fetchDelevaryCity();
     this.fetchRetailCustomers();
   }
 
@@ -88,12 +101,14 @@ export class ViewRetailCustomeresComponent implements OnInit {
     page: number = this.page,
     limit: number = this.itemsPerPage,
     searchText: string = this.searchText,
-    ratingFilter: string = this.selectedRatingFilter
+    ratingFilter: string = this.selectedRatingFilter,
+    cityFilter: string = this.selectCityFilter
+
   ) {
     this.isLoading = true;
 
     this.marketSrv
-      .fetchAllRetailCustomers(page, limit, searchText, ratingFilter)
+      .fetchAllRetailCustomers(page, limit, searchText, ratingFilter, cityFilter)
       .subscribe(
         (res) => {
           this.customerObj = res.items;
@@ -160,51 +175,51 @@ export class ViewRetailCustomeresComponent implements OnInit {
   }
 
   submitUpdateRating() {
-  if (!this.selectedCustomerForRating || !this.selectedNewRating) return;
+    if (!this.selectedCustomerForRating || !this.selectedNewRating) return;
 
-  this.isUpdatingRating = true;
+    this.isUpdatingRating = true;
 
-  this.marketSrv
-    .updateCustomerRating(this.selectedCustomerForRating.id, this.selectedNewRating)
-    .subscribe(
-      () => {
-        // Update the row in-place so the table refreshes instantly
-        const target = this.customerObj.find(
-          (c) => c.id === this.selectedCustomerForRating!.id
-        );
-        if (target) target.rateofCus = this.selectedNewRating;
+    this.marketSrv
+      .updateCustomerRating(this.selectedCustomerForRating.id, this.selectedNewRating)
+      .subscribe(
+        () => {
+          // Update the row in-place so the table refreshes instantly
+          const target = this.customerObj.find(
+            (c) => c.id === this.selectedCustomerForRating!.id
+          );
+          if (target) target.rateofCus = this.selectedNewRating;
 
-        this.isUpdatingRating = false;
-        this.closeUpdateRatingPopup();
+          this.isUpdatingRating = false;
+          this.closeUpdateRatingPopup();
 
-        Swal.fire({
-          icon: 'success',
-          title: 'Success',
-          text: 'Rating updated successfully!',
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-            title: 'font-semibold text-lg',
-          },
-        });
-      },
-      (err) => {
-        console.error('Error updating rating', err);
-        this.isUpdatingRating = false;
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Rating updated successfully!',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+        (err) => {
+          console.error('Error updating rating', err);
+          this.isUpdatingRating = false;
 
-        Swal.fire({
-          icon: 'error',
-          title: 'Error',
-          text: 'Failed to update rating. Please try again.',
-          confirmButtonText: 'OK',
-          customClass: {
-            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-            title: 'font-semibold text-lg',
-          },
-        });
-      }
-    );
-}
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update rating. Please try again.',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        }
+      );
+  }
 
   // ─────────────────────────────────────────
   //  Helpers
@@ -214,10 +229,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
   getRatingIcon(rating: string): string {
     const map: Record<string, string> = {
       VVIP: 'assets/images/ratings/VIP.png',
-      VIP:  'assets/images/ratings/VIP.png',
-      COR:  'assets/images/ratings/COR2.png',
-      NOR:  'assets/images/ratings/NOR.png',
-      VVP:  'assets/images/ratings/vvp.png',
+      VIP: 'assets/images/ratings/VIP.png',
+      COR: 'assets/images/ratings/COR2.png',
+      NOR: 'assets/images/ratings/NOR.png',
+      VVP: 'assets/images/ratings/vvp.png',
     };
     return map[rating] ?? '';
   }
@@ -226,10 +241,10 @@ export class ViewRetailCustomeresComponent implements OnInit {
   getRatingLabel(rating: string): string {
     const map: Record<string, string> = {
       VVIP: 'X 2 Stars',
-      VIP:  'X 1 Star',
-      COR:  'X 1 Star',
-      NOR:  'X 1 Star',
-      VVP:  'X 1 Star',
+      VIP: 'X 1 Star',
+      COR: 'X 1 Star',
+      NOR: 'X 1 Star',
+      VVP: 'X 1 Star',
     };
     return map[rating] ?? rating;
   }
@@ -270,6 +285,140 @@ export class ViewRetailCustomeresComponent implements OnInit {
       event.preventDefault();
     }
   }
+
+  openUpdateCreditPopup(customer: Customers) {
+    this.selectedCustomerForCredit = customer;
+    this.newCreditLimit =
+      customer.creditLimit != null ? Math.round(customer.creditLimit) : null;
+    this.isCreditPopupOpen = true;
+  }
+
+  closeUpdateCreditPopup() {
+    this.isCreditPopupOpen = false;
+    this.selectedCustomerForCredit = null;
+    this.newCreditLimit = null;
+  }
+
+  submitUpdateCredit() {
+    if (
+      !this.selectedCustomerForCredit ||
+      this.newCreditLimit === null ||
+      this.newCreditLimit === undefined ||
+      this.newCreditLimit < this.MIN_CREDIT_LIMIT ||
+      !Number.isInteger(this.newCreditLimit)
+    )
+      return;
+
+    this.isUpdatingCredit = true;
+
+    this.marketSrv
+      .updateWholesaleCustomerCreditLimit({
+        id: this.selectedCustomerForCredit.id,
+        creditLimit: this.newCreditLimit,
+      })
+      .subscribe(
+        () => {
+          const target = this.customerObj.find(
+            (c) => c.id === this.selectedCustomerForCredit!.id,
+          );
+          if (target) target.creditLimit = this.newCreditLimit!;
+
+          this.isUpdatingCredit = false;
+          this.closeUpdateCreditPopup();
+
+          Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: 'Credit limit updated successfully!',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup:
+                'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+        (err) => {
+          console.error('Error updating credit balance', err);
+          this.isUpdatingCredit = false;
+
+          Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to update credit balance. Please try again.',
+            confirmButtonText: 'OK',
+            customClass: {
+              popup:
+                'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold text-lg',
+            },
+          });
+        },
+      );
+  }
+
+  blockInvalidCreditKeys(event: KeyboardEvent): void {
+    const blockedKeys = ['-', '+', '.', ',', 'e', 'E'];
+    if (blockedKeys.includes(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  blockInvalidCreditPaste(event: ClipboardEvent): void {
+    // Allow digits, optionally with thousands separators (e.g. "12,500")
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    if (!/^[\d,]+$/.test(pasted.trim())) {
+      event.preventDefault();
+    }
+  }
+
+  /** Display value for the credit input: 12500 -> "12,500" (empty when not set). */
+  formatCreditDisplay(value: number | null): string {
+    return value === null || value === undefined ? '' : value.toLocaleString('en-US');
+  }
+
+  onCreditInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    // Remember how many digits were before the caret, so it stays put after re-formatting
+    const caret = input.selectionStart ?? input.value.length;
+    const digitsBeforeCaret = input.value.slice(0, caret).replace(/[^0-9]/g, '').length;
+
+    // Keep digits only (commas are display-only), drop leading zeros
+    let cleaned = input.value.replace(/[^0-9]/g, '');
+    cleaned = cleaned.replace(/^0+(?=\d)/, '');
+
+    // Model stays a plain number - this is what is sent to the backend
+    this.newCreditLimit = cleaned ? parseInt(cleaned, 10) : null;
+
+    // Show it comma separated
+    const formatted = this.formatCreditDisplay(this.newCreditLimit);
+    input.value = formatted;
+
+    // Restore caret after the same number of digits
+    let pos = 0;
+    let seen = 0;
+    while (pos < formatted.length && seen < digitsBeforeCaret) {
+      if (/\d/.test(formatted[pos])) seen++;
+      pos++;
+    }
+    input.setSelectionRange(pos, pos);
+  }
+
+  fetchDelevaryCity() {
+    this.marketSrv.getAllDeliveryCharges().subscribe(
+      (res) => {
+        this.cityArr = res
+
+      }
+    )
+  }
+
+  applyCityFilter() {
+    console.log('Selected City Filter:', this.selectCityFilter);
+    this.page = 1;
+    this.fetchRetailCustomers();
+  }
 }
 
 // ─────────────────────────────────────────
@@ -300,4 +449,11 @@ class Customers {
   Apartcity!: string;
   rateofCus?: string;   // 'VVIP' | 'VIP' | 'COR' | 'NOR' | 'VVP'
   nearesCity?: string;
+  creditLimit?: number | null;
+  companyName?: string; // not returned for retail; keeps the shared credit popup template valid
+}
+
+class City {
+  id!: string;
+  city!: string;
 }

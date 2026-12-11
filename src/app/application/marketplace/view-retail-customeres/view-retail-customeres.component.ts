@@ -286,12 +286,6 @@ export class ViewRetailCustomeresComponent implements OnInit {
     }
   }
 
-  /** Contact is always shown in local form: 0 + number (phone code is ignored). */
-  formatContact(phoneNumber: string): string {
-    if (!phoneNumber) return '—';
-    return phoneNumber.startsWith('0') ? phoneNumber : '0' + phoneNumber;
-  }
-
   openUpdateCreditPopup(customer: Customers) {
     this.selectedCustomerForCredit = customer;
     this.newCreditLimit =

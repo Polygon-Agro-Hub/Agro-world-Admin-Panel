@@ -32,10 +32,13 @@ export class ViewPackageListService {
   //   return this.http.get<any>(url, { headers });
   // }
 
+  /**
+   * @param searchText filter by package name
+   * @param date last defined date (YYYY-MM-DD)
+   */
   getAllMarketplacePackages(
   searchText: string = '',
-  date?: string,
-  packageType?: string
+  date?: string
 ): Observable<any> {
   const headers = new HttpHeaders({
     Authorization: `Bearer ${this.token}`,
@@ -45,18 +48,8 @@ export class ViewPackageListService {
   if (searchText) {
     params = params.append('searchText', searchText);
   }
-  if (packageType) {
-    params = params.append('packageType', packageType);
-  }
   if (date) {
     params = params.append('date', date);
-    return this.http.get<any>(
-      `${this.apiUrl}market-place/get-all-package-list-date`,
-      {
-        headers,
-        params,
-      }
-    );
   }
   return this.http.get<any>(
     `${this.apiUrl}market-place/get-all-package-list`,

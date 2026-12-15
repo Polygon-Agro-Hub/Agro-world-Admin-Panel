@@ -84,6 +84,10 @@ export class ViewPackageDetailsComponent implements OnInit {
                 qty: detail.qty || 0,
               })
             ) || [];
+            // Product types in A-Z order
+            this.packageDetails.sort((a, b) =>
+              a.typeName.localeCompare(b.typeName, undefined, { sensitivity: 'base' })
+            );
 
             this.packageItems = response.data.definePackage?.items?.map((item: any) => ({
               productType: item.shortCode || 'N/A',

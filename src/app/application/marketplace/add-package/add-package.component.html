@@ -36,7 +36,7 @@
         <div class="w-full min-w-0 flex-1">
           <label class="text-[#534E4E] dark:text-textDark whitespace-nowrap">Display Package Name*</label>
           <input type="text" id="name" name="name" [(ngModel)]="packageObj.displayName"
-            (input)="onDisplayNameChange($event)" (blur)="onDisplayNameBlur()" placeholder="Fruit Pack"
+            (input)="onDisplayNameChange($event)" (blur)="onDisplayNameBlur()" placeholder="Enter Package Name"
             class="mt-1 block w-full p-2 border border-[#D9D9D9] dark:border-gray-600 rounded-md text-black dark:text-textDark bg-tileLight dark:bg-tileBlack placeholder-gray-400 dark:placeholder-gray-500" />
           <!-- <div *ngIf="shouldShowDisplayNameError" class="text-red-500 text-sm mt-1">
             Display Package Name is required
@@ -90,6 +90,7 @@
             [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
             [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
                 optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
+                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : null"
                 (onChange)="onPackageTypeChange()" (onBlur)="onPackageTypeBlur()" [appendTo]="'body'">
               </p-dropdown>
             </div>

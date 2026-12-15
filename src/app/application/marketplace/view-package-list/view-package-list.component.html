@@ -96,7 +96,7 @@
     <div *ngIf="hasFilteredData" class="min-h-0 min-w-0 flex-1">
       <div *ngIf="hasData"
         class="isolate h-[calc(100vh-330px)] max-h-[calc(100vh-330px)] w-full min-w-0 overflow-auto scrollbar-thin scrollbar-thumb-scrollBarColor scrollbar-track-transparent scrollbar-thumb-rounded-full">
-        <table class="min-w-[1400px] border-collapse divide-y divide-gray-200 dark:divide-[#4B555A] table-fixed">
+        <table class="min-w-[1400px] border-collapse table-fixed">
           <colgroup>
             <col style="width: 80px" />
             <col style="width: 240px" />
@@ -112,7 +112,8 @@
             <col style="width: 70px" />
             <col style="width: 70px" />
           </colgroup>
-          <thead class="sticky top-0 z-40 bg-white dark:bg-tileBlack">
+          <thead
+            class="sticky top-0 z-40 bg-white dark:bg-tileBlack [&>tr>th]:shadow-[inset_0_-1px_0_#E5E7EB] dark:[&>tr>th]:shadow-[inset_0_-1px_0_#4B555A]">
             <tr class="bg-white dark:bg-tileBlack">
               <th
                 class="sticky left-0 z-50 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">

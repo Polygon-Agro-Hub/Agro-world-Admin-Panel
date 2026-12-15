@@ -62,7 +62,12 @@ export class AddPackageComponent implements OnInit {
     serviceFee: '',
   };
 
-  today: Date = new Date();
+  // Dates before today cannot be picked (midnight, so today itself stays selectable)
+  today: Date = (() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  })();
 
   tierTouched: Partial<Record<TierPriceField, boolean>> = {};
 
@@ -245,13 +250,20 @@ export class AddPackageComponent implements OnInit {
   }
 
   onDisplayNameChange(event: any): void {
-    let value = event.target.value;
-    value = value.replace(/^\s+/, '');
-    if (value.length > 0) {
-      value = value.charAt(0).toUpperCase() + value.slice(1);
-    }
+    const input = event.target as HTMLInputElement;
+    const caret = input.selectionStart;
+    const raw = input.value;
+    const trimmed = raw.replace(/^\s+/, '');
+    const removed = raw.length - trimmed.length;
+    const value = trimmed.replace(/(^|\s)(\S)/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
     this.packageObj.displayName = value;
-    event.target.value = value;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
+    }
   }
 
   onDescriptionChange(event: any): void {
@@ -312,36 +324,17 @@ export class AddPackageComponent implements OnInit {
     // Validation with specific error messages
     let errorMessages: string[] = [];
 
-    // Required field validations
+    // Required field validations, in popup order:
+    // name, image, description, (type) start/end date, costs, tier prices, quantities
 
-    if (!this.selectedImage) {
-      errorMessages.push('Package Image is required');
-    }
-    
     if (!this.packageObj.displayName?.trim()) {
       errorMessages.push('Display Package Name is required');
     }
+    if (!this.selectedImage) {
+      errorMessages.push('Package Image is required');
+    }
     if (!this.packageObj.description?.trim()) {
       errorMessages.push('Description is required');
-    }
-    // Total prices: Single always, plus 3/6/12 months for Recurring packages
-    for (const tier of this.visibleTiers) {
-      if (this.priceDisplay[tier.priceField] === '') {
-        errorMessages.push(`${tier.label} Total Price is required`);
-      } else if (this.tierPriceError(tier)) {
-        errorMessages.push(`${tier.label} Total Price ${this.tierPriceError(tier)}`);
-      }
-    }
-    if (this.priceDisplay.productPrice === '') {
-      errorMessages.push('Price of Products is required');
-    } else if (!this.packageObj.productPrice || this.packageObj.productPrice <= 0) {
-      errorMessages.push('Price of Products must be greater than 0');
-    }
-    if (this.priceDisplay.packageFee === '') {
-      errorMessages.push('Packaging Fee is required');
-    }
-    if (this.priceDisplay.serviceFee === '') {
-      errorMessages.push('Service Fee is required');
     }
 
     if (!this.packageObj.packageType) {
@@ -363,6 +356,28 @@ export class AddPackageComponent implements OnInit {
       this.packageObj.endDate < this.packageObj.startDate
     ) {
       errorMessages.push('End Date cannot be before Start Date');
+    }
+
+    // Shared costs
+    if (this.priceDisplay.productPrice === '') {
+      errorMessages.push('Price of Products is required');
+    } else if (!this.packageObj.productPrice || this.packageObj.productPrice <= 0) {
+      errorMessages.push('Price of Products must be greater than 0');
+    }
+    if (this.priceDisplay.packageFee === '') {
+      errorMessages.push('Packaging Fee is required');
+    }
+    if (this.priceDisplay.serviceFee === '') {
+      errorMessages.push('Service Fee is required');
+    }
+
+    // Total prices: Single, then 3/6/12 months for Recurring packages
+    for (const tier of this.visibleTiers) {
+      if (this.priceDisplay[tier.priceField] === '') {
+        errorMessages.push(`${tier.label} Total Price is required`);
+      } else if (this.tierPriceError(tier)) {
+        errorMessages.push(`${tier.label} Total Price ${this.tierPriceError(tier)}`);
+      }
     }
 
     if (

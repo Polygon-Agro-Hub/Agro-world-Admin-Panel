@@ -34,6 +34,30 @@ export class MarketEditPackagesComponent {
   selectedFileName!: string;
   isLoading: boolean = false;
 
+  // What each price input shows: "2,000.00" when not focused, the raw number while editing
+  priceDisplay: Record<PriceField, string> = {
+    packagePrice: '',
+    quarterlyPrice: '',
+    halfYearPrice: '',
+    annualPrice: '',
+    productPrice: '',
+    packageFee: '',
+    serviceFee: '',
+  };
+
+  // Dates before today cannot be picked for Start / End Date
+  today: Date = (() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  })();
+
+  // End Date: no earlier than today or the Start Date, whichever is later
+  get endDateMin(): Date {
+    const start = this.packageObj.startDate;
+    return start && start > this.today ? start : this.today;
+  }
+
   packageTypeOptions = [
     { label: 'One Time Package', value: 'One Time' },
     { label: 'Recurring Package', value: 'Recurring' },
@@ -129,6 +153,7 @@ export class MarketEditPackagesComponent {
               this.mergeIsValidWithPackageItems();
 
               this.calculateApproximatedPrice();
+              this.initPriceDisplay();
               this.isLoading = false;
             },
             (error) => {
@@ -176,6 +201,24 @@ export class MarketEditPackagesComponent {
     });
   }
 
+  // Package name: strip leading spaces and capitalize the first letter of every word
+  onDisplayNameChange(event: any): void {
+    const input = event.target as HTMLInputElement;
+    const caret = input.selectionStart;
+    const raw = input.value;
+    const trimmed = raw.replace(/^\s+/, '');
+    const removed = raw.length - trimmed.length;
+    const value = trimmed.replace(/(^|\s)(\S)/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+    this.packageObj.displayName = value;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
+    }
+  }
+
   preventNegative(event: any): void {
     const value = parseFloat(event.target.value);
     if (value < 0) {
@@ -207,7 +250,8 @@ export class MarketEditPackagesComponent {
       !this.selectedImage ||
       !this.packageObj.packageType ||
       !this.packageObj.startDate ||
-      (this.packageObj.packageType === 'One Time' && !this.packageObj.endDate)
+      (this.packageObj.packageType === 'One Time' && !this.packageObj.endDate) ||
+      this.isEndBeforeStart()
     ) {
       if (!this.packageObj.productPrice)
         errorMessage += 'Product price is required.<br>';
@@ -225,6 +269,8 @@ export class MarketEditPackagesComponent {
         !this.packageObj.endDate
       )
         errorMessage += 'End Date is required.<br>';
+      if (this.isEndBeforeStart())
+        errorMessage += 'End Date cannot be before Start Date.<br>';
 
       Swal.fire({
         icon: 'error',
@@ -516,6 +562,44 @@ export class MarketEditPackagesComponent {
     this.calculateApproximatedPrice();
   }
 
+  private formatPrice(value: number): string {
+    return (value || 0).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  // Show the loaded prices with 2 decimal places
+  private initPriceDisplay(): void {
+    for (const field of PRICE_FIELDS) {
+      const value = this.packageObj[field];
+      this.priceDisplay[field] = this.isEmptyValue(value) ? '' : this.formatPrice(Number(value));
+    }
+  }
+
+  onPriceInput(event: Event, field: PriceField): void {
+    const input = event.target as HTMLInputElement;
+    let clean = input.value.replace(/[^0-9.]/g, '');
+    const [intPart, ...rest] = clean.split('.');
+    clean = rest.length ? `${intPart}.${rest.join('').slice(0, 2)}` : intPart;
+
+    input.value = clean;
+    this.priceDisplay[field] = clean;
+    this.packageObj[field] = clean ? parseFloat(clean) || 0 : (null as any);
+    this.calculateApproximatedPrice();
+  }
+
+  onPriceFocus(field: PriceField): void {
+    const value = this.packageObj[field];
+    this.priceDisplay[field] = this.isEmptyValue(value) ? '' : String(value);
+  }
+
+  onPriceBlur(field: PriceField): void {
+    const value = this.packageObj[field];
+    this.priceDisplay[field] = this.isEmptyValue(value) ? '' : this.formatPrice(Number(value));
+    this.calculateApproximatedPrice();
+  }
+
   onPackageTypeChange(): void {
     if (this.packageObj.packageType === 'Recurring') {
       this.packageObj.endDate = null as any;
@@ -523,9 +607,19 @@ export class MarketEditPackagesComponent {
       // Subscription tiers are hidden for One Time packages: clear them
       for (const tier of PRICING_TIERS.filter((t) => t.recurringOnly)) {
         this.packageObj[tier.priceField] = null as any;
+        this.priceDisplay[tier.priceField] = '';
       }
       this.calculateApproximatedPrice();
     }
+  }
+
+  private isEndBeforeStart(): boolean {
+    return (
+      this.packageObj.packageType === 'One Time' &&
+      !!this.packageObj.startDate &&
+      !!this.packageObj.endDate &&
+      this.packageObj.endDate < this.packageObj.startDate
+    );
   }
 
   onStartDateChange(): void {

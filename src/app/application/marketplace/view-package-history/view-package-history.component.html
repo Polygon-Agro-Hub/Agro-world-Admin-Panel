@@ -74,7 +74,7 @@
             <tr *ngFor="let item of packageData" class="bg-white dark:bg-gray-800 dark:border-gray-700">
               <td class="px-10 py-4">{{ item.productType }}</td>
               <td class="px-8 py-4">{{ item.product && item.product !== '-' ? item.product : '---' }}</td>
-              <td class="px-8 py-4">{{ item.quantity && item.quantity !== '-' ? (item.quantity | number: '1.2-2') :
+              <td class="px-8 py-4">{{ item.quantity && item.quantity !== '-' ? (item.quantity | number: '1.0-3') :
                 '---' }}</td>
             </tr>
             <tr *ngIf="!packageData.length" class="bg-white dark:bg-gray-800 dark:border-gray-700">

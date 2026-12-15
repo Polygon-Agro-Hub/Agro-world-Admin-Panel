@@ -137,13 +137,18 @@ export class MarketPlaceService {
   category: string,
   status: any,
   types: any,
-  search: string
+  search: string,
+  usedStatus: string = ''
 ): Observable<any> {
   const headers = new HttpHeaders({
     Authorization: `Bearer ${this.token}`,
   });
 
   let url = `${this.apiUrl}market-place/get-all-coupen?page=${page}&limit=${limit}&category=${category}`;
+
+  if (usedStatus) {
+    url += `&usedStatus=${usedStatus}`;
+  }
 
   if (status) {
     url += `&status=${status}`;

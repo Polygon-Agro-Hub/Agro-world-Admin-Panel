@@ -74,14 +74,14 @@
             [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
             [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
                 optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
-                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : null"
+                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : packageObj.packageType === 'Recurring' ? 'Recurring Package' : null"
                 (onChange)="onPackageTypeChange()" [appendTo]="'body'">
               </p-dropdown>
             </div>
 
             <div class="min-w-0">
               <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Start Date *</label>
-              <p-calendar id="startDate" [(ngModel)]="packageObj.startDate" name="startDate" [minDate]="today"
+              <p-calendar id="startDate" [(ngModel)]="packageObj.startDate" name="startDate" [minDate]="startDateMin"
                 (onSelect)="onStartDateChange()" placeholder="dd/mm/yyyy"
                 dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input"
                 styleClass="calendar-compact dark-calendar" [style]="{ width: '100%' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600

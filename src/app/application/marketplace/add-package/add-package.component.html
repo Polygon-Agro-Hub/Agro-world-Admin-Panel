@@ -90,7 +90,7 @@
             [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
             [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
                 optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
-                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : null"
+                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : packageObj.packageType === 'Recurring' ? 'Recurring Package' : null"
                 (onChange)="onPackageTypeChange()" (onBlur)="onPackageTypeBlur()" [appendTo]="'body'">
               </p-dropdown>
             </div>

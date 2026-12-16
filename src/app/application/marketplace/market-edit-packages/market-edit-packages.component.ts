@@ -52,10 +52,29 @@ export class MarketEditPackagesComponent {
     return d;
   })();
 
-  // End Date: no earlier than today or the Start Date, whichever is later
+  // Dates as saved when the package was loaded. PrimeNG's calendar blanks a value
+  // that is earlier than its minDate, so a saved date in the past must stay allowed.
+  private originalStartDate: Date | null = null;
+  private originalEndDate: Date | null = null;
+
+  // Start Date: no earlier than today, except the date already saved
+  get startDateMin(): Date {
+    const saved = this.originalStartDate;
+    return saved && saved < this.today ? saved : this.today;
+  }
+
+  // End Date: no earlier than the Start Date, and no earlier than today
+  // (except the date already saved)
   get endDateMin(): Date {
+    const saved = this.originalEndDate;
+    const floor = saved && saved < this.today ? saved : this.today;
     const start = this.packageObj.startDate;
-    return start && start > this.today ? start : this.today;
+    return start && start > floor ? start : floor;
+  }
+
+  private rememberOriginalDates(): void {
+    this.originalStartDate = this.packageObj.startDate || null;
+    this.originalEndDate = this.packageObj.endDate || null;
   }
 
   packageTypeOptions = [
@@ -142,6 +161,7 @@ export class MarketEditPackagesComponent {
               this.packageObj.endDate = packageDetails.endDate
                 ? new Date(packageDetails.endDate)
                 : (null as any);
+              this.rememberOriginalDates();
               this.selectedImage = this.packageObj.imageUrl;
 
               this.packageObj.packageItems.sort((a, b) => {
@@ -183,6 +203,7 @@ export class MarketEditPackagesComponent {
       this.packageObj.endDate = res.endDate
         ? new Date(res.endDate)
         : (null as any);
+      this.rememberOriginalDates();
       this.selectedImage = this.packageObj.imageUrl;
 
       // ✅ Sort items by typeName alphabetically

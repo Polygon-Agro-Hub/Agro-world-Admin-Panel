@@ -6,7 +6,7 @@
 </button>
 
 <div class="bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg p-4 md:p-6">
-  <h2 class="text-2xl font-normal text-textLight dark:text-textDark mb-6">
+  <h2 class="text-[#161C24] fonr-[600] text-[26px] font-normal text-textLight dark:text-textDark mb-6">
     Recurring &amp; Subscription Orders
   </h2>
 
@@ -14,8 +14,8 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div *ngFor="let card of summaryCards"
       class="flex items-center justify-between rounded-lg border px-4 py-2.5" [ngClass]="card.cardClass">
-      <span class="text-base text-[#3F3F3F] dark:text-textDark">{{ card.status }}</span>
-      <span class="text-2xl font-medium" [ngClass]="card.countClass">{{ countByStatus(card.status) }}</span>
+      <span class="text-[#414751] text-[18px] font-[500] dark:text-textDark">{{ card.status }}</span>
+      <span class="text-[26px] font-[600] text-[#147B3B]" [ngClass]="card.countClass">{{ countByStatus(card.status) }}</span>
     </div>
   </div>
 
@@ -24,12 +24,12 @@
     <div class="flex gap-3 pb-3 mb-4 border-b border-[#E5E7EB] dark:border-[#4B555A]">
       <button type="button" *ngFor="let kind of ['Recurring', 'Subscription']"
         (click)="switchKind($any(kind))"
-        class="px-4 h-9 rounded-full border text-[15px] flex items-center gap-2" [ngClass]="
+        class="px-4 h-9 rounded-full border text-[18px] font-[400] flex items-center gap-2" [ngClass]="
           selectedKind === kind
-            ? 'border-[#3B5BFF] text-[#3B5BFF] border-2'
-            : 'border-gray-400 text-gray-600 dark:text-textDark'
+            ? 'border-[#415CFF] text-[#415CFF] border-2'
+            : 'border-[#828282] text-[#4A4A4A] dark:text-textDark'
         ">
-        <i *ngIf="selectedKind === kind" class="fa-solid fa-check text-sm"></i>
+        <i *ngIf="selectedKind === kind" class="fa-solid fa-check"></i>
         {{ kind }} Orders
       </button>
     </div>
@@ -38,16 +38,17 @@
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
       <div class="flex flex-wrap gap-2">
         <button type="button" *ngFor="let f of currentFilters" (click)="selectStatus(f.value)"
-          class="px-3 py-0.5 rounded-full text-xs" [ngClass]="
+          class="px-3 py-0.5 rounded-full text-[14px] font-[500]" [ngClass]="
             selectedStatus === f.value
-              ? 'bg-[#2C6DB3] text-white'
-              : 'bg-[#EEF0F3] text-[#3F3F3F] hover:bg-[#E2E6EB] dark:bg-[#272F45] dark:text-textDark'
+              ? 'bg-[#2878BE] text-white'
+              : 'bg-[#EFF3F8] text-[#414751] hover:bg-[#E2E6EB] dark:bg-[#272F45] dark:text-textDark'
           ">
           {{ f.label }}
         </button>
       </div>
 
-      <p-dropdown *ngIf="selectedKind === 'Subscription'" [options]="packageOptions" optionLabel="label"
+      <p-dropdown *ngIf="selectedKind === 'Subscription'" [attr.title]="selectedPackageLabel"
+        [options]="packageOptions" optionLabel="label"
         optionValue="value" [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
         [showClear]="!!selectedPackageId" [filter]="true" filterBy="label"
         placeholder="Package Name" [appendTo]="'body'"
@@ -59,35 +60,35 @@
     <div class="flex flex-col gap-4">
       <div *ngFor="let plan of orderPlans"
         class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] shadow-md p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 mt-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-base font-medium text-[#1F1F1F] dark:text-textDark">{{ plan.title }}</span>
+            <span class="text-[18px] font-[600] text-[#161C24] dark:text-textDark">{{ plan.title }}</span>
 
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-[500]"
               [ngClass]="statusBadgeClass(plan.status)">
               <span class="w-1 h-1 rounded-full bg-current"></span>
               {{ plan.status }}
             </span>
 
             <span
-              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[#D6E4FA] text-[#2A3B5C] dark:bg-[#2A3B5C] dark:text-[#D6E4FA]">
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-[500] bg-[#C3DCFD] text-[#19324C] dark:bg-[#2A3B5C] dark:text-[#D6E4FA]">
               <i class="fa-regular fa-calendar text-[10px]"></i>
               {{ plan.days }}
             </span>
 
             <span
-              class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#EEF0F3] text-[#3F3F3F] dark:bg-[#272F45] dark:text-textDark">
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[13px] font-[500] bg-[#EFF3F8] text-[#414751] dark:bg-[#272F45] dark:text-textDark">
               {{ plan.deliveryType }}
             </span>
           </div>
 
-          <span class="text-xs text-[#3F3F3F] dark:text-textDark">Customer: {{ plan.customerName }}</span>
+          <span class="text-[14px] text-[#414751] font-[400] dark:text-textDark">Customer: {{ plan.customerName }}</span>
         </div>
 
         <div
           class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] dark:border-[#4B555A] bg-[#F8F9FB] dark:bg-[#272F45] px-3 py-2">
-          <p class="text-sm text-[#3F3F3F] dark:text-textDark">
-            <span class="font-semibold">Recent Order:</span>
+          <p class="text-[16px] text-[#414751] dark:text-textDark">
+            <span class="font-[500] text-[#000000]">Recent Order:</span>
             <ng-container *ngIf="plan.recentOrderNo; else noRecentOrder">
               #{{ plan.recentOrderNo }} • {{ plan.recentOrderStatus }}
             </ng-container>
@@ -95,9 +96,9 @@
           </p>
 
           <button type="button" (click)="viewAllOrders(plan)"
-            class="bg-[#2C6DB3] hover:bg-[#245a94] text-white text-sm px-4 py-1 rounded-md flex items-center gap-1.5">
+            class="bg-[#2878BE] hover:bg-[#245a94] text-[#FFFFFF] text-[16px] font-[500] px-4 py-1 rounded-md flex items-center gap-1.5">
             View All Orders
-            <i class="fa-solid fa-arrow-right text-xs"></i>
+            <i class="fa-solid fa-arrow-right text-sm"></i>
           </button>
         </div>
       </div>

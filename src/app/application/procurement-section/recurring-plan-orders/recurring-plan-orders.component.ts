@@ -271,19 +271,27 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       case 'Ordered':
         return 'bg-[#E5DEFF] text-[#6B4FD8]';
       case 'Processing':
-        return 'bg-[#CFE1FF] text-[#3B7BE8]';
+        return 'bg-[#CFE1FF] text-[#3B82F6]';
       case 'Picked up':
-        return 'bg-[#F5FF85] text-[#8F8A00]';
+        return 'bg-[#BBFFC6] text-[#308233]';
       case 'Out For Delivery':
-        return 'bg-[#FFE7C2] text-[#E08A00]';
+        return 'bg-[#FCD4FF] text-[#80118A]';
+      case 'Ready to Pickup':
+        return 'bg-[#ACFBFF] text-[#00818A]';
       case 'Delivered':
-        return 'bg-[#B5F5B0] text-[#2E8B3A]';
+        return 'bg-[#BBFFC6] text-[#308233]';
       case 'Return':
-        return 'bg-[#FFD6D6] text-[#D14343]';
+        return 'bg-[#FFDCDA] text-[#FF1100]';
       case 'Return Received':
-        return 'bg-[#FFC9C9] text-[#C62828]';
+        return 'bg-[#FFDCDA] text-[#FF1100]';
       case 'Cancelled':
-        return 'bg-[#E0E0E0] text-[#6B6B6B]';
+        return 'bg-[#DFDFDF] text-[#5C5C5C]';
+      case 'Assigned':
+        return 'bg-[#F5FF85] text-[#878216]';
+      case 'Hold':
+        return 'bg-[#FFEDCF] text-[#D17A00]';
+      case 'On the way':
+        return 'bg-[#FFEDCF] text-[#D17A00]';
       default:
         return 'bg-[#EEF0F3] text-[#3F3F3F]';
     }
@@ -292,13 +300,13 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   planStatusBadgeClass(status: PlanSummary['status']): string {
     switch (status) {
       case 'Active':
-        return 'bg-[#BBF7A8] text-[#1F5F14]';
+        return 'bg-[#90FC7D] text-[#14532D]';
       case 'Paused':
-        return 'bg-[#BFD7FF] text-[#1E4FA8]';
+        return 'bg-[#C3DCFD] text-[#19324C]';
       case 'Finished':
-        return 'bg-[#8EEBD8] text-[#0F5F52]';
+        return 'bg-[#99ECE0] text-[#043C36]';
       case 'Cancelled':
-        return 'bg-[#FFC9C9] text-[#A32A2A]';
+        return 'bg-[#FFDAD6] text-[#93000A]';
       default:
         return 'bg-[#EEF0F3] text-[#3F3F3F]';
     }

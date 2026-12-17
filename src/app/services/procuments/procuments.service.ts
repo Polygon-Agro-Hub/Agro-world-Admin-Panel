@@ -33,6 +33,73 @@ interface ProductType {
   shortCode: string;
 }
 
+export interface RecurringSubscriptionPlanDto {
+  orderId: number;
+  ordType: 'Regular' | 'Subscription';
+  sheduleType: 'Once a Week' | 'Twice a Week';
+  selectedDays: string[]; // e.g. ["Su"], ["Tu", "Th"]
+  delivaryMethod: string | null;
+  fullName: string | null;
+  status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
+  recentInvNo: string | null;
+  recentStatus: string | null;
+  packageNames: string[];
+}
+
+export interface RecurringSubscriptionOrdersResponse {
+  status: boolean;
+  counts: Record<'Active' | 'Paused' | 'Finished' | 'Cancelled', number>;
+  plans: RecurringSubscriptionPlanDto[];
+  packages: { id: number; displayName: string }[];
+}
+
+export interface RecurringPlanDetailDto {
+  orderId: number;
+  ordType: 'Regular' | 'Subscription';
+  orderApp: string | null;
+  isPackage: number | null;
+  sheduleType: 'Once a Week' | 'Twice a Week';
+  selectedDays: string[];
+  sheduleTime: string | null;
+  delivaryMethod: string | null;
+  validityPeriod: number | null; // weeks
+  status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
+  lastSheduleDate: string | null; // YYYY-MM-DD
+  title: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  phoneCode: string | null;
+  phoneNumber: string | null;
+  buyerType: string | null;
+  companyName: string | null;
+  companyPhoneCode: string | null;
+  companyPhone: string | null;
+  packageNames: string[];
+}
+
+export interface RecurringPlanProcessOrderDto {
+  id: number;
+  invNo: string | null;
+  sheduleDate: string | null; // YYYY-MM-DD
+  paymentMethod: string | null; // 'Card' | 'Cash'
+  isPaid: number | null;
+  amount: string | number | null;
+  creditPaid: string | number | null; // wallet
+  moneyPaid: string | number | null; // card / cash
+  status: string | null;
+  isConfirmed: number | null;
+  isFinalized: number | null;
+  qrCode: string | null;
+  packingStatus: string | null; // 'Todo' | 'Dispatch'
+  createdAt: string | null;
+}
+
+export interface RecurringPlanOrdersResponse {
+  status: boolean;
+  plan: RecurringPlanDetailDto;
+  orders: RecurringPlanProcessOrderDto[];
+}
+
 export interface DistributionCenterDto {
   comCenId: number;
   value: string;
@@ -822,6 +889,34 @@ export class ProcumentsService {
     const url = `${this.apiUrl}procument/end-collection-shift`;
 
     return this.http.post<any>(url, { date, ids }, { headers });
+  }
+
+  getRecurringSubscriptionOrders(
+    kind: 'Recurring' | 'Subscription',
+    status?: string | null,
+    packageId?: number | null,
+  ): Observable<RecurringSubscriptionOrdersResponse> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    let params = new HttpParams().set('kind', kind);
+    if (status) params = params.set('status', status);
+    if (packageId) params = params.set('packageId', String(packageId));
+
+    const url = `${this.apiUrl}procument/get-recurring-subscription-orders`;
+    return this.http.get<RecurringSubscriptionOrdersResponse>(url, { headers, params });
+  }
+
+  getRecurringPlanOrders(orderId: number): Observable<RecurringPlanOrdersResponse> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+      'Content-Type': 'application/json',
+    });
+
+    const url = `${this.apiUrl}procument/get-recurring-plan-orders/${orderId}`;
+    return this.http.get<RecurringPlanOrdersResponse>(url, { headers });
   }
 }
 

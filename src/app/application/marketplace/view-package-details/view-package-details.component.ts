@@ -19,6 +19,7 @@ export class ViewPackageDetailsComponent implements OnInit {
   package: Package | null = null;
   packageDetails: PackageDetails[] = [];
   packageItems: PackageItem[] = [];
+  pricingTiers: PricingTier[] = [];
   loading = false;
   error: string | null = null;
 
@@ -68,9 +69,14 @@ export class ViewPackageDetailsComponent implements OnInit {
               productPrice: parseFloat(response.data.productPrice || '0'),
               packingFee: parseFloat(response.data.packingFee || '0'),
               serviceFee: parseFloat(response.data.serviceFee || '0'),
+              profit: response.data.profit != null ? parseFloat(response.data.profit) : null,
+              packageFee: parseFloat(response.data.packageFee || '0'),
+              packageType: response.data.packageType || '',
               date: response.data.definePackage?.createdAt || response.data.createdAt || new Date().toISOString(),
               totalPrice: definePackageTotal
             };
+
+            this.pricingTiers = this.buildPricingTiers(this.package, response.data);
 
             this.packageDetails = response.data.packageDetails?.map(
               (detail: { productType: { typeName: string }; qty: number }) => ({
@@ -78,6 +84,10 @@ export class ViewPackageDetailsComponent implements OnInit {
                 qty: detail.qty || 0,
               })
             ) || [];
+            // Product types in A-Z order
+            this.packageDetails.sort((a, b) =>
+              a.typeName.localeCompare(b.typeName, undefined, { sensitivity: 'base' })
+            );
 
             this.packageItems = response.data.definePackage?.items?.map((item: any) => ({
               productType: item.shortCode || 'N/A',
@@ -94,6 +104,43 @@ export class ViewPackageDetailsComponent implements OnInit {
     });
   }
 
+  get isRecurring(): boolean {
+    return this.package?.packageType === 'Recurring';
+  }
+
+  // Single tier always; 3/6/12 month tiers for Recurring packages.
+  // Profit = Total Price - (Price of Products + Packaging Fee + Service Fee).
+  // Only the single profit is stored, so the subscription profits are calculated here.
+  private buildPricingTiers(pkg: Package, data: any): PricingTier[] {
+    const totalCost = pkg.productPrice + pkg.packingFee + pkg.serviceFee;
+    const toNum = (v: any): number | null =>
+      v === null || v === undefined || v === '' || isNaN(parseFloat(v)) ? null : parseFloat(v);
+    const profitOf = (price: number | null) =>
+      price == null ? null : Math.round((price - totalCost) * 100) / 100;
+
+    const tiers: PricingTier[] = [
+      {
+        title: 'Trial / One-Time',
+        price: pkg.packageFee,
+        profit: pkg.profit ?? profitOf(pkg.packageFee),
+        highlight: true,
+      },
+    ];
+
+    if (pkg.packageType === 'Recurring') {
+      const subscriptions: [string, any][] = [
+        ['3 Months Subscription', data.quarterlyPrice],
+        ['6 Months Subscription', data.halfYearPrice],
+        ['12 Months Subscription', data.annualPrice],
+      ];
+      for (const [title, raw] of subscriptions) {
+        const price = toNum(raw);
+        tiers.push({ title, price, profit: profitOf(price), highlight: false });
+      }
+    }
+    return tiers;
+  }
+
   formatCurrency(value: number): string {
     return 'Rs. ' + (value || 0).toFixed(2);
   }
@@ -108,8 +155,18 @@ interface Package {
   productPrice: number;
   packingFee: number;
   serviceFee: number;
+  profit: number | null;
+  packageFee: number;
+  packageType: string;
   date?: string;
   totalPrice?: number;
+}
+
+interface PricingTier {
+  title: string;
+  price: number | null;
+  profit: number | null;
+  highlight: boolean;
 }
 
 interface PackageDetails {

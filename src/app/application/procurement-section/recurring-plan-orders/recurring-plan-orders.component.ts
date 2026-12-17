@@ -1,0 +1,377 @@
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DropdownModule } from 'primeng/dropdown';
+import { CalendarModule } from 'primeng/calendar';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
+import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
+import {
+  ProcumentsService,
+  RecurringPlanDetailDto,
+  RecurringPlanProcessOrderDto,
+} from '../../../services/procuments/procuments.service';
+import { formatPlanDays, planTitle } from '../recurring-subscription-orders/recurring-plan.utils';
+import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
+import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
+
+/** processorders.status values. */
+const ORDER_STATUSES = [
+  'Ordered',
+  'Processing',
+  'Picked up',
+  'Out For Delivery',
+  'Delivered',
+  'Return',
+  'Return Received',
+  'Cancelled',
+] as const;
+
+/** orders.orderApp -> Platform label (other values are shown as stored). */
+const PLATFORM_LABELS: Record<string, string> = {
+  Marketplace: 'Polygon',
+  Dash: 'SalesDash',
+};
+
+export interface PlanSummary {
+  id: number;
+  title: string;
+  scheduleLabel: string; // e.g. "Every Wednesday"
+  status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
+  customerName: string;
+  mobileNumber: string;
+  customerType: string;
+  isWholesale: boolean;
+  companyName: string;
+  companyPhone: string;
+  timeSlot: string;
+  method: string;
+  plan: string;
+  ordersUntil: string | null; // YYYY-MM-DD
+}
+
+export type PaymentKind = 'Wallet' | 'Card' | 'Cash';
+
+export interface PlanOrder {
+  id: number; // processorders.id (used by the invoice services)
+  invoiceNo: string;
+  platform: string;
+  scheduledDate: string | null; // YYYY-MM-DD
+  paymentKind: PaymentKind | null;
+  paidAmount: number;
+  amount: number;
+  status: string;
+  preInvoiceAvailable: boolean;
+  postInvoiceAvailable: boolean;
+  qrCodeUrl: string | null;
+  qrAvailable: boolean;
+  orderedAt: string | null;
+}
+
+/** Pill colours per payment kind (matches the designs). */
+const PAYMENT_PILL: Record<PaymentKind, { bg: string; text: string }> = {
+  Card: { bg: 'bg-[#CFE1FF] dark:bg-[#2A3B5C]', text: 'text-[#3B82F6] dark:text-[#8AB4FF]' },
+  Cash: { bg: 'bg-[#BBFFC6] dark:bg-[#1E3A2A]', text: 'text-[#308233] dark:text-[#6EE7A0]' },
+  Wallet: { bg: 'bg-[#FFEDCF] dark:bg-[#3A3020]', text: 'text-[#D17A00] dark:text-[#F5B04A]' },
+};
+
+@Component({
+  selector: 'app-recurring-plan-orders',
+  standalone: true,
+  imports: [CommonModule, FormsModule, DropdownModule, CalendarModule, LoadingSpinnerComponent],
+  templateUrl: './recurring-plan-orders.component.html',
+  styleUrl: './recurring-plan-orders.component.css',
+})
+export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
+  isLoading = false;
+  planId: number | null = null;
+
+  // Filters (applied in the browser; a plan only has a few dozen orders)
+  orderedDate: Date | null = null;
+  scheduledDate: Date | null = null;
+  selectedStatus: string | null = null;
+  searchText = '';
+  appliedSearch = '';
+
+  readonly statusOptions = ORDER_STATUSES.map((s) => ({ label: s, value: s }));
+
+  plan: PlanSummary | null = null;
+  orders: PlanOrder[] = [];
+
+  private loadSub?: Subscription;
+
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private procumentsService: ProcumentsService,
+    private finalInvoiceService: FinalinvoiceService,
+    private postInvoiceService: PostinvoiceService,
+  ) {}
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.planId = Number.isInteger(id) && id > 0 ? id : null;
+
+    if (this.planId === null) {
+      this.showLoadError('Invalid order plan.');
+      return;
+    }
+    this.loadPlanOrders(this.planId);
+  }
+
+  ngOnDestroy(): void {
+    this.loadSub?.unsubscribe();
+  }
+
+  back(): void {
+    this.router.navigate(['/procurement/recurring-subscription-orders']);
+  }
+
+  private loadPlanOrders(planId: number): void {
+    this.isLoading = true;
+    this.loadSub = this.procumentsService.getRecurringPlanOrders(planId).subscribe({
+      next: (res) => {
+        this.plan = this.toPlanSummary(res.plan);
+        this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+        console.error('Error fetching plan orders:', err);
+        this.showLoadError(
+          err?.status === 404
+            ? 'This order plan could not be found.'
+            : err?.error?.error || 'Failed to load the plan orders.',
+        );
+      },
+    });
+  }
+
+  private showLoadError(text: string): void {
+    Swal.fire({
+      icon: 'error',
+      title: 'Error',
+      text,
+      customClass: {
+        popup: 'bg-white dark:bg-[#363636] text-gray-800 dark:text-white',
+        title: 'font-semibold text-lg',
+      },
+    });
+  }
+
+  private toPlanSummary(p: RecurringPlanDetailDto): PlanSummary {
+    const isWholesale = p.buyerType === 'Wholesale';
+    const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
+    const days = formatPlanDays(p.selectedDays, true);
+    const weeks = Number(p.validityPeriod) || 0;
+
+    return {
+      id: p.orderId,
+      title: planTitle(p.ordType, p.sheduleType, p.packageNames),
+      scheduleLabel: days ? `Every ${days}` : '--',
+      status: p.status,
+      customerName: name ? (p.title ? `${p.title}. ${name}` : name) : '--',
+      mobileNumber: this.formatPhone(p.phoneCode, p.phoneNumber),
+      customerType: isWholesale ? 'Wholesale Buyer' : 'Retail Buyer',
+      isWholesale,
+      companyName: p.companyName || '--',
+      companyPhone: this.formatPhone(p.companyPhoneCode, p.companyPhone),
+      timeSlot: p.sheduleTime || '--',
+      method: p.delivaryMethod || '--',
+      plan: weeks ? `${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}` : '--',
+      ordersUntil: p.lastSheduleDate,
+    };
+  }
+
+  private toPlanOrder(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): PlanOrder {
+    const app = p.orderApp ?? '';
+    const creditPaid = Number(o.creditPaid) || 0;
+    const moneyPaid = Number(o.moneyPaid) || 0;
+
+    // An order is paid one way only: wallet (creditPaid) or card/cash (moneyPaid).
+    // Wallet orders are stored with paymentMethod 'Card', so creditPaid decides it.
+    let paymentKind: PaymentKind | null = null;
+    let paidAmount = 0;
+    if (creditPaid > 0) {
+      paymentKind = 'Wallet';
+      paidAmount = creditPaid;
+    } else if (o.paymentMethod === 'Card' || o.paymentMethod === 'Cash') {
+      paymentKind = o.paymentMethod;
+      paidAmount = moneyPaid;
+    }
+
+    // QR: not available while an order is still unconfirmed (Ordered & isConfirmed = 0).
+    const unconfirmed = o.status === 'Ordered' && Number(o.isConfirmed) !== 1;
+
+    return {
+      id: o.id,
+      invoiceNo: o.invNo || '--',
+      platform: PLATFORM_LABELS[app] ?? (app || '--'),
+      scheduledDate: o.sheduleDate,
+      paymentKind,
+      paidAmount,
+      amount: Number(o.amount) || 0,
+      status: o.status || '--',
+      preInvoiceAvailable: !!o.invNo,
+      postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),
+      qrCodeUrl: o.qrCode,
+      qrAvailable: !unconfirmed && !!o.qrCode,
+      orderedAt: o.createdAt,
+    };
+  }
+
+  /** Same rule as the retail orders list (view-retail-orders). */
+  private isPostInvoiceEnabled(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): boolean {
+    const isPackage = Number(p.isPackage) === 1;
+    const packingStatus = String(o.packingStatus || '').trim();
+    if (isPackage && packingStatus) {
+      return packingStatus.toLowerCase() === 'dispatch';
+    }
+    return Number(o.isConfirmed) === 1 || (isPackage && Number(o.isFinalized) === 1);
+  }
+
+  paymentPill(kind: PaymentKind): { bg: string; text: string } {
+    return PAYMENT_PILL[kind];
+  }
+
+  /** "+94", "781668000" -> "+94 78 1668000". */
+  private formatPhone(code: string | null, number: string | null): string {
+    if (!number) return '--';
+    const digits = number.replace(/\s+/g, '');
+    const local = digits.length === 9 ? `${digits.slice(0, 2)} ${digits.slice(2)}` : digits;
+    return code ? `${code} ${local}` : local;
+  }
+
+  get filteredOrders(): PlanOrder[] {
+    const search = this.appliedSearch.trim().toLowerCase();
+    const ordered = this.orderedDate ? this.toYmd(this.orderedDate) : null;
+    const scheduled = this.scheduledDate ? this.toYmd(this.scheduledDate) : null;
+
+    return this.orders.filter(
+      (o) =>
+        (!this.selectedStatus || o.status === this.selectedStatus) &&
+        (!ordered || (!!o.orderedAt && this.toYmd(new Date(o.orderedAt)) === ordered)) &&
+        (!scheduled || o.scheduledDate === scheduled) &&
+        (!search || o.invoiceNo.toLowerCase().includes(search)),
+    );
+  }
+
+  onSearch(): void {
+    this.appliedSearch = this.searchText;
+  }
+
+  clearSearch(): void {
+    this.searchText = '';
+    this.appliedSearch = '';
+  }
+
+  statusBadgeClass(status: string): string {
+    switch (status) {
+      case 'Ordered':
+        return 'bg-[#E5DEFF] text-[#6B4FD8]';
+      case 'Processing':
+        return 'bg-[#CFE1FF] text-[#3B7BE8]';
+      case 'Picked up':
+        return 'bg-[#F5FF85] text-[#8F8A00]';
+      case 'Out For Delivery':
+        return 'bg-[#FFE7C2] text-[#E08A00]';
+      case 'Delivered':
+        return 'bg-[#B5F5B0] text-[#2E8B3A]';
+      case 'Return':
+        return 'bg-[#FFD6D6] text-[#D14343]';
+      case 'Return Received':
+        return 'bg-[#FFC9C9] text-[#C62828]';
+      case 'Cancelled':
+        return 'bg-[#E0E0E0] text-[#6B6B6B]';
+      default:
+        return 'bg-[#EEF0F3] text-[#3F3F3F]';
+    }
+  }
+
+  planStatusBadgeClass(status: PlanSummary['status']): string {
+    switch (status) {
+      case 'Active':
+        return 'bg-[#BBF7A8] text-[#1F5F14]';
+      case 'Paused':
+        return 'bg-[#BFD7FF] text-[#1E4FA8]';
+      case 'Finished':
+        return 'bg-[#8EEBD8] text-[#0F5F52]';
+      case 'Cancelled':
+        return 'bg-[#FFC9C9] text-[#A32A2A]';
+      default:
+        return 'bg-[#EEF0F3] text-[#3F3F3F]';
+    }
+  }
+
+  viewPreInvoice(order: PlanOrder): void {
+    if (!order.preInvoiceAvailable || this.isLoading) return;
+    this.runInvoiceDownload(() =>
+      this.finalInvoiceService.generateAndDownloadInvoice(order.id, order.invoiceNo),
+    );
+  }
+
+  viewPostInvoice(order: PlanOrder): void {
+    if (!order.postInvoiceAvailable || this.isLoading) return;
+    this.runInvoiceDownload(() =>
+      this.postInvoiceService.generateAndDownloadInvoice(order.id, order.invoiceNo),
+    );
+  }
+
+  private runInvoiceDownload(download: () => Promise<unknown>): void {
+    this.isLoading = true;
+    download()
+      .catch((error) => {
+        console.error('Error generating invoice:', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Failed to download invoice. Please try again.',
+          customClass: {
+            popup: 'bg-white dark:bg-[#363636] text-gray-800 dark:text-white',
+            title: 'font-semibold text-lg',
+          },
+        });
+      })
+      .finally(() => (this.isLoading = false));
+  }
+
+  downloadQr(order: PlanOrder): void {
+    if (!order.qrAvailable || !order.qrCodeUrl) return;
+
+    fetch(order.qrCodeUrl)
+      .then((response) => {
+        if (!response.ok) throw new Error(`QR request failed: ${response.status}`);
+        return response.blob();
+      })
+      .then((blob) => {
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = `QR_${order.invoiceNo}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+      })
+      .catch((error) => {
+        console.error('Error downloading QR code:', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Failed to download QR code. Please try again.',
+          customClass: {
+            popup: 'bg-white dark:bg-[#363636] text-gray-800 dark:text-white',
+            title: 'font-semibold text-lg',
+          },
+        });
+      });
+  }
+
+  /** Local date as YYYY-MM-DD. */
+  private toYmd(d: Date): string {
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+}

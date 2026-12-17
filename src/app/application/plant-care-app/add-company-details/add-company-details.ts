@@ -476,6 +476,12 @@ export class AddCompanyDetailsComponent implements OnInit {
       },
     }).then((result) => {
       if (result.isConfirmed) {
+        // Final guard: never create a company without a logo
+        if (!this.logoFile) {
+          this.logoRequiredError = true;
+          this.showValidationErrorPopup([{ field: 'Company Logo', message: 'Company logo is required' }]);
+          return;
+        }
         this.isLoading = true;
         const formValue = this.companyForm.value;
 

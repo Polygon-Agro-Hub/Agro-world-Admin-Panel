@@ -34,6 +34,7 @@ export class AddPackageComponent implements OnInit {
   fieldTouched = {
     displayName: false,
     description: false,
+    packagePrice: false,
     productPrice: false,
     packageFee: false,
     serviceFee: false,
@@ -51,13 +52,52 @@ export class AddPackageComponent implements OnInit {
     { label: 'Recurring Package', value: 'Recurring' },
   ];
 
-  priceDisplay: Record<'productPrice' | 'packageFee' | 'serviceFee', string> = {
+  priceDisplay: Record<PriceField, string> = {
+    packagePrice: '',
+    quarterlyPrice: '',
+    halfYearPrice: '',
+    annualPrice: '',
     productPrice: '',
     packageFee: '',
     serviceFee: '',
   };
 
-  today: Date = new Date();
+  // Dates before today cannot be picked (midnight, so today itself stays selectable)
+  today: Date = (() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  })();
+
+  tierTouched: Partial<Record<TierPriceField, boolean>> = {};
+
+  // Total Price must be > 0 and not less than Price of Products.
+  // Returns '' when valid or not entered yet (the "required" check is separate).
+  tierPriceError(tier: PricingTier): string {
+    if (this.priceDisplay[tier.priceField] === '') return '';
+    const price = Number(this.packageObj[tier.priceField]);
+    if (!(price > 0)) return 'must be greater than 0';
+    const productPrice = Number(this.packageObj.productPrice);
+    if (this.priceDisplay.productPrice !== '' && productPrice > 0 && price < productPrice) {
+      return `cannot be less than Price of Products (Rs. ${this.formatAmount(productPrice)})`;
+    }
+    return '';
+  }
+
+  showTierError(tier: PricingTier): boolean {
+    return (!!this.tierTouched[tier.priceField] || this.submitAttempted) && !!this.tierPriceError(tier);
+  }
+
+  private formatAmount(value: number): string {
+    return (value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  // One Time packages show only the Single tier; Recurring shows all four.
+  get visibleTiers(): PricingTier[] {
+    return this.packageObj.packageType === 'Recurring'
+      ? PRICING_TIERS
+      : PRICING_TIERS.filter((t) => !t.recurringOnly);
+  }
 
   constructor(
     private marketSrv: MarketPlaceService,
@@ -102,7 +142,7 @@ export class AddPackageComponent implements OnInit {
 
   onPriceInput(
     event: Event,
-    field: 'productPrice' | 'packageFee' | 'serviceFee',
+    field: PriceField,
   ) {
     const input = event.target as HTMLInputElement;
     let clean = input.value.replace(/[^0-9.]/g, '');
@@ -115,13 +155,13 @@ export class AddPackageComponent implements OnInit {
     this.calculateApproximatedPrice();
   }
 
-  onPriceFocus(field: 'productPrice' | 'packageFee' | 'serviceFee') {
+  onPriceFocus(field: PriceField) {
     this.priceDisplay[field] = this.priceDisplay[field]
       ? String(this.packageObj[field])
       : '';
   }
 
-  onPriceBlur(field: 'productPrice' | 'packageFee' | 'serviceFee') {
+  onPriceBlur(field: PriceField) {
     this.priceDisplay[field] = this.priceDisplay[field]
       ? this.formatPrice(this.packageObj[field])
       : '';
@@ -135,6 +175,10 @@ export class AddPackageComponent implements OnInit {
 
   onDescriptionBlur(): void {
     this.fieldTouched.description = true;
+  }
+
+  onPackagePriceBlur(): void {
+    this.fieldTouched.packagePrice = true;
   }
 
   onProductPriceBlur(): void {
@@ -206,13 +250,20 @@ export class AddPackageComponent implements OnInit {
   }
 
   onDisplayNameChange(event: any): void {
-    let value = event.target.value;
-    value = value.replace(/^\s+/, '');
-    if (value.length > 0) {
-      value = value.charAt(0).toUpperCase() + value.slice(1);
-    }
+    const input = event.target as HTMLInputElement;
+    const caret = input.selectionStart;
+    const raw = input.value;
+    const trimmed = raw.replace(/^\s+/, '');
+    const removed = raw.length - trimmed.length;
+    const value = trimmed.replace(/(^|\s)(\S)/g, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
     this.packageObj.displayName = value;
-    event.target.value = value;
+    if (input.value !== value) {
+      input.value = value;
+      if (caret !== null) {
+        const pos = Math.max(0, caret - removed);
+        input.setSelectionRange(pos, pos);
+      }
+    }
   }
 
   onDescriptionChange(event: any): void {
@@ -273,26 +324,17 @@ export class AddPackageComponent implements OnInit {
     // Validation with specific error messages
     let errorMessages: string[] = [];
 
-    // Required field validations
+    // Required field validations, in popup order:
+    // name, image, description, (type) start/end date, costs, tier prices, quantities
 
-    if (!this.selectedImage) {
-      errorMessages.push('Package Image is required');
-    }
-    
     if (!this.packageObj.displayName?.trim()) {
       errorMessages.push('Display Package Name is required');
     }
+    if (!this.selectedImage) {
+      errorMessages.push('Package Image is required');
+    }
     if (!this.packageObj.description?.trim()) {
       errorMessages.push('Description is required');
-    }
-    if (!this.packageObj.productPrice) {
-      errorMessages.push('Total Package Price is required');
-    }
-    if (this.packageObj.packageFee === undefined) {
-      errorMessages.push('Packaging Fee is required');
-    }
-    if (this.packageObj.serviceFee === undefined) {
-      errorMessages.push('Service Fee is required');
     }
 
     if (!this.packageObj.packageType) {
@@ -314,6 +356,28 @@ export class AddPackageComponent implements OnInit {
       this.packageObj.endDate < this.packageObj.startDate
     ) {
       errorMessages.push('End Date cannot be before Start Date');
+    }
+
+    // Shared costs
+    if (this.priceDisplay.productPrice === '') {
+      errorMessages.push('Price of Products is required');
+    } else if (!this.packageObj.productPrice || this.packageObj.productPrice <= 0) {
+      errorMessages.push('Price of Products must be greater than 0');
+    }
+    if (this.priceDisplay.packageFee === '') {
+      errorMessages.push('Packaging Fee is required');
+    }
+    if (this.priceDisplay.serviceFee === '') {
+      errorMessages.push('Service Fee is required');
+    }
+
+    // Total prices: Single, then 3/6/12 months for Recurring packages
+    for (const tier of this.visibleTiers) {
+      if (this.priceDisplay[tier.priceField] === '') {
+        errorMessages.push(`${tier.label} Total Price is required`);
+      } else if (this.tierPriceError(tier)) {
+        errorMessages.push(`${tier.label} Total Price ${this.tierPriceError(tier)}`);
+      }
     }
 
     if (
@@ -369,10 +433,18 @@ export class AddPackageComponent implements OnInit {
         return;
       }
 
+      const isRecurring = this.packageObj.packageType === 'Recurring';
       const payload: any = {
         ...this.packageObj,
         startDate: this.toDateString(this.packageObj.startDate),
         endDate: this.toDateString(this.packageObj.endDate),
+        // Subscription prices/profits only apply to Recurring packages
+        quarterlyPrice: isRecurring ? this.packageObj.quarterlyPrice : null,
+        halfYearPrice: isRecurring ? this.packageObj.halfYearPrice : null,
+        annualPrice: isRecurring ? this.packageObj.annualPrice : null,
+        quarterlyProfit: isRecurring ? this.packageObj.quarterlyProfit : null,
+        halfYearProfit: isRecurring ? this.packageObj.halfYearProfit : null,
+        annualProfit: isRecurring ? this.packageObj.annualProfit : null,
       };
 
       // Proceed with package creation
@@ -541,6 +613,20 @@ export class AddPackageComponent implements OnInit {
     this.packageObj.approximatedPrice =
       productPrice + (serviceFee + packageFee);
 
+    // Profit = Total Price - (Price of Products + Packaging Fee + Service Fee),
+    // per tier. Only calculated once the three costs and that tier's price are entered.
+    const costsEntered = (['productPrice', 'packageFee', 'serviceFee'] as PriceField[])
+      .every((f) => this.priceDisplay[f] !== '');
+    const totalCost = productPrice + packageFee + serviceFee;
+    for (const tier of PRICING_TIERS) {
+      if (costsEntered && this.priceDisplay[tier.priceField] !== '') {
+        const price = Number(this.packageObj[tier.priceField]) || 0.0;
+        this.packageObj[tier.profitField] = Math.round((price - totalCost) * 100) / 100;
+      } else {
+        this.packageObj[tier.profitField] = null;
+      }
+    }
+
 
     return this.packageObj.approximatedPrice;
   }
@@ -595,7 +681,7 @@ export class AddPackageComponent implements OnInit {
 
   validateDecimalInput(
     event: Event,
-    fieldName: 'productPrice' | 'packageFee' | 'serviceFee',
+    fieldName: PriceField,
   ) {
     const target = event.target as HTMLInputElement;
     const value = target.value;
@@ -645,6 +731,13 @@ export class AddPackageComponent implements OnInit {
     this.fieldTouched.packageType = true;
     if (this.packageObj.packageType === 'Recurring') {
       this.packageObj.endDate = null as any;
+    } else {
+      // Subscription tiers are hidden for One Time packages: clear them
+      for (const tier of PRICING_TIERS.filter((t) => t.recurringOnly)) {
+        this.priceDisplay[tier.priceField] = '';
+        this.packageObj[tier.priceField] = null as any;
+      }
+      this.calculateApproximatedPrice();
     }
   }
 
@@ -695,6 +788,26 @@ export class AddPackageComponent implements OnInit {
   }
 }
 
+type TierPriceField = 'packagePrice' | 'quarterlyPrice' | 'halfYearPrice' | 'annualPrice';
+type TierProfitField = 'profit' | 'quarterlyProfit' | 'halfYearProfit' | 'annualProfit';
+type PriceField = TierPriceField | 'productPrice' | 'packageFee' | 'serviceFee';
+
+interface PricingTier {
+  priceField: TierPriceField;
+  profitField: TierProfitField;
+  title: string;
+  label: string;
+  badge: string;
+  recurringOnly: boolean;
+}
+
+const PRICING_TIERS: PricingTier[] = [
+  { priceField: 'packagePrice', profitField: 'profit', title: 'Trial / Single Package Total Price (Rs.)', label: 'Single Package', badge: 'Single Purchase', recurringOnly: false },
+  { priceField: 'quarterlyPrice', profitField: 'quarterlyProfit', title: '3 Months Subscription Package', label: '3 Months Subscription', badge: 'Subscription', recurringOnly: true },
+  { priceField: 'halfYearPrice', profitField: 'halfYearProfit', title: '6 Months Subscription Package', label: '6 Months Subscription', badge: 'Subscription', recurringOnly: true },
+  { priceField: 'annualPrice', profitField: 'annualProfit', title: '12 Months Subscription Package', label: '12 Months Subscription', badge: 'Subscription', recurringOnly: true },
+];
+
 class Package {
   displayName!: string;
   status: string = 'Enabled';
@@ -707,8 +820,16 @@ class Package {
   packageFee!: number;
   serviceFee!: number;
   approximatedPrice!: number;
+  packagePrice!: number; // Single / trial price (DB packageFee)
+  quarterlyPrice!: number;
+  halfYearPrice!: number;
+  annualPrice!: number;
+  profit: number | null = null; // Single package profit
+  quarterlyProfit: number | null = null;
+  halfYearProfit: number | null = null;
+  annualProfit: number | null = null;
   quantities: { [id: number]: number } = {};
-  packageType: string = ''; // 'OneTime' | 'Recurring'
+  packageType: string = 'Recurring'; // 'One Time' | 'Recurring' (Recurring by default)
   startDate!: Date;
   endDate!: Date;
 }

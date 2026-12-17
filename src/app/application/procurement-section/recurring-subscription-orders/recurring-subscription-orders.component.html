@@ -1,0 +1,112 @@
+<app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+
+<button class="mb-5 text-textLight dark:text-textDark" (click)="back()">
+  <i class="fa-solid fa-arrow-left"></i>
+  Back
+</button>
+
+<div class="bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg p-4 md:p-6">
+  <h2 class="text-2xl font-normal text-textLight dark:text-textDark mb-6">
+    Recurring &amp; Subscription Orders
+  </h2>
+
+  <!-- Summary cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div *ngFor="let card of summaryCards"
+      class="flex items-center justify-between rounded-lg border px-4 py-2.5" [ngClass]="card.cardClass">
+      <span class="text-base text-[#3F3F3F] dark:text-textDark">{{ card.status }}</span>
+      <span class="text-2xl font-medium" [ngClass]="card.countClass">{{ countByStatus(card.status) }}</span>
+    </div>
+  </div>
+
+  <div class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] p-4 md:p-5">
+    <!-- Recurring / Subscription tabs -->
+    <div class="flex gap-3 pb-3 mb-4 border-b border-[#E5E7EB] dark:border-[#4B555A]">
+      <button type="button" *ngFor="let kind of ['Recurring', 'Subscription']"
+        (click)="switchKind($any(kind))"
+        class="px-4 h-9 rounded-full border text-[15px] flex items-center gap-2" [ngClass]="
+          selectedKind === kind
+            ? 'border-[#3B5BFF] text-[#3B5BFF] border-2'
+            : 'border-gray-400 text-gray-600 dark:text-textDark'
+        ">
+        <i *ngIf="selectedKind === kind" class="fa-solid fa-check text-sm"></i>
+        {{ kind }} Orders
+      </button>
+    </div>
+
+    <!-- Status filter chips (+ Package Name filter on the Subscription tab) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" *ngFor="let f of currentFilters" (click)="selectStatus(f.value)"
+          class="px-3 py-0.5 rounded-full text-xs" [ngClass]="
+            selectedStatus === f.value
+              ? 'bg-[#2C6DB3] text-white'
+              : 'bg-[#EEF0F3] text-[#3F3F3F] hover:bg-[#E2E6EB] dark:bg-[#272F45] dark:text-textDark'
+          ">
+          {{ f.label }}
+        </button>
+      </div>
+
+      <p-dropdown *ngIf="selectedKind === 'Subscription'" [options]="packageOptions" optionLabel="label"
+        optionValue="value" [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
+        [showClear]="!!selectedPackageId" [filter]="true" filterBy="label"
+        placeholder="Package Name" [appendTo]="'body'"
+        styleClass="package-name-filter border border-[#9CA3AF] rounded-md bg-white dark:bg-[#272F45] dark:border-[#AFAFAF] text-textLight dark:text-textDark"
+        panelStyleClass="package-name-filter-panel" />
+    </div>
+
+    <!-- Order plan cards -->
+    <div class="flex flex-col gap-4">
+      <div *ngFor="let plan of orderPlans"
+        class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] shadow-md p-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-base font-medium text-[#1F1F1F] dark:text-textDark">{{ plan.title }}</span>
+
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
+              [ngClass]="statusBadgeClass(plan.status)">
+              <span class="w-1 h-1 rounded-full bg-current"></span>
+              {{ plan.status }}
+            </span>
+
+            <span
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] bg-[#D6E4FA] text-[#2A3B5C] dark:bg-[#2A3B5C] dark:text-[#D6E4FA]">
+              <i class="fa-regular fa-calendar text-[10px]"></i>
+              {{ plan.days }}
+            </span>
+
+            <span
+              class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#EEF0F3] text-[#3F3F3F] dark:bg-[#272F45] dark:text-textDark">
+              {{ plan.deliveryType }}
+            </span>
+          </div>
+
+          <span class="text-xs text-[#3F3F3F] dark:text-textDark">Customer: {{ plan.customerName }}</span>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] dark:border-[#4B555A] bg-[#F8F9FB] dark:bg-[#272F45] px-3 py-2">
+          <p class="text-sm text-[#3F3F3F] dark:text-textDark">
+            <span class="font-semibold">Recent Order:</span>
+            <ng-container *ngIf="plan.recentOrderNo; else noRecentOrder">
+              #{{ plan.recentOrderNo }} • {{ plan.recentOrderStatus }}
+            </ng-container>
+            <ng-template #noRecentOrder>--</ng-template>
+          </p>
+
+          <button type="button" (click)="viewAllOrders(plan)"
+            class="bg-[#2C6DB3] hover:bg-[#245a94] text-white text-sm px-4 py-1 rounded-md flex items-center gap-1.5">
+            View All Orders
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- No data -->
+      <div *ngIf="!orderPlans.length && !isLoading" class="flex flex-col items-center py-8">
+        <p class="text-[#494949] dark:text-textDark mb-4">--No Data Available--</p>
+        <img src="assets/images/NoData.png" alt="No Data" class="w-20 h-20" />
+      </div>
+    </div>
+  </div>
+</div>

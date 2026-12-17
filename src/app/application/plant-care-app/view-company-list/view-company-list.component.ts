@@ -4,7 +4,6 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { NgxPaginationModule } from 'ngx-pagination';
 import Swal from 'sweetalert2';
-import { Location } from '@angular/common';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import {
   CertificateCompanyService,
@@ -36,7 +35,6 @@ export class ViewCompanyListComponent implements OnInit {
   constructor(
     private companyService: CertificateCompanyService,
     private router: Router,
-    private location: Location,
     public tokenService: TokenService,
     public permissionService: PermissionService
   ) {}
@@ -149,6 +147,6 @@ export class ViewCompanyListComponent implements OnInit {
   }
 
   onBack(): void {
-    this.location.back();
+    this.router.navigate(['/plant-care/action']);
   }
 }

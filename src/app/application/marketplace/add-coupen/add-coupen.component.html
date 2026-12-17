@@ -56,8 +56,8 @@
       </div>
 
       <div class="px-20 pt-6">
-        <!-- ================= VOUCHER ================= -->
-        <ng-container *ngIf="coupenObj.category === 'Voucher'">
+        <!-- ================= VOUCHER / GIVEAWAY VOUCHER ================= -->
+        <ng-container *ngIf="isVoucherLike">
           <div class="mb-8">
             <label class="text-[#534E4E] dark:text-textDark"
               >Applicable To *</label
@@ -134,7 +134,8 @@
             </div>
           </div>
 
-          <div class="mb-8">
+          <!-- Hidden for Giveaway Vouchers (always 1 order per voucher) -->
+          <div *ngIf="!isGiveaway" class="mb-8">
             <label class="text-[#534E4E] dark:text-textDark"
               >Orders Allowed per Voucher *</label
             >
@@ -370,7 +371,7 @@
           </div>
           <div
             *ngIf="
-              coupenObj.category === 'Voucher' &&
+              isVoucherLike &&
               voucherErrors.priceLimit &&
               !(priceLimitInput.touched && priceLimitInput.errors?.['required'])
             "
@@ -424,7 +425,7 @@
           </label>
         </div>
         <div
-          *ngIf="coupenObj.category === 'Voucher' && voucherErrors.status"
+          *ngIf="isVoucherLike && voucherErrors.status"
           class="text-red-500 text-sm"
         >
           {{ voucherErrors.status }}
@@ -478,7 +479,7 @@
           </div>
           <div
             *ngIf="
-              coupenObj.category === 'Voucher' &&
+              isVoucherLike &&
               voucherErrors.startDate &&
               !(startDateInput.touched && startDateInput.errors?.['required'])
             "
@@ -524,7 +525,7 @@
           </div>
           <div
             *ngIf="
-              coupenObj.category === 'Voucher' &&
+              isVoucherLike &&
               voucherErrors.endDate &&
               !(endDateInput.touched && endDateInput.errors?.['required'])
             "

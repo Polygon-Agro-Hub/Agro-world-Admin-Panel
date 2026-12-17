@@ -19,6 +19,7 @@ export class CustomersService {
     searchText: string  = '',
     ratingFilter: string = '',
     agentFilter: number | string = '',
+    cityFilter: string = ''
   ): Observable<any> {
     const headers = new HttpHeaders({ Authorization: `Bearer ${this.token}` });
  
@@ -27,6 +28,7 @@ export class CustomersService {
     if (searchText)   url += `&searchText=${searchText}`;
     if (ratingFilter) url += `&ratingFilter=${ratingFilter}`;
     if (agentFilter)  url += `&agentFilter=${agentFilter}`;
+    if (cityFilter)  url += `&city=${cityFilter}`;
  
     return this.http.get<any>(url, { headers });
   }

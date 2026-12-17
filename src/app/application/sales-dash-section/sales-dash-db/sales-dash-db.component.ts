@@ -99,13 +99,12 @@ export class SalesDashDbComponent implements OnInit {
       { label: 'Total Value of New Buyers', value: this.valueFor('newBuyersValue'), type: 'currency', icon: 'fa-solid fa-money-bill-1-wave' },
       { label: 'Total Value of Existing Buyers', value: this.valueFor('existingBuyersValue'), type: 'currency', icon: 'fa-solid fa-money-bill-1-wave' },
       { label: 'Total Orders Placed', value: this.valueFor('totalOrdersPlaced'), type: 'orders', icon: 'fa-solid fa-box' },
-      // Package purchase cards are hidden for now. Restore this to show them again:
-      // ...(this.data?.packages ?? []).map((pkg): SummaryCard => ({
-      //   label: pkg.name,
-      //   value: pkg.purchases,
-      //   type: 'purchases',
-      //   icon: 'fa-solid fa-bag-shopping',
-      // })),
+      ...(this.data?.packages ?? []).map((pkg): SummaryCard => ({
+        label: pkg.name,
+        value: pkg.purchases,
+        type: 'purchases',
+        icon: 'fa-solid fa-bag-shopping',
+      })),
     ];
   }
 }

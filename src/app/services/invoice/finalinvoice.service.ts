@@ -295,7 +295,7 @@ export class FinalinvoiceService {
       15,
       30,
     );
-    doc.text('Contact No: 011 431 3433', 15, 35);
+    doc.text('Contact No: +94 71 2 795 795', 15, 35);
     doc.text('Email Address: info@polygon.lk', 15, 40);
 
     // Bill To section
@@ -971,6 +971,10 @@ export class FinalinvoiceService {
       ]);
     };
 
+    // Card / cash rows: green once paid, orange while pending.
+    // (Polygon Wallet credit is always already paid, so it stays green.)
+    const paymentStatusColor = isPaid ? GREEN_COLOR : ORANGE_COLOR;
+
     if (hasCreditPaid) {
       pushPaymentRow('Polygon Wallet Used', creditPaidNum, GREEN_COLOR);
 
@@ -979,27 +983,27 @@ export class FinalinvoiceService {
           pushPaymentRow(
             'Online Transferred Amount',
             remainingAfterCredit,
-            GREEN_COLOR,
+            paymentStatusColor,
           );
         } else if (isPaid) {
-          pushPaymentRow(cashLabel, remainingAfterCredit, ORANGE_COLOR);
+          pushPaymentRow(cashLabel, remainingAfterCredit, paymentStatusColor);
         } else if (isPickup) {
           pushPaymentRow(
             'Cash On Pickup',
             remainingAfterCredit,
-            ORANGE_COLOR,
+            paymentStatusColor,
           );
         } else if (isOnlineTransfer) {
           pushPaymentRow(
             'Online Transferred Amount',
             remainingAfterCredit,
-            ORANGE_COLOR,
+            paymentStatusColor,
           );
         } else {
           pushPaymentRow(
             'Cash On Delivery',
             remainingAfterCredit,
-            ORANGE_COLOR,
+            paymentStatusColor,
           );
           if (!isFreeDeliveryCouponApplied) {
             showDeliveryNote = true;
@@ -1011,27 +1015,27 @@ export class FinalinvoiceService {
         pushPaymentRow(
           'Online Transferred Amount',
           finalGrandTotal,
-          GREEN_COLOR,
+          paymentStatusColor,
         );
       } else if (isPaid) {
-        pushPaymentRow(cashLabel, finalGrandTotal, ORANGE_COLOR);
+        pushPaymentRow(cashLabel, finalGrandTotal, paymentStatusColor);
       } else if (isPickup) {
         pushPaymentRow(
           'Cash On Pickup',
           finalGrandTotal,
-          ORANGE_COLOR,
+          paymentStatusColor,
         );
       } else if (isOnlineTransfer) {
         pushPaymentRow(
           'Online Transferred Amount',
           finalGrandTotal,
-          ORANGE_COLOR,
+          paymentStatusColor,
         );
       } else {
         pushPaymentRow(
           'Cash On Delivery',
           finalGrandTotal,
-          ORANGE_COLOR,
+          paymentStatusColor,
         );
         if (!isFreeDeliveryCouponApplied) {
           showDeliveryNote = true;

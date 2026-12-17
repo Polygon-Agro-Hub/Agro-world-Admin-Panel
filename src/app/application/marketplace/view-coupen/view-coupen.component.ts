@@ -32,8 +32,9 @@ export class ViewCoupenComponent implements OnInit {
   hasData: boolean = true;
   checkDelete: boolean = false;
 
-  selectedCategory: 'Promos' | 'Vouchers' = 'Promos';
+  selectedCategory: CouponCategory = 'Promos';
   selectedStatus: any | null = null;
+  selectedUsedStatus: any | null = null;
   selectedType: any | null = null;
   searchText: string | null = null;
 
@@ -42,6 +43,7 @@ export class ViewCoupenComponent implements OnInit {
   itemsPerPage: number = 10;
 
   Status = [{ name: 'Enabled' }, { name: 'Disabled' }];
+  UsedStatus = [{ name: 'Yes' }, { name: 'No' }];
   Types = [
     { name: 'Percentage' },
     { name: 'Fixed Amount' },
@@ -64,16 +66,22 @@ export class ViewCoupenComponent implements OnInit {
   }
 
   get totalLabel(): string {
-    const label = this.selectedCategory === 'Promos' ? 'Promos' : 'Vouchers';
+    const labels: Record<CouponCategory, string> = {
+      Promos: 'Promos',
+      Vouchers: 'Vouchers',
+      Giveaway: 'Giveaway Vouchers',
+    };
+    const label = labels[this.selectedCategory];
     return `All ${label} (${String(this.totalItems).padStart(2, '0')})`;
   }
 
-  switchCategory(category: 'Promos' | 'Vouchers') {
+  switchCategory(category: CouponCategory) {
     if (this.selectedCategory === category) return;
 
     this.selectedCategory = category;
     this.selectedType = null;
     this.selectedStatus = null;
+    this.selectedUsedStatus = null;
     this.searchText = '';
     this.page = 1;
     this.fetchAllCoupon(this.page, this.itemsPerPage);
@@ -84,10 +92,22 @@ export class ViewCoupenComponent implements OnInit {
     const types =
       this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
+    const usedStatus =
+      this.selectedCategory === 'Giveaway'
+        ? this.selectedUsedStatus?.name || ''
+        : '';
     this.isLoading = true;
     this.hasData = true;
     this.marketSrv
-      .getAllCoupen(page, limit, this.selectedCategory, status, types, search)
+      .getAllCoupen(
+        page,
+        limit,
+        this.selectedCategory,
+        status,
+        types,
+        search,
+        usedStatus,
+      )
       .subscribe(
         (res) => {
           this.coupenObj = res.items;
@@ -133,6 +153,18 @@ export class ViewCoupenComponent implements OnInit {
   applyFilterType() {
     this.page = 1;
     this.fetchAllCoupon(this.page, this.itemsPerPage);
+  }
+
+  applyFilterUsedStatus() {
+    this.page = 1;
+    this.fetchAllCoupon(this.page, this.itemsPerPage);
+  }
+
+  /** A giveaway voucher is single-use: once used, it can no longer be toggled. */
+  isGiveawayUsed(item: Coupen): boolean {
+    return (
+      this.selectedCategory === 'Giveaway' && Number(item.usedCount || 0) >= 1
+    );
   }
 
   getDiscountValue(item: Coupen): number | string {
@@ -272,7 +304,7 @@ export class ViewCoupenComponent implements OnInit {
   }
 
   toggleStatus(item: Coupen) {
-    if (item.status === 'Finished') return;
+    if (item.status === 'Finished' || this.isGiveawayUsed(item)) return;
 
     const newStatus = item.status === 'Enabled' ? 'Disabled' : 'Enabled';
     const action = newStatus === 'Enabled' ? 'Enable' : 'Disable';
@@ -325,6 +357,8 @@ export class ViewCoupenComponent implements OnInit {
   }
 }
 
+type CouponCategory = 'Promos' | 'Vouchers' | 'Giveaway';
+
 class Coupen {
   id!: number;
   code!: string;
@@ -335,6 +369,7 @@ class Coupen {
   status!: string;
   checkLimit!: string;
   allowCount!: number;
+  usedCount!: number;
   startDate!: string;
   endDate!: string;
   createdAt!: string;

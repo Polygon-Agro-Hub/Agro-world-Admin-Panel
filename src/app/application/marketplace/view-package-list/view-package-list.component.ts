@@ -80,7 +80,7 @@ export class ViewPackageListComponent implements OnInit {
     this.router.navigate(['/market/action']);
   }
 
-  fetchAllPackages(searchText: string = this.searchtext, date?: Date | null) {
+  fetchAllPackages(searchText: string = this.searchtext, date: Date | null = this.date) {
     this.isLoading = true;
     // Trim the search string to remove leading/trailing spaces
     const trimmedSearch = searchText.trim();
@@ -268,37 +268,8 @@ export class ViewPackageListComponent implements OnInit {
   }
 
   dateFilter() {
-    if (this.date instanceof Date && !isNaN(this.date.getTime())) {
-      this.isLoading = true;
-      const year = this.date.getFullYear();
-      const month = (this.date.getMonth() + 1).toString().padStart(2, '0');
-      const day = this.date.getDate().toString().padStart(2, '0');
-      let dateString = `${year}-${month}-${day}`;
-      this.viewPackagesList
-        .getAllMarketplacePackages(this.searchtext, dateString)
-        .subscribe(
-          (response) => {
-            
-            this.viewPackageList = response.data.flatMap((group: any) =>
-              group.packages.map((pkg: any) => ({
-                ...pkg,
-                groupStatus: group.status,
-              }))
-            );
-            this.hasData = this.viewPackageList.length > 0;
-            this.isLoading = false;
-          },
-          (error) => {
-            console.error('Error filtering packages by date', error);
-            this.isLoading = false;
-            if (error.status === 401) {
-              this.router.navigate(['/login']);
-            }
-          }
-        );
-    } else {
-      this.fetchAllPackages();
-    }
+    // fetchAllPackages ignores an invalid/empty date and loads the full list
+    this.fetchAllPackages(this.searchtext, this.date);
   }
 
   disablePopup(pkg: any) {

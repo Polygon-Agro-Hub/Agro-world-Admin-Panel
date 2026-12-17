@@ -472,3 +472,19 @@
 ::ng-deep .dark .p-dropdown-header {
   background-color: #4b5563;
 }
+/* Fixed-width City filter panel: never resizes while searching */
+::ng-deep .city-filter-panel.p-dropdown-panel {
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+}
+
+::ng-deep .city-filter-panel .p-dropdown-empty-message {
+  white-space: nowrap;
+}
+
+::ng-deep .city-filter-panel .p-dropdown-item {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

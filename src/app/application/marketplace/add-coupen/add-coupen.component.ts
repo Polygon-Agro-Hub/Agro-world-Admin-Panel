@@ -25,6 +25,7 @@ export class AddCoupenComponent {
   categoryOptions = [
     { label: 'Promo', value: 'Promo' },
     { label: 'Voucher', value: 'Voucher' },
+    { label: 'Giveaway Voucher', value: 'Giveaway' },
   ];
   applicatedToOptions = [
     { label: 'Package Orders Only', value: 'Package Orders Only' },
@@ -84,19 +85,30 @@ export class AddCoupenComponent {
   }
 
 
-  onCategoryChange(category: 'Promo' | 'Voucher'): void {
+  // Voucher and Giveaway Voucher share the same form and generation flow.
+  get isVoucherLike(): boolean {
+    return this.coupenObj.category === 'Voucher' || this.coupenObj.category === 'Giveaway';
+  }
+
+  get isGiveaway(): boolean {
+    return this.coupenObj.category === 'Giveaway';
+  }
+
+  onCategoryChange(category: CouponCategory): void {
     this.clearValidationMessages();
     this.voucherErrors = {};
     this.coupenObj.fixDiscount = null!;
     this.fixDiscountDisplay = '';
 
-    if (category === 'Voucher') {
+    if (category === 'Voucher' || category === 'Giveaway') {
       // clear hidden promo fields
       this.coupenObj.code = '';
       this.coupenObj.type = 'Percentage';
       this.coupenObj.percentage = null!;
       this.coupenObj.status = 'Disabled';
       this.coupenObj.applicatedTo = 'Package Orders Only';
+      // Giveaway vouchers are single-use: "Orders Allowed per Voucher" is hidden and fixed to 1
+      this.coupenObj.allowCount = category === 'Giveaway' ? 1 : null!;
     } else {
       this.coupenObj.status = 'Disabled';
       this.coupenObj.applicatedTo = '';
@@ -145,7 +157,9 @@ export class AddCoupenComponent {
     else if (!Number.isInteger(c.generationCount) || c.generationCount < 1) e.generationCount = 'Voucher Code Generation Count must be a whole number greater than 0';
     else if (c.generationCount > this.MAX_VOUCHER_COUNT) e.generationCount = `Maximum ${this.MAX_VOUCHER_COUNT} vouchers can be generated at once`;
 
-    if (c.allowCount === null || c.allowCount === undefined) e.allowCount = 'Orders Allowed per Voucher is required';
+    if (this.isGiveaway) {
+      // fixed to 1, not shown in the form
+    } else if (c.allowCount === null || c.allowCount === undefined) e.allowCount = 'Orders Allowed per Voucher is required';
     else if (!Number.isInteger(c.allowCount) || c.allowCount < 1) e.allowCount = 'Orders Allowed per Voucher must be a whole number greater than 0';
 
     if (c.fixDiscount === null || c.fixDiscount === undefined || isNaN(c.fixDiscount)) e.fixDiscount = 'Discount Amount is required';
@@ -170,11 +184,11 @@ export class AddCoupenComponent {
   private buildVoucherPayload() {
     const c = this.coupenObj;
     const payload: any = {
-      category: 'Voucher',
+      category: c.category, // 'Voucher' | 'Giveaway'
       applicatedTo: c.applicatedTo,
       initialCode: c.initialCode.toUpperCase(),
       generationCount: Number(c.generationCount),
-      allowCount: Number(c.allowCount),
+      allowCount: this.isGiveaway ? 1 : Number(c.allowCount),
       fixDiscount: Number(c.fixDiscount),
       status: c.status,
       checkLimit: !!c.checkLimit,
@@ -215,7 +229,7 @@ export class AddCoupenComponent {
 
     Swal.fire({
       title: 'Are you sure?',
-      text: `Do you want to generate ${this.coupenObj.generationCount} ${this.coupenObj.generationCount === 1 ? 'voucher' : 'vouchers'}?`,
+      text: `Do you want to generate ${this.coupenObj.generationCount} ${this.voucherNoun(this.coupenObj.generationCount)}?`,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Yes, Create it!',
@@ -241,7 +255,7 @@ export class AddCoupenComponent {
           Swal.fire({
             icon: 'success',
             title: 'Success!',
-            text: `${insertedCount} ${insertedCount === 1 ? 'voucher' : 'vouchers'} created successfully!`,
+            text: `${insertedCount} ${this.voucherNoun(insertedCount)} created successfully!`,
             confirmButtonText: 'OK',
             customClass: {
               popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
@@ -268,6 +282,11 @@ export class AddCoupenComponent {
         },
       });
     });
+  }
+
+  private voucherNoun(count: number): string {
+    const noun = count === 1 ? 'voucher' : 'vouchers';
+    return this.isGiveaway ? `giveaway ${noun}` : noun;
   }
 
   private showVoucherError(message: string): void {
@@ -345,7 +364,7 @@ export class AddCoupenComponent {
     this.clearValidationMessages();
 
 
-    if (this.coupenObj.category === 'Voucher') {
+    if (this.isVoucherLike) {
       this.submitVoucher();
       return;
     }
@@ -720,8 +739,10 @@ interface VoucherErrors {
   endDate?: string;
 }
 
+type CouponCategory = 'Promo' | 'Voucher' | 'Giveaway';
+
 class Coupen {
-  category: 'Promo' | 'Voucher' = 'Promo';
+  category: CouponCategory = 'Promo';
   applicatedTo: string = 'Package Orders Only';
   initialCode!: string;
   generationCount!: number;

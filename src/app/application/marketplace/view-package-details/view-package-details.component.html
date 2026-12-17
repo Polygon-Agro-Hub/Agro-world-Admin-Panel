@@ -51,8 +51,77 @@
       </div>
     </div>
 
-    <div class="w-3/4 overflow-x-auto mt-10">
+    <!-- Package Costs (shared across all pricing tiers) -->
+    <div class="mb-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h3 class="text-base font-semibold text-textLight dark:text-textDark">
+          {{ isRecurring ? 'Shared Package Costs (Rs.)' : 'Package Costs (Rs.)' }}
+        </h3>
+        <span *ngIf="isRecurring" class="text-sm text-[#6B7280] dark:text-gray-400">
+          Applies equally across One-Time, 3, 6 &amp; 12 Months packages
+        </span>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        <div
+          class="flex items-center justify-between gap-3 bg-[#F9FAFB] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 rounded-lg px-4 py-3">
+          <span class="text-[#4B5563] dark:text-gray-300">Price of Products</span>
+          <span class="text-sm font-semibold text-textLight dark:text-textDark whitespace-nowrap">
+            Rs. {{ package?.productPrice | number: '1.2-2' }}
+          </span>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 bg-[#F9FAFB] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 rounded-lg px-4 py-3">
+          <span class="text-[#4B5563] dark:text-gray-300">Packaging Fee</span>
+          <span class="text-sm font-semibold text-textLight dark:text-textDark whitespace-nowrap">
+            Rs. {{ package?.packingFee | number: '1.2-2' }}
+          </span>
+        </div>
+        <div
+          class="flex items-center justify-between gap-3 bg-[#F9FAFB] dark:bg-gray-800 border border-[#E5E7EB] dark:border-gray-700 rounded-lg px-4 py-3">
+          <span class="text-[#4B5563] dark:text-gray-300">Service Fee</span>
+          <span class="text-sm font-semibold text-textLight dark:text-textDark whitespace-nowrap">
+            Rs. {{ package?.serviceFee | number: '1.2-2' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Package Pricing & Profit Breakdown (Recurring packages only).
+         Profit = Total Price - (Price of Products + Packaging Fee + Service Fee) -->
+    <div class="mb-8" *ngIf="isRecurring">
+      <h3 class="text-base font-semibold text-textLight dark:text-textDark mb-3">
+        Package Pricing &amp; Profit Breakdown
+      </h3>
+      <div class="grid grid-cols-4 gap-4">
+        <div *ngFor="let tier of pricingTiers" class="rounded-lg border px-4 py-4"
+          [ngClass]="tier.highlight
+            ? 'border-[#5EEAD4] bg-[#F0FDFA] dark:bg-[#0D9488]/10 dark:border-[#0D9488]'
+            : 'border-[#E5E7EB] bg-white dark:bg-gray-800 dark:border-gray-700'">
+          <p
+            class="text-sm font-semibold text-textLight dark:text-textDark pb-3 mb-3 border-b border-[#E5E7EB] dark:border-gray-700">
+            {{ tier.title }}
+          </p>
+          <div class="flex justify-between text-xs text-[#4B5563] dark:text-gray-400">
+            <span>Total Price</span>
+            <span>Profit</span>
+          </div>
+          <div class="flex justify-between gap-2 text-sm font-semibold mt-1">
+            <span class="text-textLight dark:text-textDark whitespace-nowrap">
+              {{ tier.price != null ? 'Rs. ' + (tier.price | number: '1.2-2') : '—' }}
+            </span>
+            <span class="whitespace-nowrap"
+              [ngClass]="tier.profit == null ? 'text-gray-400' : tier.profit < 0 ? 'text-[#E11D48]' : 'text-[#00957D]'">
+              {{ tier.profit != null ? 'Rs. ' + (tier.profit | number: '1.2-2') : '—' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="w-3/4 overflow-x-auto">
       <div class="rounded-lg shadow-sm">
+        <!-- Product types: kept narrow so the quantity sits close to its type name -->
+        <div class="max-w-xl">
         <div class="grid grid-cols-2 gap-4 px-6 py-4 border-b border-gray-200">
           <div class="text-sm font-medium text-[#8492A3]">Product Type</div>
           <div class="text-sm font-medium text-[#8492A3] text-right">
@@ -70,29 +139,9 @@
             </div>
           </div>
         </div>
-
-        <div class="border-t border-gray-200">
-          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-b border-gray-200">
-            <div class="text-sm text-[#3980C0] font-medium">Packaging Fee</div>
-            <div class="text-sm text-[#00957D] font-medium text-right">
-              Rs. {{ (package?.packingFee || 0).toFixed(2) }}
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-b border-gray-200">
-            <div class="text-sm text-[#3980C0] font-medium">Service Fee</div>
-            <div class="text-sm text-[#00957D] font-medium text-right">
-              Rs. {{ (package?.serviceFee || 0).toFixed(2) }}
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-4 px-6 py-6 border-gray-200">
-            <div class="text-sm text-[#3980C0] font-medium">Profit</div>
-            <div class="text-sm text-[#00957D] font-medium text-right">
-              {{ package?.profit != null ? 'Rs. ' + (package!.profit! | number: '1.2-2') : '—' }}
-            </div>
-          </div>
         </div>
 
-        <div class="border-gray-200 mt-6">
+        <div class="border-gray-200 mt-10">
           <h3
             class="text-lg font-normal text-textLight dark:text-textDark mb-4 border-b border-gray-300 dark:border-gray-600 pb-2">
             Defined Items on <span class="font-semibold">{{ package?.date | date: 'MMMM d, y' }}</span>
@@ -118,7 +167,7 @@
                 <tr *ngFor="let item of packageItems" class="bg-white dark:bg-gray-800 dark:border-gray-700">
                   <td class="px-8 py-4">{{ item.productType }}</td>
                   <td class="px-8 py-4">{{ item.productName }}</td>
-                  <td class="px-8 py-4 text-right">{{ (item.quantity || 0).toFixed(2) }}</td>
+                  <td class="px-8 py-4 text-right">{{ (item.quantity || 0) | number: '1.0-3' }}</td>
                   <td class="px-8 py-4 text-right">{{ formatCurrency(item.price) }}</td>
                 </tr>
               </tbody>

@@ -36,7 +36,7 @@
         <div class="w-full min-w-0 flex-1">
           <label class="text-[#534E4E] dark:text-textDark whitespace-nowrap">Display Package Name*</label>
           <input type="text" id="name" name="name" [(ngModel)]="packageObj.displayName"
-            (input)="onDisplayNameChange($event)" (blur)="onDisplayNameBlur()" placeholder="Fruit Pack"
+            (input)="onDisplayNameChange($event)" (blur)="onDisplayNameBlur()" placeholder="Enter Package Name"
             class="mt-1 block w-full p-2 border border-[#D9D9D9] dark:border-gray-600 rounded-md text-black dark:text-textDark bg-tileLight dark:bg-tileBlack placeholder-gray-400 dark:placeholder-gray-500" />
           <!-- <div *ngIf="shouldShowDisplayNameError" class="text-red-500 text-sm mt-1">
             Display Package Name is required
@@ -73,69 +73,142 @@
 
       <hr class="my-8 border border-[#D9D9D9] dark:border-gray-700" />
 
-      <!-- Package Price -->
-      <div class="mb-6">
-        <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
-          Package Price (Rs.)*
-        </label>
-        <input type="text" inputmode="decimal" name="packagePrice" [value]="priceDisplay['packagePrice']"
-          (input)="onPriceInput($event, 'packagePrice')" (focus)="onPriceFocus('packagePrice')"
-          (blur)="onPackagePriceBlur(); onPriceBlur('packagePrice')" placeholder="Enter Amount"
-          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
+      <!-- Package Type + dates -->
+      <div class="type-container mb-6">
+        <div class="bg-[#F9FAFB] dark:bg-[#272F45] rounded-lg p-5">
+          <p class="text-sm font-semibold text-[#1F2937] dark:text-textDark mb-3">Package Type</p>
+          <div class="type-grid grid grid-cols-1 gap-4" [class.type-grid-3]="packageObj.packageType === 'One Time'">
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Package Type *</label>
+              <p-dropdown
+                styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
+                panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
+            [&_.p-dropdown-item]:dark:bg-[#2d354d]
+            [&_.p-dropdown-item]:dark:text-[#B1B1B1]
+            [&_.p-dropdown-item:hover]:dark:bg-[#3a4160]
+            [&_.p-dropdown-item:hover]:dark:text-white
+            [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
+            [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
+                optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
+                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : packageObj.packageType === 'Recurring' ? 'Recurring Package' : null"
+                (onChange)="onPackageTypeChange()" (onBlur)="onPackageTypeBlur()" [appendTo]="'body'">
+              </p-dropdown>
+            </div>
+
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Start Date *</label>
+              <p-calendar id="startDate" [(ngModel)]="packageObj.startDate" name="startDate"
+                (onSelect)="onStartDateChange()" (onBlur)="onStartDateBlur()" placeholder="dd/mm/yyyy"
+                dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input" [minDate]="today"
+                styleClass="calendar-compact dark-calendar" [style]="{ width: '100%' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+                         [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
+                         [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
+                         [&_.p-datepicker-header]:dark:bg-[#2d354d]
+                         [&_.p-datepicker-header]:dark:text-white
+                         [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
+                         [&_.p-button:hover]:dark:bg-[#6b7280]"
+                inputStyleClass="h-10 rounded-md bg-white dark:bg-[#272F45] text-black dark:text-textDark border border-[#D9D9D9] dark:border-[#4a5568] placeholder:text-[#6c6c6c] dark:placeholder:text-[#8B8B8B] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer w-full"
+                [inputStyle]="{ width: '100%', padding: '0.625rem 2.5rem 0.625rem 0.75rem', fontSize: '0.875rem', height: '40px' }"
+                [appendTo]="'body'">
+              </p-calendar>
+            </div>
+
+            <!-- End Date - only for One Time Package -->
+            <div class="min-w-0" *ngIf="packageObj.packageType === 'One Time'">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">End Date *</label>
+              <p-calendar id="endDate" [(ngModel)]="packageObj.endDate" name="endDate" (onBlur)="onEndDateBlur()"
+                placeholder="dd/mm/yyyy" dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input"
+                [minDate]="packageObj.startDate || today" styleClass="calendar-compact dark-calendar"
+                [style]="{ width: '100%' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+                         [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
+                         [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
+                         [&_.p-datepicker-header]:dark:bg-[#2d354d]
+                         [&_.p-datepicker-header]:dark:text-white
+                         [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
+                         [&_.p-button:hover]:dark:bg-[#6b7280]"
+                inputStyleClass="h-10 rounded-md bg-white dark:bg-[#272F45] text-black dark:text-textDark border border-[#D9D9D9] dark:border-[#4a5568] placeholder:text-[#6c6c6c] dark:placeholder:text-[#8B8B8B] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer w-full"
+                [inputStyle]="{ width: '100%', padding: '0.625rem 2.5rem 0.625rem 0.75rem', fontSize: '0.875rem', height: '40px' }"
+                [appendTo]="'body'">
+              </p-calendar>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Pricing Inputs: 3 columns when the form is wide enough, stacked vertically when space is low -->
+      <!-- Package Costs (shared across all tiers) -->
       <div class="pricing-container mb-6">
-      <div class="package-pricing-fields pricing-grid grid grid-cols-1 gap-x-8 gap-y-6">
-        <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
-            Price of Products (Rs.)*
-          </label>
-          <input type="text" inputmode="decimal" name="productPrice" [value]="priceDisplay['productPrice']"
-            (input)="onPriceInput($event, 'productPrice')" (focus)="onPriceFocus('productPrice')"
-            (blur)="onProductPriceBlur(); onPriceBlur('productPrice')" placeholder="Enter Amount"
-            class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
-          <!-- <div *ngIf="shouldShowProductPriceError" class="text-red-500 text-sm mt-1">
-            Total Package Price must be greater than 0
-          </div> -->
-        </div>
-
-        <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
-            Packaging Fee (Rs.)*
-          </label>
-          <input type="text" inputmode="decimal" name="packageFee" [value]="priceDisplay['packageFee']"
-            (input)="onPriceInput($event, 'packageFee')" (focus)="onPriceFocus('packageFee')"
-            (blur)="onPackageFeeBlur(); onPriceBlur('packageFee')" placeholder="Enter Amount"
-            class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
-          <!-- <div *ngIf="shouldShowPackageFeeError" class="text-red-500 text-sm mt-1">
-            Packaging Fee cannot be negative
-          </div> -->
-        </div>
-
-        <div>
-          <label class="package-pricing-label block text-[#534E4E] font-[500] mb-1 dark:text-textDark whitespace-nowrap">
-            Service Fee (Rs.) *
-          </label>
-          <input type="text" inputmode="decimal" name="serviceFee" [value]="priceDisplay['serviceFee']"
-            (input)="onPriceInput($event, 'serviceFee')" (focus)="onPriceFocus('serviceFee')"
-            (blur)="onServiceFeeBlur(); onPriceBlur('serviceFee')" placeholder="Enter Amount"
-            class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack" />
-          <!-- <div *ngIf="shouldShowServiceFeeError" class="text-red-500 text-sm mt-1">
-            Service Fee cannot be negative
-          </div> -->
+        <div class="bg-[#F9FAFB] dark:bg-[#272F45] rounded-lg p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-semibold uppercase text-[#1F2937] dark:text-textDark">
+              {{ packageObj.packageType === 'Recurring' ? 'Shared Package Costs' : 'Package Costs' }}
+            </p>
+            <span *ngIf="packageObj.packageType === 'Recurring'"
+              class="text-xs text-[#3980C0] bg-[#E8F1FB] dark:bg-[#3980C0]/20 dark:text-blue-300 rounded-full px-3 py-1">
+              Equal across One-Time, 3, 6 &amp; 12 Months packages
+            </span>
+          </div>
+          <div class="pricing-grid grid grid-cols-1 gap-x-4 gap-y-4">
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1 whitespace-nowrap">Price of Products (Rs.) *</label>
+              <input type="text" inputmode="decimal" name="productPrice" [value]="priceDisplay['productPrice']"
+                (input)="onPriceInput($event, 'productPrice')" (focus)="onPriceFocus('productPrice')"
+                (blur)="onProductPriceBlur(); onPriceBlur('productPrice')" placeholder="Enter Amount"
+                class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-sm text-black dark:text-textDark bg-white dark:bg-tileBlack" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1 whitespace-nowrap">Packaging Fee (Rs.) *</label>
+              <input type="text" inputmode="decimal" name="packageFee" [value]="priceDisplay['packageFee']"
+                (input)="onPriceInput($event, 'packageFee')" (focus)="onPriceFocus('packageFee')"
+                (blur)="onPackageFeeBlur(); onPriceBlur('packageFee')" placeholder="Enter Amount"
+                class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-sm text-black dark:text-textDark bg-white dark:bg-tileBlack" />
+            </div>
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1 whitespace-nowrap">Service Fee (Rs.) *</label>
+              <input type="text" inputmode="decimal" name="serviceFee" [value]="priceDisplay['serviceFee']"
+                (input)="onPriceInput($event, 'serviceFee')" (focus)="onPriceFocus('serviceFee')"
+                (blur)="onServiceFeeBlur(); onPriceBlur('serviceFee')" placeholder="Enter Amount"
+                class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-sm text-black dark:text-textDark bg-white dark:bg-tileBlack" />
+            </div>
+          </div>
         </div>
       </div>
-      </div>
 
-      <!-- Profit (auto-filled, may be negative): Package Price - (Price of Products + Packaging Fee + Service Fee) -->
-      <div>
-        <label class="block text-[#534E4E] font-[500] mb-1 dark:text-textDark">
-          Profit (Rs.)
-        </label>
-        <input readonly tabindex="-1" type="text" [value]="packageObj.profit != null ? (packageObj.profit | number: '1.2-2') : ''"
-          placeholder="--Auto Fill--"
-          class="w-full border border-[#D9D9D9] dark:border-gray-600 rounded-md px-3 py-2 text-black dark:text-textDark bg-tileLight dark:bg-tileBlack cursor-default focus:outline-none" />
+      <!-- Package Pricing & Profit: Single only for One Time; Single + 3/6/12 months for Recurring.
+           Profit = Total Price - (Price of Products + Packaging Fee + Service Fee) -->
+      <p class="text-sm font-semibold text-[#1F2937] dark:text-textDark mb-3">Package Pricing &amp; Profit</p>
+      <div class="tier-container flex flex-col gap-4">
+        <div *ngFor="let tier of visibleTiers" class="border border-[#E5E7EB] dark:border-gray-600 rounded-lg p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <p class="text-sm font-semibold text-[#1F2937] dark:text-textDark">{{ tier.title }}</p>
+            <span class="text-xs rounded-full px-3 py-1"
+              [ngClass]="tier.recurringOnly
+                ? 'bg-[#F3F4F6] text-[#6B7280] dark:bg-gray-700 dark:text-gray-300'
+                : 'bg-[#E8F1FB] text-[#3980C0] dark:bg-[#3980C0]/20 dark:text-blue-300'">
+              {{ tier.badge }}
+            </span>
+          </div>
+          <div class="tier-grid grid grid-cols-1 gap-4">
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Total Price (Rs.) *</label>
+              <input type="text" inputmode="decimal" [name]="tier.priceField" [value]="priceDisplay[tier.priceField]"
+                (input)="onPriceInput($event, tier.priceField)" (focus)="onPriceFocus(tier.priceField)"
+                (blur)="onPriceBlur(tier.priceField); tierTouched[tier.priceField] = true" placeholder="Enter Amount"
+                [ngClass]="showTierError(tier) ? 'border-red-500' : 'border-[#D9D9D9] dark:border-gray-600'"
+                class="w-full border rounded-md px-3 py-2 text-sm text-black dark:text-textDark bg-white dark:bg-tileBlack" />
+              <div *ngIf="showTierError(tier)" class="text-red-500 text-xs mt-1">
+                Total Price {{ tierPriceError(tier) }}
+              </div>
+            </div>
+            <div class="min-w-0">
+              <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Profit (Rs.)</label>
+              <input readonly tabindex="-1" type="text" [name]="tier.profitField"
+                [value]="packageObj[tier.profitField] != null ? (packageObj[tier.profitField] | number: '1.2-2') : ''"
+                placeholder="(Total - P.O.P. - Service - Packing)"
+                [ngClass]="(packageObj[tier.profitField] ?? 0) < 0 ? 'text-red-500' : 'text-black dark:text-textDark'"
+                class="w-full border border-[#E5E7EB] dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-[#F9FAFB] dark:bg-[#272F45] placeholder:text-xs cursor-default focus:outline-none" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <hr class="my-8 border border-[#D9D9D9] dark:border-gray-700" />
@@ -199,7 +272,7 @@
               <p class="text-sm lg:text-base text-gray-500 italic text-center">--Package Name--</p>
             </ng-template>
 
-            <p class="text-base text-[#00957D] font-bold" *ngIf="packageObj.approximatedPrice > 0; else noPrice">
+            <p class="text-base text-[#00957D] font-bold" *ngIf="packageObj.packagePrice > 0; else noPrice">
               Rs.{{ packageObj.packagePrice | number: '1.2-2' }}
             </p>
             <ng-template #noPrice>
@@ -229,61 +302,6 @@
           </label>
         </div>
       </div> -->
-
-      <!-- Package Type -->
-      <div class="bg-[#FFFFFF] dark:bg-tileBlack rounded-lg shadow-lg px-6 sm:px-8 lg:px-12 py-6 mt-6 sm:mt-8 lg:mt-10">
-        <label class="text-sm sm:text-base text-[#534E4E] dark:text-textDark font-medium">Package Type *</label>
-        <p-dropdown
-          styleClass="border border-2 rounded-xl items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full mt-2 h-10"
-          panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
-      [&_.p-dropdown-item]:dark:bg-[#2d354d]
-      [&_.p-dropdown-item]:dark:text-[#B1B1B1]
-      [&_.p-dropdown-item:hover]:dark:bg-[#3a4160]
-      [&_.p-dropdown-item:hover]:dark:text-white
-      [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
-      [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
-          optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
-          (onChange)="onPackageTypeChange()" (onBlur)="onPackageTypeBlur()">
-        </p-dropdown>
-
-        <!-- Start Date - shown for both types -->
-        <div class="mt-5" *ngIf="packageObj.packageType">
-          <label class="text-sm sm:text-base text-[#534E4E] dark:text-textDark font-medium">Start Date *</label>
-          <p-calendar id="startDate" [(ngModel)]="packageObj.startDate" name="startDate"
-            (onSelect)="onStartDateChange()" (onBlur)="onStartDateBlur()" placeholder="Select Start Date"
-            dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input" [minDate]="today"
-            styleClass="calendar-compact dark-calendar mt-2" [style]="{ width: '100%' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
-                     [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
-                     [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
-                     [&_.p-datepicker-header]:dark:bg-[#2d354d]
-                     [&_.p-datepicker-header]:dark:text-white
-                     [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
-                     [&_.p-button:hover]:dark:bg-[#6b7280]"
-            inputStyleClass="text-[16px] h-10 rounded-xl bg-white dark:bg-[#272F45] text-black dark:text-textDark border border-[#D9D9D9] dark:border-[#4a5568] placeholder:text-[#6c6c6c] dark:placeholder:text-[#8B8B8B] placeholder:italic focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer w-full"
-            [inputStyle]="{ width: '100%', padding: '0.625rem 2.5rem 0.625rem 0.75rem', fontSize: '0.875rem', height: '40px' }"
-            [appendTo]="'body'">
-          </p-calendar>
-        </div>
-
-        <!-- End Date - only for One Time Package -->
-        <div class="mt-5" *ngIf="packageObj.packageType === 'One Time'">
-          <label class="text-sm sm:text-base text-[#534E4E] dark:text-textDark font-medium">End Date *</label>
-          <p-calendar id="endDate" [(ngModel)]="packageObj.endDate" name="endDate" (onBlur)="onEndDateBlur()"
-            placeholder="Select End Date" dateFormat="dd/mm/yy" [showIcon]="true" iconDisplay="input"
-            [minDate]="packageObj.startDate || today" styleClass="calendar-compact dark-calendar mt-2"
-            [style]="{ width: '100%' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
-                     [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
-                     [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
-                     [&_.p-datepicker-header]:dark:bg-[#2d354d]
-                     [&_.p-datepicker-header]:dark:text-white
-                     [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
-                     [&_.p-button:hover]:dark:bg-[#6b7280]"
-            inputStyleClass="text-[16px] h-10 rounded-xl bg-white dark:bg-[#272F45] text-black dark:text-textDark border border-[#D9D9D9] dark:border-[#4a5568] placeholder:text-[#6c6c6c] dark:placeholder:text-[#8B8B8B] placeholder:italic focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer w-full"
-            [inputStyle]="{ width: '100%', padding: '0.625rem 2.5rem 0.625rem 0.75rem', fontSize: '0.875rem', height: '40px' }"
-            [appendTo]="'body'">
-          </p-calendar>
-        </div>
-      </div>
     </div>
   </div>
 </form>

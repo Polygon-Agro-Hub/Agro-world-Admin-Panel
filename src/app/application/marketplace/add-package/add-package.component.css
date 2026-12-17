@@ -196,3 +196,25 @@
     padding-bottom: 0.125rem;
   }
 }
+
+/* Package Type row: dropdown + Start Date (+ End Date for One Time),
+   side by side when the form is wide enough, otherwise stacked. */
+.type-container,
+.tier-container {
+  container-type: inline-size;
+}
+
+@container (min-width: 440px) {
+  .type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 600px) {
+  .type-grid.type-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

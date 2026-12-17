@@ -1,0 +1,19 @@
+/* Compact Package Name dropdown (Subscription tab) */
+::ng-deep .package-name-filter.p-dropdown {
+  height: 26px;
+  align-items: center;
+}
+
+::ng-deep .package-name-filter .p-dropdown-label {
+  font-size: 12px;
+  padding: 0 0.25rem 0 0.5rem;
+}
+
+::ng-deep .package-name-filter .p-dropdown-trigger {
+  width: 1.75rem;
+}
+
+::ng-deep .package-name-filter-panel .p-dropdown-item {
+  font-size: 12px;
+  padding: 0.4rem 0.75rem;
+}

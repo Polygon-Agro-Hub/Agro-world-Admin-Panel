@@ -81,4 +81,8 @@ export class ProcurementComponent implements OnInit {
   viewAllOrders(): void {
     this.router.navigate(['/procurement/view-all-orders']);
   }
+
+  recurringSubscriptionOrders(): void {
+    this.router.navigate(['/procurement/recurring-subscription-orders']);
+  }
 }

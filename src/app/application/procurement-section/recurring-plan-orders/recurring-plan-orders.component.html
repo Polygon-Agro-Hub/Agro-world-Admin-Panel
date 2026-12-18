@@ -22,8 +22,8 @@
       </span>
     </div>
 
-    <!-- 3 aligned columns: Customer Name / Time Slot, Mobile / Method + Plan, Customer Type / Orders Until -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-9 gap-y-4 text-[14px]">
+    <!-- Row 1: Customer Name / Mobile Number / Customer Type (+ Company Name / Company Phone Number for wholesale) -->
+    <div class="flex flex-wrap items-start gap-x-9 gap-y-4 text-[14px] mb-4">
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Name</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerName }}</p>
@@ -37,32 +37,32 @@
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerType }}</p>
       </div>
 
-      <!-- Wholesale only: company details on their own row -->
+      <!-- Wholesale only -->
       <ng-container *ngIf="plan.isWholesale">
         <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Name</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyName }}</p>
         </div>
-        <div class="sm:col-span-2">
+        <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Phone Number</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyPhone }}</p>
         </div>
       </ng-container>
+    </div>
 
+    <!-- Row 2: Time Slot / Method / Plan / Orders Until -->
+    <div class="flex flex-wrap items-start gap-x-9 gap-y-4 text-[14px]">
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Time Slot</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.timeSlot }}</p>
       </div>
-      <!-- Method and Plan share the middle column so Orders Until lines up under Customer Type -->
-      <div class="flex gap-x-6">
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.method }}</p>
-        </div>
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Plan</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
-        </div>
+      <div>
+        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
+        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.method }}</p>
+      </div>
+      <div>
+        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Plan</p>
+        <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
       </div>
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Orders Until</p>

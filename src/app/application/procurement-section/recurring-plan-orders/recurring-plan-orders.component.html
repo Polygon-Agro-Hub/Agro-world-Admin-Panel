@@ -174,7 +174,7 @@
             </span>
             <ng-template #noPayment>--</ng-template>
           </td>
-          <td class="px-3 py-2">{{ order.amount | number: '1.2-2' }}</td>
+          <td class="px-3 py-2 whitespace-nowrap">Rs. {{ order.amount | number: '1.2-2' }}</td>
           <td class="px-3 py-2 text-center">
             <span class="inline-block min-w-36 text-center px-3 py-1.5 rounded-2xl text-[14px] font-[400] whitespace-nowrap"
               [ngClass]="statusBadgeClass(order.status)">

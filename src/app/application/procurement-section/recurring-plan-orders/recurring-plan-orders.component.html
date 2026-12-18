@@ -37,17 +37,18 @@
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerType }}</p>
       </div>
 
-      <!-- Wholesale only: company details on their own row -->
+      <!-- Wholesale only -->
       <ng-container *ngIf="plan.isWholesale">
         <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Name</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyName }}</p>
         </div>
-        <div class="sm:col-span-2">
+        <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Phone Number</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyPhone }}</p>
         </div>
       </ng-container>
+    </div>
 
       <!-- Package Price (subscriptions only) shares the first column with Time Slot to keep the columns aligned -->
       <div class="flex gap-x-6">
@@ -62,16 +63,13 @@
           <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.timeSlot }}</p>
         </div>
       </div>
-      <!-- Method and Plan share the middle column so Orders Until lines up under Customer Type -->
-      <div class="flex gap-x-6">
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.method }}</p>
-        </div>
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Plan</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
-        </div>
+      <div>
+        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
+        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.method }}</p>
+      </div>
+      <div>
+        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Plan</p>
+        <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
       </div>
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Orders Until</p>

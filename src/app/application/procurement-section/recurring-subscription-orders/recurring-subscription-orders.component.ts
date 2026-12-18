@@ -11,7 +11,7 @@ import {
   RecurringSubscriptionOrdersResponse,
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
-import { formatPlanDays, planTitle } from './recurring-plan.utils';
+import { formatCustomerName, formatPlanDays, planTitle } from './recurring-plan.utils';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -50,23 +50,23 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
   readonly summaryCards: { status: OrderPlanStatus; cardClass: string; countClass: string }[] = [
     {
       status: 'Active',
-      cardClass: 'bg-[#E9FBE7] border-[#9BE49B] dark:bg-[#1E3A2A] dark:border-[#2F6B45]',
+      cardClass: 'bg-[#DFFFDA] border-[#90FC7D] dark:bg-[#1E3A2A] dark:border-[#2F6B45]',
       countClass: 'text-[#2E8B3A] dark:text-[#6EE7A0]',
     },
     {
       status: 'Paused',
-      cardClass: 'bg-[#EFF5FF] border-[#9DB8F0] dark:bg-[#1E2C45] dark:border-[#34508A]',
-      countClass: 'text-[#2563EB] dark:text-[#8AB4FF]',
+      cardClass: 'bg-[#F2F8FF] border-[#8491E7] dark:bg-[#1E2C45] dark:border-[#34508A]',
+      countClass: 'text-[#005F9F] dark:text-[#8AB4FF]',
     },
     {
       status: 'Finished',
-      cardClass: 'bg-[#FFFDE7] border-[#EADF6A] dark:bg-[#3A3620] dark:border-[#7A6F2A]',
-      countClass: 'text-[#3F3F3F] dark:text-textDark',
+      cardClass: 'bg-[#FFFED4] border-[#F4D53A] dark:bg-[#3A3620] dark:border-[#7A6F2A]',
+      countClass: 'text-[#414751] dark:text-textDark',
     },
     {
       status: 'Cancelled',
-      cardClass: 'bg-[#FFF1F1] border-[#F2A3A3] dark:bg-[#3D2226] dark:border-[#7A3A40]',
-      countClass: 'text-[#3F3F3F] dark:text-textDark',
+      cardClass: 'bg-[#FFF4F2] border-[#FF8585] dark:bg-[#3D2226] dark:border-[#7A3A40]',
+      countClass: 'text-[#414751] dark:text-textDark',
     },
   ];
 
@@ -169,7 +169,7 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
       status: p.status,
       days: formatPlanDays(p.selectedDays) || '--',
       deliveryType: p.delivaryMethod || '--',
-      customerName: p.fullName || '--',
+      customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       recentOrderNo: p.recentInvNo,
       recentOrderStatus: p.recentStatus,
     };
@@ -198,6 +198,11 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
     this.loadPlans();
   }
 
+  /** Full name of the selected package (tooltip, since long names are cut off). */
+  get selectedPackageLabel(): string | null {
+    return this.packageOptions.find((o) => o.value === this.selectedPackageId)?.label ?? null;
+  }
+
   onPackageChange(): void {
     this.loadPlans();
   }
@@ -205,13 +210,13 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
   statusBadgeClass(status: OrderPlanStatus): string {
     switch (status) {
       case 'Active':
-        return 'bg-[#8CF07A] text-[#1F5F14]';
+        return 'bg-[#90FC7D] text-[#14532D]';
       case 'Paused':
-        return 'bg-[#BFD7FF] text-[#1E4FA8]';
+        return 'bg-[#C3DCFD] text-[#19324C]';
       case 'Finished':
-        return 'bg-[#8EEBD8] text-[#0F5F52]';
+        return 'bg-[#99ECE0] text-[#043C36]';
       case 'Cancelled':
-        return 'bg-[#FFC9C9] text-[#A32A2A]';
+        return 'bg-[#FFDAD6] text-[#93000A]';
       default:
         return 'bg-[#EEF0F3] text-[#3F3F3F]';
     }

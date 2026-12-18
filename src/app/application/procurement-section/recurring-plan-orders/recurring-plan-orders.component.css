@@ -1,31 +1,152 @@
-/* Compact outlined filters (Ordered Date / Scheduled Date / Status) */
-::ng-deep .plan-filter .plan-filter-input {
-  width: 135px;
-  height: 28px;
-  font-size: 12px;
-  padding: 0 0.5rem;
-  border: 1px solid #6b7280;
-  border-radius: 0.375rem;
-  cursor: pointer;
+/* Date picker / dropdown styles: same as view-retail-orders */
+:host ::ng-deep .p-calendar .p-button {
+    color: black;             
+  }
+  :host-context(.dark) ::ng-deep .p-calendar .p-button {
+    color: white;              
+  }
+
+  ::ng-deep .p-calendar .p-inputtext {
+    padding-right: 3rem !important; /* Make room for both icons */
+  }
+  
+  ::ng-deep .p-calendar .p-calendar-clear-icon {
+    right: 1.2rem !important; /* Position clear button to the left of calendar icon */
+    top: 8.2px !important; /* Move clear button slightly down */
+    order: 1;
+  }
+  
+  
+  ::ng-deep .p-calendar .p-datepicker-trigger {
+    right: 0.5rem !important; /* Position calendar icon on the far right */
+    order: 2;
+  }
+  
+  /* For light mode placeholder */
+:host ::ng-deep .p-calendar .p-inputtext::placeholder {
+  color: #6c6c6c; /* gray-400 */
 }
 
-::ng-deep .dark .plan-filter .plan-filter-input {
-  background: #272f45;
-  border-color: #afafaf;
-  color: #dfdfdf;
+/* For dark mode placeholder */
+:host-context(.dark) ::ng-deep .p-calendar .p-inputtext::placeholder {
+  color: #8B8B8B; /* gray-300 */
 }
 
-::ng-deep .plan-filter-dropdown.p-dropdown {
-  height: 28px;
+/* making pop up small*/
+
+::ng-deep .calendar-popup-small {
+  width: 320px !important; /* Adjust as needed */
+  min-width: 280px !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar {
+  font-size: 0.875rem; /* Smaller font */
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar td {
+  padding: 0.25rem !important; /* Smaller cell padding */
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar td span {
+  width: 1.5rem !important;
+  height: 1.5rem !important;
+  line-height: 1.5rem !important;
+}
+
+::ng-deep .dark .p-dropdown-panel {
+    background-color: #2d354d !important;
+    color: #B1B1B1 !important;
+    border-radius: 6px !important; /* <-- add this for rounded corners */
+    overflow: hidden; /* ensures child items don't spill over rounded corners */
+  }
+  
+  ::ng-deep .dark .p-dropdown-panel .p-dropdown-item {
+    background-color: #2d354d !important;
+    color: #B1B1B1 !important;
+    padding-left: 0.7rem !important;
+  }
+
+  ::ng-deep .p-dropdown-panel .p-dropdown-item {
+    padding-left: 0.7rem !important;
+  }
+  
+  ::ng-deep .dark .p-dropdown-panel .p-dropdown-item:hover {
+    background-color: #3a4160 !important;
+    color: #fff !important;
+  }
+  
+  ::ng-deep .dark .p-dropdown-panel .p-dropdown-item.p-highlight {
+    background-color: #2d354d !important;
+    color: #B1B1B1 !important;
+  }
+
+  /* If using text/title approach */
+::ng-deep .calendar-popup-small .p-datepicker-header .p-datepicker-title .p-datepicker-month {
+  margin-right: 0.1rem !important; /* Space after month */
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-header .p-datepicker-title .p-datepicker-year {
+  margin-left: 0.1rem !important; /* Space before year */
+}
+
+::ng-deep .calendar-popup-small {
+  width: 240px !important;
+  min-width: 240px !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar {
+  font-size: 0.85rem !important;
+  width: 100% !important;
+  border-collapse: collapse !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar th {
+  font-size: 0.75rem !important;
+  padding: 0.15rem !important;
+  text-align: center !important;
+  font-weight: normal !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar td {
+  padding: 0.1rem !important;
+  text-align: center !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-calendar td span {
+  width: 1.6rem !important;
+  height: 1.6rem !important;
+  line-height: 1.6rem !important;
+  font-size: 0.85rem !important;
+  display: inline-block !important;
+  text-align: center !important;
+  margin: 0 auto !important;
+}
+
+::ng-deep .calendar-popup-small .p-datepicker-title {
+  font-size: 1rem !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.15rem !important; /* Minimal gap between month and year */
+  margin: 0 !important;
+}
+
+:host ::ng-deep .p-dropdown {
+  height: 2.5rem;
+  display: flex;
   align-items: center;
-  min-width: 110px;
+}
+:host ::ng-deep .p-dropdown .p-dropdown-label {
+  display: flex;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
-::ng-deep .plan-filter-dropdown .p-dropdown-label {
-  font-size: 12px;
-  padding: 0 0.25rem 0 0.5rem;
+/* Selected Status value: same text colour as the date inputs (PrimeNG's theme colour would override it) */
+:host ::ng-deep .p-dropdown .p-dropdown-label:not(.p-placeholder) {
+  color: #534E4E; /* textLight */
 }
 
-::ng-deep .plan-filter-dropdown .p-dropdown-trigger {
-  width: 1.75rem;
+:host-context(.dark) ::ng-deep .p-dropdown .p-dropdown-label:not(.p-placeholder) {
+  color: #C4C4C4; /* textDark */
 }

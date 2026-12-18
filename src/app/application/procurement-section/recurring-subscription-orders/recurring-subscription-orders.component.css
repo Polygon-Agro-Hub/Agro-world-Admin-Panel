@@ -1,19 +1,49 @@
-/* Compact Package Name dropdown (Subscription tab) */
+/* Compact Package Name dropdown (Subscription tab), fixed width so long names don't resize it */
 ::ng-deep .package-name-filter.p-dropdown {
   height: 26px;
+  width: 220px;
   align-items: center;
 }
 
 ::ng-deep .package-name-filter .p-dropdown-label {
   font-size: 12px;
   padding: 0 0.25rem 0 0.5rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Leave room for the clear (×) icon so the selected name doesn't run under it */
+::ng-deep .package-name-filter.p-dropdown-clearable .p-dropdown-label {
+  padding-right: 1.5rem;
+}
+
+::ng-deep .package-name-filter .p-dropdown-clear-icon {
+  right: 1.9rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: -0.35rem;
 }
 
 ::ng-deep .package-name-filter .p-dropdown-trigger {
   width: 1.75rem;
 }
 
+/* Panel: same width as the dropdown, long names cut with "…" */
+::ng-deep .package-name-filter-panel.p-dropdown-panel {
+  width: 220px !important;
+  min-width: 220px !important;
+  max-width: 220px !important;
+}
+
 ::ng-deep .package-name-filter-panel .p-dropdown-item {
   font-size: 12px;
   padding: 0.4rem 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .package-name-filter-panel .p-dropdown-empty-message {
+  white-space: nowrap;
 }

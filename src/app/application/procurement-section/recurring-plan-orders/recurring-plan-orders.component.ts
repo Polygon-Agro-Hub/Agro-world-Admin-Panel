@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
-import { Subscription } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, switchMap, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import {
@@ -12,7 +12,11 @@ import {
   RecurringPlanDetailDto,
   RecurringPlanProcessOrderDto,
 } from '../../../services/procuments/procuments.service';
-import { formatPlanDays, planTitle } from '../recurring-subscription-orders/recurring-plan.utils';
+import {
+  formatCustomerName,
+  formatPlanDays,
+  planTitle,
+} from '../recurring-subscription-orders/recurring-plan.utils';
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
 import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
 
@@ -45,6 +49,8 @@ export interface PlanSummary {
   isWholesale: boolean;
   companyName: string;
   companyPhone: string;
+  isSubscription: boolean;
+  packagePrice: number | null; // ordersubcriptions.packPrice (subscriptions only)
   timeSlot: string;
   method: string;
   plan: string;
@@ -87,7 +93,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   isLoading = false;
   planId: number | null = null;
 
-  // Filters (applied in the browser; a plan only has a few dozen orders)
+  // Filters (applied on the server; each change reloads the orders)
   orderedDate: Date | null = null;
   scheduledDate: Date | null = null;
   selectedStatus: string | null = null;
@@ -99,6 +105,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   plan: PlanSummary | null = null;
   orders: PlanOrder[] = [];
 
+  private readonly reload$ = new Subject<void>();
   private loadSub?: Subscription;
 
   constructor(
@@ -117,7 +124,41 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       this.showLoadError('Invalid order plan.');
       return;
     }
-    this.loadPlanOrders(this.planId);
+
+    const planId = this.planId;
+    // switchMap drops a slow earlier response when the filters change again.
+    this.loadSub = this.reload$
+      .pipe(
+        tap(() => (this.isLoading = true)),
+        switchMap(() =>
+          this.procumentsService
+            .getRecurringPlanOrders(planId, {
+              orderedDate: this.orderedDate ? this.toYmd(this.orderedDate) : null,
+              scheduledDate: this.scheduledDate ? this.toYmd(this.scheduledDate) : null,
+              status: this.selectedStatus,
+              search: this.appliedSearch,
+            })
+            .pipe(
+              // Handle the error here so later filter changes still reload.
+              catchError((err) => {
+                this.onLoadError(err);
+                return EMPTY;
+              }),
+            ),
+        ),
+      )
+      .subscribe((res) => {
+        this.plan = this.toPlanSummary(res.plan);
+        this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
+        this.isLoading = false;
+      });
+
+    this.loadPlanOrders();
+  }
+
+  /** Re-fetch the plan's orders with the current filters. */
+  loadPlanOrders(): void {
+    if (this.planId !== null) this.reload$.next();
   }
 
   ngOnDestroy(): void {
@@ -128,24 +169,15 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     this.router.navigate(['/procurement/recurring-subscription-orders']);
   }
 
-  private loadPlanOrders(planId: number): void {
-    this.isLoading = true;
-    this.loadSub = this.procumentsService.getRecurringPlanOrders(planId).subscribe({
-      next: (res) => {
-        this.plan = this.toPlanSummary(res.plan);
-        this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.isLoading = false;
-        console.error('Error fetching plan orders:', err);
-        this.showLoadError(
-          err?.status === 404
-            ? 'This order plan could not be found.'
-            : err?.error?.error || 'Failed to load the plan orders.',
-        );
-      },
-    });
+  private onLoadError(err: any): void {
+    this.isLoading = false;
+    this.orders = [];
+    console.error('Error fetching plan orders:', err);
+    this.showLoadError(
+      err?.status === 404
+        ? 'This order plan could not be found.'
+        : err?.error?.error || 'Failed to load the plan orders.',
+    );
   }
 
   private showLoadError(text: string): void {
@@ -162,7 +194,6 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
 
   private toPlanSummary(p: RecurringPlanDetailDto): PlanSummary {
     const isWholesale = p.buyerType === 'Wholesale';
-    const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
     const days = formatPlanDays(p.selectedDays, true);
     const weeks = Number(p.validityPeriod) || 0;
 
@@ -171,12 +202,17 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       title: planTitle(p.ordType, p.sheduleType, p.packageNames),
       scheduleLabel: days ? `Every ${days}` : '--',
       status: p.status,
-      customerName: name ? (p.title ? `${p.title}. ${name}` : name) : '--',
+      customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       mobileNumber: this.formatPhone(p.phoneCode, p.phoneNumber),
       customerType: isWholesale ? 'Wholesale Buyer' : 'Retail Buyer',
       isWholesale,
       companyName: p.companyName || '--',
       companyPhone: this.formatPhone(p.companyPhoneCode, p.companyPhone),
+      isSubscription: p.ordType === 'Subscription',
+      packagePrice:
+        p.packPrice === null || p.packPrice === undefined || p.packPrice === ''
+          ? null
+          : Number(p.packPrice),
       timeSlot: p.sheduleTime || '--',
       method: p.delivaryMethod || '--',
       plan: weeks ? `${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}` : '--',
@@ -243,27 +279,28 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     return code ? `${code} ${local}` : local;
   }
 
+  /** Orders already come filtered from the server. */
   get filteredOrders(): PlanOrder[] {
-    const search = this.appliedSearch.trim().toLowerCase();
-    const ordered = this.orderedDate ? this.toYmd(this.orderedDate) : null;
-    const scheduled = this.scheduledDate ? this.toYmd(this.scheduledDate) : null;
+    return this.orders;
+  }
 
-    return this.orders.filter(
-      (o) =>
-        (!this.selectedStatus || o.status === this.selectedStatus) &&
-        (!ordered || (!!o.orderedAt && this.toYmd(new Date(o.orderedAt)) === ordered)) &&
-        (!scheduled || o.scheduledDate === scheduled) &&
-        (!search || o.invoiceNo.toLowerCase().includes(search)),
-    );
+  /** Date / status filter changed. */
+  onFilterChange(): void {
+    this.loadPlanOrders();
   }
 
   onSearch(): void {
-    this.appliedSearch = this.searchText;
+    const next = this.searchText.trim();
+    if (next === this.appliedSearch) return;
+    this.appliedSearch = next;
+    this.loadPlanOrders();
   }
 
   clearSearch(): void {
+    const hadSearch = !!this.appliedSearch;
     this.searchText = '';
     this.appliedSearch = '';
+    if (hadSearch) this.loadPlanOrders();
   }
 
   statusBadgeClass(status: string): string {

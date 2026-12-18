@@ -39,7 +39,9 @@ export interface RecurringSubscriptionPlanDto {
   sheduleType: 'Once a Week' | 'Twice a Week';
   selectedDays: string[]; // e.g. ["Su"], ["Tu", "Th"]
   delivaryMethod: string | null;
-  fullName: string | null;
+  title: string | null; // marketplaceusers
+  firstName: string | null;
+  lastName: string | null;
   status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
   recentInvNo: string | null;
   recentStatus: string | null;
@@ -65,6 +67,7 @@ export interface RecurringPlanDetailDto {
   validityPeriod: number | null; // weeks
   status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
   lastSheduleDate: string | null; // YYYY-MM-DD
+  packPrice: string | number | null; // ordersubcriptions.packPrice
   title: string | null;
   firstName: string | null;
   lastName: string | null;
@@ -909,14 +912,28 @@ export class ProcumentsService {
     return this.http.get<RecurringSubscriptionOrdersResponse>(url, { headers, params });
   }
 
-  getRecurringPlanOrders(orderId: number): Observable<RecurringPlanOrdersResponse> {
+  getRecurringPlanOrders(
+    orderId: number,
+    filters: {
+      orderedDate?: string | null; // YYYY-MM-DD
+      scheduledDate?: string | null; // YYYY-MM-DD
+      status?: string | null;
+      search?: string | null;
+    } = {},
+  ): Observable<RecurringPlanOrdersResponse> {
     const headers = new HttpHeaders({
       Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
     });
 
+    let params = new HttpParams();
+    if (filters.orderedDate) params = params.set('orderedDate', filters.orderedDate);
+    if (filters.scheduledDate) params = params.set('scheduledDate', filters.scheduledDate);
+    if (filters.status) params = params.set('status', filters.status);
+    if (filters.search?.trim()) params = params.set('search', filters.search.trim());
+
     const url = `${this.apiUrl}procument/get-recurring-plan-orders/${orderId}`;
-    return this.http.get<RecurringPlanOrdersResponse>(url, { headers });
+    return this.http.get<RecurringPlanOrdersResponse>(url, { headers, params });
   }
 }
 

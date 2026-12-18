@@ -11,7 +11,7 @@ import {
   RecurringSubscriptionOrdersResponse,
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
-import { formatPlanDays, planTitle } from './recurring-plan.utils';
+import { formatCustomerName, formatPlanDays, planTitle } from './recurring-plan.utils';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -169,7 +169,7 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
       status: p.status,
       days: formatPlanDays(p.selectedDays) || '--',
       deliveryType: p.delivaryMethod || '--',
-      customerName: p.fullName || '--',
+      customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       recentOrderNo: p.recentInvNo,
       recentOrderStatus: p.recentStatus,
     };

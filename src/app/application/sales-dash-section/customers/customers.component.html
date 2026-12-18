@@ -24,9 +24,8 @@
         <p-dropdown
           styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
           [options]="cityArr" [checkmark]="false" optionLabel="city" optionValue="city" [filter]="true" filterBy="city"
-          panelStyleClass="city-filter-panel"
-          [showClear]="!!selectCityFilter" placeholder="City" [(ngModel)]="selectCityFilter"
-          (onChange)="applyCityFilter()">
+          panelStyleClass="city-filter-panel" [showClear]="!!selectCityFilter" placeholder="City"
+          [(ngModel)]="selectCityFilter" (onChange)="applyCityFilter()">
         </p-dropdown>
 
         <!-- Agent Filter Dropdown -->
@@ -157,8 +156,10 @@
               {{ customer.cusId }}
             </td>
             <td
-              class="sticky left-[140px] z-10 w-[220px] min-w-[220px] bg-tileLight dark:bg-tileBlack px-3 py-3 text-left text-textLight dark:text-textDark">
-              {{ customer.firstName }} {{ customer.lastName }}
+              class="sticky left-[140px] z-10 w-[220px] min-w-[220px] max-w-[220px] overflow-hidden bg-tileLight dark:bg-tileBlack px-3 py-3 text-left text-textLight dark:text-textDark">
+              <div class="w-[196px] truncate cursor-default" [title]="customer.firstName + ' ' + customer.lastName">
+                {{ customer.firstName }} {{ customer.lastName }}
+              </div>
             </td>
             <td class="px-3 py-3 text-center text-textLight dark:text-textDark">
               {{ customer.empId }}
@@ -514,10 +515,12 @@
             (input)="onCreditInputChange($event)"
             class="no-spinner flex-1 bg-transparent outline-none text-xl font-medium text-[#000000] dark:text-white" />
         </div>
-        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Retail' && newCreditLimit < RETAIL_MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
+        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Retail' && newCreditLimit < RETAIL_MIN_CREDIT_LIMIT"
+          class="text-red-500 text-sm mt-2">
           Minimum credit limit is Rs. 3,500.00
         </p>
-        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Wholesale' && newCreditLimit < WHOLESALE_MIN_CREDIT_LIMIT" class="text-red-500 text-sm mt-2">
+        <p *ngIf="newCreditLimit !== null && selectedCustomerForCredit?.buyerType === 'Wholesale' && newCreditLimit < WHOLESALE_MIN_CREDIT_LIMIT"
+          class="text-red-500 text-sm mt-2">
           Minimum credit limit is Rs. 3,500.00
         </p>
       </div>
@@ -527,8 +530,7 @@
           class="flex-1 bg-[#74788D] text-[#D3D3D3] py-3 rounded-xl font-medium hover:bg-[#5f6275] transition-colors">
           Cancel
         </button>
-        <button (click)="submitUpdateCredit()"
-          [disabled]="newCreditLimit === null || 
+        <button (click)="submitUpdateCredit()" [disabled]="newCreditLimit === null || 
                       newCreditLimit === undefined || 
                       (selectedCustomerForCredit?.buyerType === 'Retail' && newCreditLimit < RETAIL_MIN_CREDIT_LIMIT) || 
                       (selectedCustomerForCredit?.buyerType === 'Wholesale' && newCreditLimit < WHOLESALE_MIN_CREDIT_LIMIT) ||

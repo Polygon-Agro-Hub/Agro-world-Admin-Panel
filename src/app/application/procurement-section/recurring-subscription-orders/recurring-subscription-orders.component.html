@@ -47,13 +47,14 @@
         </button>
       </div>
 
-      <p-dropdown *ngIf="selectedKind === 'Subscription'" [attr.title]="selectedPackageLabel"
-        [options]="packageOptions" optionLabel="label"
-        optionValue="value" [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
-        [showClear]="!!selectedPackageId" [filter]="true" filterBy="label"
-        placeholder="Package Name" [appendTo]="'body'"
-        styleClass="package-name-filter border border-[#9CA3AF] rounded-md bg-white dark:bg-[#272F45] dark:border-[#AFAFAF] text-textLight dark:text-textDark"
-        panelStyleClass="package-name-filter-panel" />
+      <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
+        <p-dropdown
+          styleClass="border border-2 rounded-xl h-10 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
+          [options]="packageOptions" [checkmark]="false" optionLabel="label" optionValue="value"
+          [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
+          [showClear]="!!selectedPackageId" [filter]="true" filterBy="label"
+          placeholder="Package Name" [appendTo]="'body'" />
+      </div>
     </div>
 
     <!-- Order plan cards -->

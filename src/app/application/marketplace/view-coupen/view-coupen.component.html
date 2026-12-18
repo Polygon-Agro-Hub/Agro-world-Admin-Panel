@@ -48,9 +48,9 @@
 
   <div class="pt-5 pr-12 pl-12 pb-5">
     <!-- Title + filters -->
-    <div class="flex justify-between items-center mb-8">
-      <div class="flex items-center">
-        <h2 class="text-2xl font-normal text-textLight dark:text-textDark">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-8">
+      <div class="flex items-center shrink-0">
+        <h2 class="text-2xl font-normal text-textLight dark:text-textDark whitespace-nowrap">
           {{ totalLabel }}
         </h2>
       </div>
@@ -105,7 +105,8 @@
     </div>
 
     <!-- Table -->
-    <div *ngIf="hasData" class="overflow-x-auto">
+    <div *ngIf="hasData"
+      class="overflow-x-auto scrollbar-thin scrollbar-thumb-scrollBarColor scrollbar-track-transparent">
       <table class="w-full divide-y divide-gray-200 dark:divide-[#4B555A] table-auto mb-4">
         <thead>
           <tr>
@@ -279,13 +280,14 @@
           </tr>
         </tbody>
       </table>
+    </div>
 
-      <div class="dark:bg-[#262f45]">
-        <pagination-controls (pageChange)="onPageChange($event)" [responsive]="true" [previousLabel]="'Previous'"
-          [nextLabel]="'Next'" [screenReaderPaginationLabel]="'Pagination'" [screenReaderPageLabel]="'page'"
-          [screenReaderCurrentLabel]="'Youre on page'">
-        </pagination-controls>
-      </div>
+    <!-- Pagination sits outside the scroll area so it doesn't scroll away with the table -->
+    <div *ngIf="hasData" class="dark:bg-[#262f45] mt-2">
+      <pagination-controls (pageChange)="onPageChange($event)" [responsive]="true" [previousLabel]="'Previous'"
+        [nextLabel]="'Next'" [screenReaderPaginationLabel]="'Pagination'" [screenReaderPageLabel]="'page'"
+        [screenReaderCurrentLabel]="'Youre on page'">
+      </pagination-controls>
     </div>
   </div>
 </div>

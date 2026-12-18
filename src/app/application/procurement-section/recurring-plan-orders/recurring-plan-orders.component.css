@@ -141,3 +141,12 @@
   padding-top: 0;
   padding-bottom: 0;
 }
+
+/* Selected Status value: same text colour as the date inputs (PrimeNG's theme colour would override it) */
+:host ::ng-deep .p-dropdown .p-dropdown-label:not(.p-placeholder) {
+  color: #534E4E; /* textLight */
+}
+
+:host-context(.dark) ::ng-deep .p-dropdown .p-dropdown-label:not(.p-placeholder) {
+  color: #C4C4C4; /* textDark */
+}

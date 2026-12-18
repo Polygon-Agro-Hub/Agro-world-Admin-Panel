@@ -86,7 +86,8 @@ export interface RecurringPlanProcessOrderDto {
   sheduleDate: string | null; // YYYY-MM-DD
   paymentMethod: string | null; // 'Card' | 'Cash'
   isPaid: number | null;
-  amount: string | number | null;
+  amount: string | number | null; // shown in the payment method pill
+  fullTotal: string | number | null; // shown in the Amount column
   creditPaid: string | number | null; // wallet
   moneyPaid: string | number | null; // card / cash
   status: string | null;

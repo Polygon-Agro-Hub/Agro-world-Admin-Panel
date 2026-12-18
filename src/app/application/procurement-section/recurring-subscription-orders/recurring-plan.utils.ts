@@ -30,7 +30,7 @@ export function formatCustomerName(
   return title ? `${title}. ${name}` : name;
 }
 
-/** "Once a Week Recurring Order" or "<package names> Subscription". */
+/** "Once a Week Recurring Order" or "<package names> Subscription Order". */
 export function planTitle(
   ordType: string,
   sheduleType: string | null,
@@ -38,7 +38,7 @@ export function planTitle(
 ): string {
   if (ordType === 'Subscription') {
     const packages = packageNames?.length ? packageNames.join(', ') : 'Package';
-    return `${packages} Subscription`;
+    return `${packages} Subscription Order`;
   }
   return `${sheduleType ?? ''} Recurring Order`.trim();
 }

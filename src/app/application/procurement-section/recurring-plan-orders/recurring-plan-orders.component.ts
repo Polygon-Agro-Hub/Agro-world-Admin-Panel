@@ -20,17 +20,29 @@ import {
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
 import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
 
-/** processorders.status values. */
-const ORDER_STATUSES = [
-  'Ordered',
-  'Processing',
-  'Picked up',
-  'Out For Delivery',
-  'Delivered',
-  'Return',
-  'Return Received',
-  'Cancelled',
-] as const;
+/** Status filter options: the retail orders list's statuses (view-retail-orders) plus Cancelled. */
+const STATUS_OPTIONS: { label: string; value: string }[] = [
+  { label: 'Assigned', value: 'Ordered' },
+  { label: 'Cancelled', value: 'Cancelled' },
+  { label: 'Delivered', value: 'Delivered' },
+  { label: 'Hold', value: 'Hold' },
+  { label: 'Out For Delivery', value: 'Out For Delivery' },
+  { label: 'Picked Up', value: 'Picked up' },
+  { label: 'On the Way', value: 'On the way' },
+  { label: 'Processing', value: 'Processing' },
+  { label: 'Ready to Pickup', value: 'Ready to Pickup' },
+  { label: 'Collected', value: 'Collected' },
+  { label: 'Return', value: 'Return' },
+  { label: 'Return Received', value: 'Return Received' },
+].sort((a, b) => a.label.localeCompare(b.label));
+
+/** Statuses not offered for subscription plans. */
+const SUBSCRIPTION_EXCLUDED_STATUSES = ['Picked up', 'Ready to Pickup'];
+
+/** processorders.status -> name shown to users (same as the retail orders list). */
+const STATUS_LABELS: Record<string, string> = {
+  Ordered: 'Assigned',
+};
 
 /** orders.orderApp -> Platform label (other values are shown as stored). */
 const PLATFORM_LABELS: Record<string, string> = {
@@ -100,7 +112,9 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   searchText = '';
   appliedSearch = '';
 
-  readonly statusOptions = ORDER_STATUSES.map((s) => ({ label: s, value: s }));
+  // Label is what users see ('Ordered' -> 'Assigned'); value is the DB status sent to the API.
+  // Recurring plans get every status; subscription plans drop Picked Up and Ready to Pickup.
+  statusOptions = STATUS_OPTIONS;
 
   plan: PlanSummary | null = null;
   orders: PlanOrder[] = [];
@@ -149,6 +163,9 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       )
       .subscribe((res) => {
         this.plan = this.toPlanSummary(res.plan);
+        this.statusOptions = this.plan.isSubscription
+          ? STATUS_OPTIONS.filter((o) => !SUBSCRIPTION_EXCLUDED_STATUSES.includes(o.value))
+          : STATUS_OPTIONS;
         this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
         this.isLoading = false;
       });
@@ -223,19 +240,16 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   private toPlanOrder(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): PlanOrder {
     const app = p.orderApp ?? '';
     const creditPaid = Number(o.creditPaid) || 0;
-    const moneyPaid = Number(o.moneyPaid) || 0;
 
-    // An order is paid one way only: wallet (creditPaid) or card/cash (moneyPaid).
-    // Wallet orders are stored with paymentMethod 'Card', so creditPaid decides it.
+    // Pill type: wallet when creditPaid > 0 (wallet orders are stored with paymentMethod 'Card'),
+    // otherwise Card / Cash from paymentMethod. The pill's value is always processorders.amount.
     let paymentKind: PaymentKind | null = null;
-    let paidAmount = 0;
     if (creditPaid > 0) {
       paymentKind = 'Wallet';
-      paidAmount = creditPaid;
     } else if (o.paymentMethod === 'Card' || o.paymentMethod === 'Cash') {
       paymentKind = o.paymentMethod;
-      paidAmount = moneyPaid;
     }
+    const paidAmount = paymentKind ? Number(o.amount) || 0 : 0;
 
     // QR: not available while an order is still unconfirmed (Ordered & isConfirmed = 0).
     const unconfirmed = o.status === 'Ordered' && Number(o.isConfirmed) !== 1;
@@ -247,7 +261,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       scheduledDate: o.sheduleDate,
       paymentKind,
       paidAmount,
-      amount: Number(o.amount) || 0,
+      amount: Number(o.fullTotal) || 0, // Amount column
       status: o.status || '--',
       preInvoiceAvailable: !!o.invNo,
       postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),
@@ -303,10 +317,16 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     if (hadSearch) this.loadPlanOrders();
   }
 
+  /** Display name for a processorders.status ('Ordered' is shown as 'Assigned'). */
+  statusLabel(status: string): string {
+    return STATUS_LABELS[status] ?? status;
+  }
+
   statusBadgeClass(status: string): string {
     switch (status) {
-      case 'Ordered':
-        return 'bg-[#E5DEFF] text-[#6B4FD8]';
+      case 'Ordered': // shown as Assigned
+      case 'Assigned':
+        return 'bg-[#F5FF85] text-[#878216]';
       case 'Processing':
         return 'bg-[#CFE1FF] text-[#3B82F6]';
       case 'Picked up':
@@ -323,8 +343,8 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
         return 'bg-[#FFDCDA] text-[#FF1100]';
       case 'Cancelled':
         return 'bg-[#DFDFDF] text-[#5C5C5C]';
-      case 'Assigned':
-        return 'bg-[#F5FF85] text-[#878216]';
+      case 'Collected':
+        return 'bg-[#F8FEA5] text-[#7E8700]';
       case 'Hold':
         return 'bg-[#FFEDCF] text-[#D17A00]';
       case 'On the way':

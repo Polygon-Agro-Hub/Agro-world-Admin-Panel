@@ -70,7 +70,7 @@ export class ViewOrdersComponent implements OnInit {
     { orderStatus: 'Return', value: 'Return' },
     { orderStatus: 'Return Received', value: 'Return Received' },
     { orderStatus: 'Cancelled', value: 'Cancelled' },
-  ];
+  ].sort((a, b) => a.orderStatus.localeCompare(b.orderStatus)); // A-Z by the label shown
 
   paymentMethodArr = [
     { paymentMethod: 'Online Payment', value: 'Online Payment' },

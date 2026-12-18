@@ -89,7 +89,7 @@
         <div
           class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] dark:border-[#4B555A] bg-[#F8F9FB] dark:bg-[#272F45] px-3 py-2">
           <p class="text-[14px] text-[#414751] dark:text-textDark">
-            <span class="font-[500] text-[#000000]">Recent Order:</span>
+            <span class="font-[500] text-[#000000] dark:font-[600] dark:text-textDark">Recent Order:</span>
             <ng-container *ngIf="plan.recentOrderNo; else noRecentOrder">
               #{{ plan.recentOrderNo }} • {{ plan.recentOrderStatus }}
             </ng-container>

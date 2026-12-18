@@ -11,11 +11,11 @@
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E5E7EB] dark:border-[#4B555A]">
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="text-[20px] font-[600] text-[#161C26] dark:text-textDark">{{ plan.title }}</h2>
-        <span class="px-2 py-0.5 rounded-full border border-[#FF6338] text-[#FF6338] text-[14px] font-[500]">
+        <span class="px-2 py-0.5 rounded-full border border-[#FF6338] text-[#FF6338] text-[12px] font-[500]">
           {{ plan.scheduleLabel }}
         </span>
       </div>
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[16px] font-[500]"
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-[500]"
         [ngClass]="planStatusBadgeClass(plan.status)">
         <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
         {{ plan.status }}
@@ -23,7 +23,7 @@
     </div>
 
     <!-- 3 aligned columns: Customer Name / Time Slot, Mobile / Method + Plan, Customer Type / Orders Until -->
-    <div class="grid grid-cols-1 sm:grid-cols-[repeat(3,max-content)] gap-x-9 gap-y-4 text-[16px]">
+    <div class="grid grid-cols-1 sm:grid-cols-[repeat(3,max-content)] gap-x-9 gap-y-4 text-[14px]">
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Name</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerName }}</p>
@@ -73,7 +73,7 @@
 
   <!-- Title + filters (same controls as view-retail-orders) -->
   <div class="flex flex-wrap items-center justify-between gap-4 mb-4 px-1 ml-2 mt-6">
-    <h3 class="text-[18px] font-[600] text-[#292929] dark:text-textDark whitespace-nowrap">
+    <h3 class="text-[16px] font-[600] text-[#292929] dark:text-textDark whitespace-nowrap">
       All Orders ({{ filteredOrders.length }})
     </h3>
 
@@ -89,7 +89,7 @@
                 [&_.p-datepicker-header]:dark:text-white
                 [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
                 [&_.p-button:hover]:dark:bg-[#6b7280]"
-          inputStyleClass="text-[16px] h-10 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
+          inputStyleClass="text-[14px] h-10 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
           [inputStyle]="{ width: '145px', padding: '0 2.5rem 0 0.75rem', fontSize: '0.875rem', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }"
           [appendTo]="'body'" />
       </div>
@@ -105,7 +105,7 @@
                 [&_.p-datepicker-header]:dark:text-white
                 [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
                 [&_.p-button:hover]:dark:bg-[#6b7280]"
-          inputStyleClass="text-[16px] h-10 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
+          inputStyleClass="text-[14px] h-10 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
           [inputStyle]="{ width: '160px', padding: '0 2.5rem 0 0.75rem', fontSize: '0.875rem', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }"
           [appendTo]="'body'" />
       </div>
@@ -120,7 +120,7 @@
       <div class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[220px] grow max-w-96">
         <input type="text" placeholder="Search By Invoice No" [title]="searchText || 'Search By Invoice No'"
           [(ngModel)]="searchText" (keydown.enter)="onSearch()" (keydown.escape)="clearSearch()"
-          class="bg-transparent outline-none w-full min-w-0 text-ellipsis dark:text-textDark text-gray-600" />
+          class="bg-transparent outline-none w-full min-w-0 text-ellipsis text-[14px] dark:text-textDark text-gray-600" />
         <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2" (click)="onSearch()"
           title="Search">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -158,7 +158,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let order of filteredOrders; let i = index"
-          class="border-b border-[#E5E7EB] dark:border-[#4B555A] text-[#000000] text-[16px] font-[500] dark:text-textDark">
+          class="border-b border-[#E5E7EB] dark:border-[#4B555A] text-[#000000] text-[14px] font-[500] dark:text-textDark">
           <td class="px-6 py-2">{{ i + 1 | number: '3.0-0' }}</td>
           <td class="px-3 py-2">{{ order.invoiceNo }}</td>
           <td class="px-3 py-2">{{ order.platform }}</td>
@@ -167,8 +167,8 @@
             <span *ngIf="order.paymentKind as kind; else noPayment"
               class="inline-flex flex-col items-center justify-center leading-tight rounded-2xl min-w-[120px] px-3 py-1.5"
               [ngClass]="paymentPill(kind).bg">
-              <span class="text-[13px] font-[400]" [ngClass]="paymentPill(kind).text">{{ kind }} Paid</span>
-              <span class="text-[14px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap">
+              <span class="text-[12px] font-[400]" [ngClass]="paymentPill(kind).text">{{ kind }} Paid</span>
+              <span class="text-[12px] font-[400] text-[#000000] dark:text-textDark whitespace-nowrap">
                 Rs. {{ order.paidAmount | number: '1.2-2' }}
               </span>
             </span>

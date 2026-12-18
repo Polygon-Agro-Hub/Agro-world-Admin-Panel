@@ -7,7 +7,7 @@
 
 <div class="bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg p-4 md:p-3 min-h-screen">
   <!-- Plan summary -->
-  <div *ngIf="plan" class="max-w-[680px] rounded-xl border border-[#9CA3AF] dark:border-[#4B555A] px-4 py-3 mb-8 mt-4 ml-2">
+  <div *ngIf="plan" class="w-full rounded-xl border border-[#9CA3AF] dark:border-[#4B555A] px-4 py-3 mb-8 mt-4">
     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E5E7EB] dark:border-[#4B555A]">
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="text-[20px] font-[600] text-[#161C26] dark:text-textDark">{{ plan.title }}</h2>
@@ -23,7 +23,7 @@
     </div>
 
     <!-- 3 aligned columns: Customer Name / Time Slot, Mobile / Method + Plan, Customer Type / Orders Until -->
-    <div class="grid grid-cols-1 sm:grid-cols-[repeat(3,max-content)] gap-x-9 gap-y-4 text-[14px]">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-9 gap-y-4 text-[14px]">
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Name</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerName }}</p>

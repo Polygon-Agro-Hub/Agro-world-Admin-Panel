@@ -333,6 +333,8 @@ import { UploadProductsListPricesComponent } from './application/marketplace/upl
 import { ViewReviewDriversComponent } from './application/steckholders-section/review-drivers/view-review-drivers/view-review-drivers.component';
 import { SrDriverReviewComponent } from './application/steckholders-section/review-drivers/sr-driver-review/sr-driver-review.component';
 import { ViewAllOrdersComponent } from './application/procurement-section/view-all-orders/view-all-orders.component';
+import { RecurringSubscriptionOrdersComponent } from './application/procurement-section/recurring-subscription-orders/recurring-subscription-orders.component';
+import { RecurringPlanOrdersComponent } from './application/procurement-section/recurring-plan-orders/recurring-plan-orders.component';
 import { EndCollectionShiftCenterComponent } from './application/procurement-section/shortage/end-collection-shift-center/end-collection-shift-center.component';
 
 export const routes: Routes = [
@@ -1630,7 +1632,15 @@ export const routes: Routes = [
           {
             path: 'view-all-orders',
             component: ViewAllOrdersComponent,
-          }
+          },
+          {
+            path: 'recurring-subscription-orders',
+            component: RecurringSubscriptionOrdersComponent,
+          },
+          {
+            path: 'recurring-subscription-orders/:id/orders',
+            component: RecurringPlanOrdersComponent,
+          },
         ],
       },
 

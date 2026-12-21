@@ -93,8 +93,7 @@
         Package Pricing &amp; Profit Breakdown
       </h3>
       <div class="grid grid-cols-4 gap-4">
-        <div *ngFor="let tier of pricingTiers" class="rounded-lg border px-4 py-4"
-          [ngClass]="tier.highlight
+        <div *ngFor="let tier of pricingTiers" class="rounded-lg border px-4 py-4" [ngClass]="tier.highlight
             ? 'border-[#5EEAD4] bg-[#F0FDFA] dark:bg-[#0D9488]/10 dark:border-[#0D9488]'
             : 'border-[#E5E7EB] bg-white dark:bg-gray-800 dark:border-gray-700'">
           <p
@@ -122,23 +121,23 @@
       <div class="rounded-lg shadow-sm">
         <!-- Product types: kept narrow so the quantity sits close to its type name -->
         <div class="max-w-xl">
-        <div class="grid grid-cols-2 gap-4 px-6 py-4 border-b border-gray-200">
-          <div class="text-sm font-medium text-[#8492A3]">Product Type</div>
-          <div class="text-sm font-medium text-[#8492A3] text-right">
-            No. of Items
+          <div class="grid grid-cols-2 gap-4 px-6 py-4 border-b border-gray-200">
+            <div class="text-sm font-medium text-[#8492A3]">Product Type</div>
+            <div class="text-sm font-medium text-[#8492A3] text-right">
+              No. of Items
+            </div>
           </div>
-        </div>
 
-        <div>
-          <div *ngFor="let detail of packageDetails" class="grid grid-cols-2 gap-4 px-6 py-4">
-            <div class="text-sm text-gray-900 dark:text-white">
-              {{ detail.typeName }}
-            </div>
-            <div class="text-sm text-gray-900 dark:text-white text-right font-medium">
-              {{ detail.qty }}
+          <div>
+            <div *ngFor="let detail of packageDetails" class="grid grid-cols-2 gap-4 px-6 py-4">
+              <div class="text-sm text-gray-900 dark:text-white">
+                {{ detail.typeName }}
+              </div>
+              <div class="text-sm text-gray-900 dark:text-white text-right font-medium">
+                {{ detail.qty }}
+              </div>
             </div>
           </div>
-        </div>
         </div>
 
         <div class="border-gray-200 mt-10">
@@ -149,29 +148,29 @@
 
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-900 dark:text-white">
-  <thead class="text-gray-700 dark:bg-gray-700"
-    style="color: #8492A3; font-size: 16px; border-bottom: 2px solid #F3F4F6;">
-    <tr>
-      <th scope="col" class="px-8 py-3 text-left">Product Type</th>
-      <th scope="col" class="px-8 py-3 text-left">Product</th>
-      <th scope="col" class="px-8 py-3 text-left">Qty (kg)</th>
-      <th scope="col" class="px-8 py-3 text-left">Price (Rs)</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngIf="packageItems.length === 0" class="bg-white dark:bg-gray-800 dark:border-gray-700">
-      <td colspan="4" class="px-8 py-4 text-center text-gray-500 dark:text-gray-400">
-        --Not Defined Yet--
-      </td>
-    </tr>
-    <tr *ngFor="let item of packageItems" class="bg-white dark:bg-gray-800 dark:border-gray-700">
-      <td class="px-8 py-4 text-left">{{ item.productType }}</td>
-      <td class="px-8 py-4 text-left">{{ item.productName }}</td>
-      <td class="px-8 py-4 text-left">{{ (item.quantity || 0) | number: '1.0-3' }}</td>
-      <td class="px-8 py-4 text-left">{{ formatCurrency(item.price) }}</td>
-    </tr>
-  </tbody>
-</table>
+              <thead class="text-gray-700 dark:bg-gray-700"
+                style="color: #8492A3; font-size: 16px; border-bottom: 2px solid #F3F4F6;">
+                <tr>
+                  <th scope="col" class="px-8 py-3 text-left">Product Type</th>
+                  <th scope="col" class="px-8 py-3 text-left">Product</th>
+                  <th scope="col" class="px-8 py-3 text-left">Qty (kg)</th>
+                  <th scope="col" class="px-8 py-3 text-left">Price (Rs)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="packageItems.length === 0" class="bg-white dark:bg-gray-800 dark:border-gray-700">
+                  <td colspan="4" class="px-8 py-4 text-center text-gray-500 dark:text-gray-400">
+                    --Not Defined Yet--
+                  </td>
+                </tr>
+                <tr *ngFor="let item of packageItems" class="bg-white dark:bg-gray-800 dark:border-gray-700">
+                  <td class="px-8 py-4 text-left">{{ item.productType }}</td>
+                  <td class="px-8 py-4 text-left">{{ item.productName }}</td>
+                  <td class="px-8 py-4 text-left">{{ (item.quantity || 0) | number: '1.0-3' }}</td>
+                  <td class="px-8 py-4 text-left">{{ formatCurrency(item.price) }}</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="grid grid-cols-2 gap-5 px-6 py-4 mt-4 border-t-2 border-[#F3F4F6]">

@@ -8,9 +8,11 @@
 <div class="bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg p-4 md:p-3 min-h-screen">
   <!-- Plan summary -->
   <div *ngIf="plan" class="w-full rounded-xl border border-[#9CA3AF] dark:border-[#4B555A] px-4 py-3 mb-8 mt-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E5E7EB] dark:border-[#4B555A]">
-      <div class="flex flex-wrap items-center gap-2">
-        <h2 class="text-[20px] font-[600] text-[#161C26] dark:text-textDark">{{ plan.title }}</h2>
+    <div
+      class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b border-[#E5E7EB] dark:border-[#4B555A]">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <h2 class="text-[20px] font-[600] text-[#161C26] dark:text-textDark truncate max-w-full" [title]="plan.title">{{
+          plan.title }}</h2>
         <span class="px-2 py-0.5 rounded-full border border-[#FF6338] text-[#FF6338] text-[14px] font-[500]">
           {{ plan.scheduleLabel }}
         </span>
@@ -22,35 +24,38 @@
       </span>
     </div>
 
-    <!-- Row 1: customer (+ company for wholesale). Row 2: schedule details -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 text-[16px]"
-      [ngClass]="{ 'lg:grid-cols-5': plan.isWholesale }">
-      <div>
-        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Name</p>
-        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerName }}</p>
+    <!-- Row 1: customer + company details, always on one line -->
+    <div class="grid grid-flow-col auto-cols-[minmax(0,1fr)] gap-x-4 mb-4 text-[14px] md:text-[16px]">
+      <div class="min-w-0">
+        <p class="truncate text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1" title="Customer Name">Customer Name</p>
+        <p class="truncate font-[700] text-[#161C26] dark:text-textDark" [title]="plan.customerName">{{
+          plan.customerName }}</p>
       </div>
-      <div>
-        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Mobile Number</p>
-        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.mobileNumber }}</p>
+      <div class="min-w-0">
+        <p class="truncate text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1" title="Mobile Number">Mobile Number</p>
+        <p class="truncate font-[700] text-[#161C26] dark:text-textDark" [title]="plan.mobileNumber">{{
+          plan.mobileNumber }}</p>
       </div>
-      <div>
-        <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Type</p>
-        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerType }}</p>
+      <div class="min-w-0">
+        <p class="truncate text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1" title="Customer Type">Customer Type</p>
+        <p class="truncate font-[700] text-[#161C26] dark:text-textDark" [title]="plan.customerType">{{
+          plan.customerType }}</p>
       </div>
+      <div *ngIf="plan.isWholesale" class="min-w-0">
+        <p class="truncate text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1" title="Company Name">Company Name</p>
+        <p class="truncate font-[700] text-[#161C26] dark:text-textDark" [title]="plan.companyName">{{ plan.companyName
+          }}</p>
+      </div>
+      <div *ngIf="plan.isWholesale" class="min-w-0">
+        <p class="truncate text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1" title="Company Phone Number">Company
+          Phone Number</p>
+        <p class="truncate font-[700] text-[#161C26] dark:text-textDark" [title]="plan.companyPhone">{{
+          plan.companyPhone }}</p>
+      </div>
+    </div>
 
-      <!-- Wholesale only: stays on the same row as the customer details -->
-      <ng-container *ngIf="plan.isWholesale">
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Name</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyName }}</p>
-        </div>
-        <div>
-          <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Phone Number</p>
-          <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyPhone }}</p>
-        </div>
-      </ng-container>
-
-      <!-- Package Price (subscriptions only) + Time Slot -->
+    <!-- Row 2: schedule details -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 text-[16px]">
       <div class="flex gap-x-6">
         <div *ngIf="plan.isSubscription">
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Package Price</p>
@@ -63,8 +68,6 @@
           <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.timeSlot }}</p>
         </div>
       </div>
-
-      <!-- Method + Plan -->
       <div class="flex gap-x-6">
         <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
@@ -75,10 +78,10 @@
           <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
         </div>
       </div>
-
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Orders Until</p>
-        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.ordersUntil ? (plan.ordersUntil | date: 'd MMMM y') : '--' }}</p>
+        <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.ordersUntil ? (plan.ordersUntil | date: 'd MMMM
+          y') : '--' }}</p>
       </div>
     </div>
   </div>
@@ -90,11 +93,11 @@
     </h3>
 
     <div class="flex flex-[1_1_auto] flex-wrap items-center justify-end gap-3">
-      <div class="shrink-0" [title]="orderedDate ? 'Ordered Date: ' + (orderedDate | date: 'd MMM, y') : 'Ordered Date'">
-        <p-calendar [(ngModel)]="orderedDate" (ngModelChange)="onFilterChange()" placeholder="Ordered Date" [showIcon]="true" [showClear]="true"
-          iconDisplay="input" [readonlyInput]="true" styleClass="calendar-compact dark-calendar"
-          [style]="{ width: '145px' }"
-          panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+      <div class="shrink-0"
+        [title]="orderedDate ? 'Ordered Date: ' + (orderedDate | date: 'd MMM, y') : 'Ordered Date'">
+        <p-calendar [(ngModel)]="orderedDate" (ngModelChange)="onFilterChange()" placeholder="Ordered Date"
+          [showIcon]="true" [showClear]="true" iconDisplay="input" [readonlyInput]="true"
+          styleClass="calendar-compact dark-calendar" [style]="{ width: '145px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
                 [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
                 [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
                 [&_.p-datepicker-header]:dark:bg-[#2d354d]
@@ -106,11 +109,11 @@
           [appendTo]="'body'" />
       </div>
 
-      <div class="shrink-0" [title]="scheduledDate ? 'Scheduled Date: ' + (scheduledDate | date: 'd MMM, y') : 'Scheduled Date'">
-        <p-calendar [(ngModel)]="scheduledDate" (ngModelChange)="onFilterChange()" placeholder="Scheduled Date" [showIcon]="true" [showClear]="true"
-          iconDisplay="input" [readonlyInput]="true" styleClass="calendar-compact dark-calendar"
-          [style]="{ width: '160px' }"
-          panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+      <div class="shrink-0"
+        [title]="scheduledDate ? 'Scheduled Date: ' + (scheduledDate | date: 'd MMM, y') : 'Scheduled Date'">
+        <p-calendar [(ngModel)]="scheduledDate" (ngModelChange)="onFilterChange()" placeholder="Scheduled Date"
+          [showIcon]="true" [showClear]="true" iconDisplay="input" [readonlyInput]="true"
+          styleClass="calendar-compact dark-calendar" [style]="{ width: '160px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
                 [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
                 [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
                 [&_.p-datepicker-header]:dark:bg-[#2d354d]
@@ -126,7 +129,8 @@
         <p-dropdown
           styleClass="border border-2 rounded-xl h-10 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
           [options]="statusOptions" [checkmark]="false" optionLabel="label" optionValue="value"
-          [showClear]="!!selectedStatus" placeholder="Status" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()" [appendTo]="'body'" />
+          [showClear]="!!selectedStatus" placeholder="Status" [(ngModel)]="selectedStatus"
+          (ngModelChange)="onFilterChange()" [appendTo]="'body'" />
       </div>
 
       <div class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[220px] grow max-w-96">
@@ -175,7 +179,8 @@
           <td class="px-6 py-2">{{ i + 1 | number: '3.0-0' }}</td>
           <td class="px-3 py-2">{{ order.invoiceNo }}</td>
           <td class="px-3 py-2">{{ order.platform }}</td>
-          <td class="px-3 py-2 whitespace-nowrap">{{ order.scheduledDate ? (order.scheduledDate | date: 'dd MMM, y') : '--' }}</td>
+          <td class="px-3 py-2 whitespace-nowrap">{{ order.scheduledDate ? (order.scheduledDate | date: 'dd MMM, y') :
+            '--' }}</td>
           <td class="px-3 py-2 text-center">
             <span *ngIf="order.paymentKind as kind; else noPayment"
               class="inline-flex flex-col items-center justify-center leading-tight rounded-2xl min-w-[120px] px-3 py-1.5"
@@ -187,9 +192,11 @@
             </span>
             <ng-template #noPayment>--</ng-template>
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">{{ order.amount != null ? 'Rs. ' + (order.amount | number: '1.2-2') : '--' }}</td>
+          <td class="px-3 py-2 whitespace-nowrap">{{ order.amount != null ? 'Rs. ' + (order.amount | number: '1.2-2') :
+            '--' }}</td>
           <td class="px-3 py-2 text-center">
-            <span class="inline-block min-w-36 text-center px-3 py-1.5 rounded-2xl text-[14px] font-[400] whitespace-nowrap"
+            <span
+              class="inline-block min-w-36 text-center px-3 py-1.5 rounded-2xl text-[14px] font-[400] whitespace-nowrap"
               [ngClass]="statusBadgeClass(order.status)">
               {{ statusLabel(order.status) }}
             </span>
@@ -210,12 +217,12 @@
           </td>
           <td class="px-3 py-2 text-center">
             <button type="button" (click)="downloadQr(order)" [disabled]="!order.qrAvailable" title="QR Code"
-              class="text-2xl"
-              [ngClass]="order.qrAvailable ? 'text-[#2F80ED]' : 'text-[#C4C4C4] cursor-not-allowed'">
+              class="text-2xl" [ngClass]="order.qrAvailable ? 'text-[#2F80ED]' : 'text-[#C4C4C4] cursor-not-allowed'">
               <i class="fa-solid fa-download"></i>
             </button>
           </td>
-          <td class="px-3 py-2 whitespace-nowrap">{{ order.orderedAt ? (order.orderedAt | date: 'd MMM, y h:mma') : '--' }}</td>
+          <td class="px-3 py-2 whitespace-nowrap">{{ order.orderedAt ? (order.orderedAt | date: 'd MMM, y h:mma') : '--'
+            }}</td>
         </tr>
       </tbody>
     </table>

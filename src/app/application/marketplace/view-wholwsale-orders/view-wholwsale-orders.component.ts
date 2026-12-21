@@ -71,6 +71,7 @@ export class ViewWholwsaleOrdersComponent implements OnInit {
   { label: 'Collected', value: 'Collected' },
   { label: 'Return', value: 'Return' },
   { label: 'Return Received', value: 'Return Received' },
+  { label: 'Cancelled', value: 'Cancelled' },
 ].sort((a, b) => a.label.localeCompare(b.label));
 
   constructor(

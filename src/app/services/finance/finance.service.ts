@@ -1185,14 +1185,23 @@ export class FinanceService {
     return this.http.get<any>(url, { headers });
   }
 
-  updateTransactionStatus(id: number, transStatus: string, rejectReason?: string): Observable<any> {
+  updateTransactionStatus(
+    id: number,
+    transStatus: string,
+    rejectReason?: string,
+    actualAmount?: number,
+  ): Observable<any> {
     const headers = new HttpHeaders({
     Authorization: `Bearer ${this.token}`,
       'Content-Type': 'application/json',
     });
 
     const url = `${this.apiUrl}finance/update-transaction-status/${id}`;
-    return this.http.put<any>(url, { transStatus, rejectReason }, { headers });
+    return this.http.put<any>(
+      url,
+      { transStatus, rejectReason, actualAmount },
+      { headers },
+    );
   }
 
   getAllShortageSubmissions(

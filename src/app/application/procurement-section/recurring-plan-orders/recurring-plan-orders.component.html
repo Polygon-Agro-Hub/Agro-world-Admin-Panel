@@ -22,8 +22,9 @@
       </span>
     </div>
 
-    <!-- 3 aligned columns: Customer Name / (Package Price +) Time Slot, Mobile / Method + Plan, Customer Type / Orders Until -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-9 gap-y-4 text-[16px]">
+    <!-- Row 1: customer (+ company for wholesale). Row 2: schedule details -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4 text-[16px]"
+      [ngClass]="{ 'lg:grid-cols-5': plan.isWholesale }">
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Customer Name</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerName }}</p>
@@ -37,19 +38,19 @@
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.customerType }}</p>
       </div>
 
-      <!-- Wholesale only: company details on their own row -->
+      <!-- Wholesale only: stays on the same row as the customer details -->
       <ng-container *ngIf="plan.isWholesale">
         <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Name</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyName }}</p>
         </div>
-        <div class="sm:col-span-2">
+        <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Company Phone Number</p>
           <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.companyPhone }}</p>
         </div>
       </ng-container>
 
-      <!-- Package Price (subscriptions only) shares the first column with Time Slot to keep the columns aligned -->
+      <!-- Package Price (subscriptions only) + Time Slot -->
       <div class="flex gap-x-6">
         <div *ngIf="plan.isSubscription">
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Package Price</p>
@@ -62,7 +63,8 @@
           <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.timeSlot }}</p>
         </div>
       </div>
-      <!-- Method and Plan share the middle column so Orders Until lines up under Customer Type -->
+
+      <!-- Method + Plan -->
       <div class="flex gap-x-6">
         <div>
           <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Method</p>
@@ -73,6 +75,7 @@
           <p class="font-[700] text-[#161C26] dark:text-textDark whitespace-nowrap">{{ plan.plan }}</p>
         </div>
       </div>
+
       <div>
         <p class="text-[#475469] font-[400] dark:text-[#B1B1B1] mb-1">Orders Until</p>
         <p class="font-[700] text-[#161C26] dark:text-textDark">{{ plan.ordersUntil ? (plan.ordersUntil | date: 'd MMMM y') : '--' }}</p>

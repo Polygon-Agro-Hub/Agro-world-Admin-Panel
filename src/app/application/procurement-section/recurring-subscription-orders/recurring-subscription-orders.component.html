@@ -83,8 +83,10 @@
             </span>
           </div>
 
-          <span class="text-[14px] text-[#414751] font-[400] dark:text-textDark">Customer: {{ plan.customerName
-            }}</span>
+          <span class="text-[14px] text-[#414751] font-[400] dark:text-textDark" [title]="plan.customerName">
+            Customer: {{ (plan.customerName || '').length > 15 ? (plan.customerName | slice: 0:15) + '...' :
+            plan.customerName }}
+          </span>
         </div>
 
         <div

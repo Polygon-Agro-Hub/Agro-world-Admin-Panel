@@ -159,13 +159,22 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
     });
   }
 
-  private toOrderPlan(p: RecurringSubscriptionPlanDto): OrderPlan {
+    private toOrderPlan(p: RecurringSubscriptionPlanDto): OrderPlan {
     const kind: OrderPlanKind = p.ordType === 'Subscription' ? 'Subscription' : 'Recurring';
+    let title = planTitle(p.ordType, p.sheduleType, p.packageNames);
+
+    // Subscription tab only: remove "Recurring" and "Order(s)", keep "Subscription"
+    if (kind === 'Subscription') {
+      title = title
+        .replace(/\b(Recurring|Orders?)\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     return {
       id: p.orderId,
       kind,
-      title: planTitle(p.ordType, p.sheduleType, p.packageNames),
+      title,
       status: p.status,
       days: formatPlanDays(p.selectedDays) || '--',
       deliveryType: p.delivaryMethod || '--',

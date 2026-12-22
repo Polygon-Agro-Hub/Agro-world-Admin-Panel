@@ -38,6 +38,8 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
   startY = 0;
 
   isRejectPopUp: boolean = false;
+  isApprovePopUp: boolean = false;
+  receivedAmountInput: string = '';
   paymentSlipUrl = '';
   text: string = '';
   textAreaTouched: boolean = false;
@@ -237,34 +239,72 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
     return phoneCode + phoneNumber;
   }
 
-  openApprovePopup(): void {
-    Swal.fire({
-      title: 'Please Confirm!',
-      text: 'Are you sure you want to Approve this transaction?',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Approve',
-      cancelButtonText: 'No, Go Back',
-      confirmButtonColor: '#3980C0',
-      cancelButtonColor: '#6B7280',
-      customClass: {
-        popup:
-          'bg-white dark:bg-tileBlack text-black dark:text-white rounded-lg pt-2',
-        title: 'font-semibold text-lg',
-        confirmButton: 'px-6 py-2 rounded-md',
-        cancelButton: 'px-6 py-2 rounded-md',
-      },
-      reverseButtons: true,
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.approveTransaction();
-      }
-    });
+  get toReceiveAmount(): number {
+    return Number(this.transactionDocument?.transAmount) || 0;
   }
 
-  approveTransaction(): void {
+  get receivedAmount(): number {
+    return Number(this.receivedAmountInput) || 0;
+  }
+
+  /** Approve is allowed only once a positive amount is entered. */
+  get hasReceivedAmount(): boolean {
+    return this.receivedAmount > 0;
+  }
+
+  /** Positive = overpaid (goes to wallet), negative = due. Rounded to cents. */
+  get balanceAmount(): number {
+    return Math.round((this.receivedAmount - this.toReceiveAmount) * 100) / 100;
+  }
+
+  openApprovePopup(): void {
+    this.receivedAmountInput = '0.00';
+    this.isApprovePopUp = true;
+  }
+
+  closeApprovePopup(): void {
+    this.isApprovePopUp = false;
+    this.receivedAmountInput = '';
+  }
+
+  /** Keep only digits and one dot, max 2 decimals. */
+  onReceivedAmountChange(value: string): void {
+    let clean = (value ?? '').replace(/[^0-9.]/g, '');
+    const dot = clean.indexOf('.');
+    if (dot !== -1) {
+      clean =
+        clean.slice(0, dot + 1) +
+        clean
+          .slice(dot + 1)
+          .replace(/\./g, '')
+          .slice(0, 2);
+    }
+    // Defer so ngModel picks up the cleaned value
+    setTimeout(() => (this.receivedAmountInput = clean));
+  }
+
+  onReceivedAmountFocus(): void {
+    if (this.receivedAmount === 0) {
+      this.receivedAmountInput = '';
+    }
+  }
+
+  onReceivedAmountBlur(): void {
+    this.receivedAmountInput = this.receivedAmount.toFixed(2);
+  }
+
+  confirmApprove(): void {
+    if (!this.hasReceivedAmount) {
+      return;
+    }
+    this.isApprovePopUp = false;
+    this.approveTransaction(this.receivedAmount);
+  }
+
+  approveTransaction(actualAmount: number): void {
     this.isLoading = true;
     this.financeService
-      .updateTransactionStatus(this.shopId, 'Approved')
+      .updateTransactionStatus(this.shopId, 'Approved', undefined, actualAmount)
       .subscribe({
         next: (response) => {
           this.isLoading = false;
@@ -294,7 +334,9 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
           console.error('Error approving transaction:', error);
           Swal.fire({
             title: 'Error!',
-            text: 'Failed to approve transaction',
+            text:
+              (error?.status !== 500 && error?.error?.message) ||
+              'Failed to approve transaction',
             icon: 'error',
             confirmButtonColor: '#C40D0D',
             customClass: {

@@ -12,18 +12,18 @@
 
   <!-- Summary cards -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div *ngFor="let card of summaryCards"
-      class="flex items-center justify-between rounded-lg border px-4 py-2.5" [ngClass]="card.cardClass">
+    <div *ngFor="let card of summaryCards" class="flex items-center justify-between rounded-lg border px-4 py-2.5"
+      [ngClass]="card.cardClass">
       <span class="text-[#414751] text-[14px] font-[500] dark:text-textDark">{{ card.status }}</span>
-      <span class="text-[20px] font-[600] text-[#147B3B]" [ngClass]="card.countClass">{{ countByStatus(card.status) }}</span>
+      <span class="text-[20px] font-[600] text-[#147B3B]" [ngClass]="card.countClass">{{ countByStatus(card.status)
+        }}</span>
     </div>
   </div>
 
   <div class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] p-4 md:p-5">
     <!-- Recurring / Subscription tabs -->
     <div class="flex gap-3 pb-3 mb-4 border-b border-[#E5E7EB] dark:border-[#4B555A]">
-      <button type="button" *ngFor="let kind of ['Recurring', 'Subscription']"
-        (click)="switchKind($any(kind))"
+      <button type="button" *ngFor="let kind of ['Recurring', 'Subscription']" (click)="switchKind($any(kind))"
         class="px-4 h-9 rounded-full border text-[14px] font-[400] flex items-center gap-2" [ngClass]="
           selectedKind === kind
             ? 'border-[#415CFF] text-[#415CFF] border-2'
@@ -48,12 +48,14 @@
       </div>
 
       <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
-        <p-dropdown
-          styleClass="border border-2 rounded-xl h-10 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#D1D5DB] dark:border-[#AFAFAF]"
-          [options]="packageOptions" [checkmark]="false" optionLabel="label" optionValue="value"
-          [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
-          [showClear]="!!selectedPackageId" [filter]="true" filterBy="label"
-          placeholder="Package Name" [appendTo]="'body'" />
+        <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
+          <p-dropdown
+            styleClass="package-name-filter border-2 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] border-[#D1D5DB] dark:border-[#AFAFAF]"
+            panelStyleClass="package-name-filter-panel" [options]="packageOptions" [checkmark]="false"
+            optionLabel="label" optionValue="value" [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
+            [showClear]="!!selectedPackageId" [filter]="true" filterBy="label" [autoOptionFocus]="false"
+            placeholder="Package Name" [appendTo]="'body'" />
+        </div>
       </div>
     </div>
 
@@ -83,7 +85,8 @@
             </span>
           </div>
 
-          <span class="text-[14px] text-[#414751] font-[400] dark:text-textDark">Customer: {{ plan.customerName }}</span>
+          <span class="text-[14px] text-[#414751] font-[400] dark:text-textDark">Customer: {{ plan.customerName
+            }}</span>
         </div>
 
         <div

@@ -9,6 +9,7 @@ import { environment } from '../../environment/environment';
 interface InvoiceData {
   invoiceNumber: string;
   orderApp: string;
+  ordType?: string;
   deliveryMethod: string;
   invoiceDate: string;
   scheduledDate: string;
@@ -166,6 +167,7 @@ export class PostinvoiceService {
       const invoiceData: InvoiceData = {
         invoiceNumber: finalInvoiceNo,
         orderApp: invoiceDetails.orderApp || 'N/A',
+        ordType: invoiceDetails.ordType || '',
         deliveryMethod: invoiceDetails.deliveryMethod || 'N/A',
         invoiceDate: invoiceDetails.invoiceDate || 'N/A',
         scheduledDate: invoiceDetails.scheduledDate || 'N/A',
@@ -1094,7 +1096,11 @@ export class PostinvoiceService {
 
     // Add delivery fee and discount
     const deliveryFeeValue = parseNum(invoice.deliveryFee);
-    if (invoice.deliveryMethod !== 'Pickup' && deliveryFeeValue > 0) {
+    // Subscription orders always show the Delivery Fee row, even at 0
+    if (
+      invoice.deliveryMethod !== 'Pickup' &&
+      (deliveryFeeValue > 0 || invoice.ordType === 'Subscription')
+    ) {
       grandTotalBody.push([
         'Delivery Fee',
         `Rs. ${formatNumberWithCommas(invoice.deliveryFee)}`,

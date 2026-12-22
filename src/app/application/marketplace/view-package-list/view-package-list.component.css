@@ -271,39 +271,18 @@
   text-align: center !important;
   margin: 0 auto !important;
 }
-/* Header + row separator lines of the packages table.
-   Drawn once per row (full width, above the sticky No / Package Name cells)
-   instead of per cell: per-cell borders on sticky cells round to a different
-   pixel than the other cells when the browser zoom is below 100%, which made
-   the line step / break where the sticky columns end. */
-.pkg-table tr {
-  position: relative;
+
+/* Packages table row lines: same style as the Retail Customers table */
+.pkg-table th,
+.pkg-table td {
+  border-bottom: 1px solid #E5E7EB;
 }
 
-.pkg-table thead tr::after,
-.pkg-table tbody tr:not(:last-child)::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  pointer-events: none;
+.pkg-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-/* above the sticky header cells (z-50, inside the sticky thead) */
-.pkg-table thead tr::after {
-  background-color: #E5E7EB;
-  z-index: 60;
-}
-
-/* above the sticky body cells (z-30), below the sticky header (z-40) */
-.pkg-table tbody tr:not(:last-child)::after {
-  background-color: #D1D5DB;
-  z-index: 35;
-}
-
-:host-context(.dark) .pkg-table thead tr::after,
-:host-context(.dark) .pkg-table tbody tr:not(:last-child)::after {
-  background-color: #4B555A;
+:host-context(.dark) .pkg-table th,
+:host-context(.dark) .pkg-table td {
+  border-bottom-color: #4B555A;
 }

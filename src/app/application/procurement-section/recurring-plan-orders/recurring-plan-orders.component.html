@@ -88,7 +88,7 @@
     </div>
   </div>
 
-  <!-- Title + filters (same controls as view-retail-orders) -->
+    <!-- Title + filters (same controls as view-retail-orders) -->
   <div class="flex flex-wrap items-center justify-between gap-4 mb-4 px-1 ml-2 mt-6">
     <h3 class="text-[18px] font-[600] text-[#292929] dark:text-textDark whitespace-nowrap">
       All Orders ({{ filteredOrders.length }})
@@ -97,7 +97,7 @@
     <div class="flex flex-[1_1_auto] flex-wrap items-center justify-end gap-3">
       <div class="shrink-0"
         [title]="orderedDate ? 'Ordered Date: ' + (orderedDate | date: 'd MMM, y') : 'Ordered Date'">
-        <p-calendar [(ngModel)]="orderedDate" (ngModelChange)="onFilterChange()" placeholder="Ordered Date"
+        <p-calendar [(ngModel)]="orderedDate" (ngModelChange)="onFilterChange()" placeholder="Ordered.."
           [showIcon]="true" [showClear]="true" iconDisplay="input" [readonlyInput]="true"
           styleClass="calendar-compact dark-calendar" [style]="{ width: '145px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
                 [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
@@ -113,7 +113,7 @@
 
       <div class="shrink-0"
         [title]="scheduledDate ? 'Scheduled Date: ' + (scheduledDate | date: 'd MMM, y') : 'Scheduled Date'">
-        <p-calendar [(ngModel)]="scheduledDate" (ngModelChange)="onFilterChange()" placeholder="Scheduled Date"
+        <p-calendar [(ngModel)]="scheduledDate" (ngModelChange)="onFilterChange()" placeholder="Scheduled.."
           [showIcon]="true" [showClear]="true" iconDisplay="input" [readonlyInput]="true"
           styleClass="calendar-compact dark-calendar" [style]="{ width: '160px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
                 [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
@@ -135,7 +135,7 @@
           (ngModelChange)="onFilterChange()" [appendTo]="'body'" />
       </div>
 
-      <div class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[220px] grow max-w-96">
+      <div class="flex shrink-0 items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[240px]">
         <input type="text" placeholder="Search By Invoice No" [title]="searchText || 'Search By Invoice No'"
           [(ngModel)]="searchText" (keydown.enter)="onSearch()" (keydown.escape)="clearSearch()"
           class="bg-transparent outline-none w-full min-w-0 text-ellipsis dark:text-textDark text-gray-600" />

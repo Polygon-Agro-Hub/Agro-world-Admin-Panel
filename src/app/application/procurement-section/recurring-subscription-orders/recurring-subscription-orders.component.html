@@ -48,14 +48,12 @@
       </div>
 
       <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
-        <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
-          <p-dropdown
-            styleClass="package-name-filter border-2 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] border-[#D1D5DB] dark:border-[#AFAFAF]"
-            panelStyleClass="package-name-filter-panel" [options]="packageOptions" [checkmark]="false"
-            optionLabel="label" optionValue="value" [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()"
-            [showClear]="!!selectedPackageId" [filter]="true" filterBy="label" [autoOptionFocus]="false"
-            placeholder="Package Name" [appendTo]="'body'" />
-        </div>
+        <p-dropdown
+          styleClass="package-name-filter border-2 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] border-[#D1D5DB] dark:border-[#AFAFAF]"
+          [style]="{ width: '140px', minWidth: '140px' }" panelStyleClass="package-name-filter-panel"
+          [options]="packageOptions" [checkmark]="false" optionLabel="label" optionValue="value"
+          [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()" [showClear]="!!selectedPackageId"
+          [filter]="true" filterBy="label" [autoOptionFocus]="false" placeholder="Package Name" [appendTo]="'body'" />
       </div>
     </div>
 

@@ -47,6 +47,10 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
   isPDF = false;
   private objectUrl: string | null = null;
 
+  // NEW: Actual Amount Received
+  actualAmountDisplay = '';
+  actualAmount: number | null = null;
+
   constructor(
     private location: Location,
     private sanitizer: DomSanitizer,
@@ -80,6 +84,34 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.objectUrl);
       this.objectUrl = null;
     }
+  }
+
+  // NEW: adds comma separators while typing
+  onActualAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const caret = input.selectionStart ?? input.value.length;
+    let charsBeforeCaret = input.value
+      .slice(0, caret)
+      .replace(/[^\d.]/g, '').length;
+
+    const [intPart, ...decimals] = input.value.replace(/[^\d.]/g, '').split('.');
+    let formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (decimals.length) {
+      formatted += '.' + decimals.join('').slice(0, 2);
+    }
+
+    input.value = formatted;
+    this.actualAmountDisplay = formatted;
+
+    const value = parseFloat(formatted.replace(/,/g, ''));
+    this.actualAmount = isNaN(value) ? null : value;
+
+    let position = 0;
+    while (position < formatted.length && charsBeforeCaret > 0) {
+      if (formatted[position] !== ',') charsBeforeCaret--;
+      position++;
+    }
+    input.setSelectionRange(position, position);
   }
 
   loadShopDocuments(): void {

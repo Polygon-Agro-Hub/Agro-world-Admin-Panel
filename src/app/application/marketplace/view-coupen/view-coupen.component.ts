@@ -179,12 +179,33 @@ export class ViewCoupenComponent implements OnInit {
     );
   }
 
+  /** Backend sends isSold as 0 or 1 (may arrive as a string). */
+  isAlreadySold(item: Coupen): boolean {
+    return Number(item.isSold) === 1;
+  }
+
   markAsSold(item: Coupen) {
-    if (item.isSold || this.isVoucherUsed(item)) return;
+    if (this.isAlreadySold(item)) return;
+
+    if (item.status === 'Disabled') {
+      Swal.fire({
+        title: 'Action Denied!',
+        text: 'Please enable the voucher before selling it.',
+        confirmButtonText: 'Close',
+        buttonsStyling: false,
+        customClass: {
+          popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+          title: 'text-lg font-bold text-black dark:text-white',
+          htmlContainer: 'text-black dark:text-[#B1B1B1]',
+          confirmButton: 'bg-[#A8B0C6] text-white px-8 py-2 rounded-lg',
+        },
+      });
+      return;
+    }
 
     Swal.fire({
       title: 'Please Confirm!',
-      text: `Are you sure you want to mark ${item.code} as sold?`,
+      text: `Are you sure you want to mark voucher : ${item.code} as sold?`,
       showCancelButton: true,
       reverseButtons: true,
       confirmButtonText: 'Yes, Mark as Sold',

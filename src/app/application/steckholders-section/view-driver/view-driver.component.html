@@ -290,10 +290,10 @@
             </td>
             <td
               class="sticky left-[192px] z-30 box-border w-[192px] min-w-[192px] max-w-[192px] bg-tileLight dark:bg-tileBlack px-3 py-3 text-left text-textLight dark:text-textDark">
-              {{ item.firstNameEnglish }}
+              <div class="max-w-[150px] truncate" [title]="item.firstNameEnglish || ''">{{ item.firstNameEnglish }}</div>
             </td>
             <td class="px-4 py-3 text-left text-textLight dark:text-textDark">
-              {{ item.lastNameEnglish }}
+              <div class="max-w-[150px] truncate" [title]="item.lastNameEnglish || ''">{{ item.lastNameEnglish }}</div>
             </td>
             <td class="px-4 py-3 text-left text-textLight dark:text-textDark whitespace-nowrap">
               {{ item.jobRole || '--' }}

@@ -70,6 +70,7 @@ export class ViewCoupenComponent implements OnInit {
       Promos: 'Promos',
       Vouchers: 'Vouchers',
       Giveaway: 'Giveaway Vouchers',
+      Selling: 'Selling Vouchers',
     };
     const label = labels[this.selectedCategory];
     return `All ${label} (${String(this.totalItems).padStart(2, '0')})`;
@@ -93,7 +94,7 @@ export class ViewCoupenComponent implements OnInit {
       this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
     const usedStatus =
-      this.selectedCategory === 'Giveaway'
+      this.isSingleUse
         ? this.selectedUsedStatus?.name || ''
         : '';
     this.isLoading = true;
@@ -160,11 +161,17 @@ export class ViewCoupenComponent implements OnInit {
     this.fetchAllCoupon(this.page, this.itemsPerPage);
   }
 
-  /** A giveaway voucher is single-use: once used, it can no longer be toggled. */
-  isGiveawayUsed(item: Coupen): boolean {
+  /** Giveaway and Selling vouchers are single-use (1 order per voucher). */
+  get isSingleUse(): boolean {
     return (
-      this.selectedCategory === 'Giveaway' && Number(item.usedCount || 0) >= 1
+      this.selectedCategory === 'Giveaway' ||
+      this.selectedCategory === 'Selling'
     );
+  }
+
+  /** A single-use voucher, once used, can no longer be toggled. */
+  isGiveawayUsed(item: Coupen): boolean {
+    return this.isSingleUse && Number(item.usedCount || 0) >= 1;
   }
 
   getDiscountValue(item: Coupen): number | string {
@@ -357,7 +364,7 @@ export class ViewCoupenComponent implements OnInit {
   }
 }
 
-type CouponCategory = 'Promos' | 'Vouchers' | 'Giveaway';
+type CouponCategory = 'Promos' | 'Vouchers' | 'Giveaway' | 'Selling';
 
 class Coupen {
   id!: number;

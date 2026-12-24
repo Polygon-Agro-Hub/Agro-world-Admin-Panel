@@ -44,6 +44,15 @@
       <i *ngIf="selectedCategory === 'Giveaway'" class="fa-solid fa-check"></i>
       Giveaway Vouchers
     </button>
+    <button type="button" (click)="switchCategory('Selling')"
+      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
+        selectedCategory === 'Selling'
+          ? 'border-[#3B5BFF] text-[#3B5BFF]'
+          : 'border-gray-400 text-gray-600 dark:text-textDark'
+      ">
+      <i *ngIf="selectedCategory === 'Selling'" class="fa-solid fa-check"></i>
+      Selling Vouchers
+    </button>
   </div>
 
   <div class="pt-5 pr-12 pl-12 pb-5">
@@ -61,7 +70,7 @@
             [options]="Types" optionLabel="name" [showClear]="true" [(ngModel)]="selectedType"
             (onChange)="applyFilterType()" placeholder="Type" />
         </div>
-        <div class="mr-8" *ngIf="selectedCategory === 'Giveaway'">
+        <div class="mr-8" *ngIf="isSingleUse">
           <p-dropdown
             styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
             [options]="UsedStatus" optionLabel="name" [(ngModel)]="selectedUsedStatus"
@@ -125,7 +134,7 @@
               class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark">
               Orders Allowed
             </th>
-            <th *ngIf="selectedCategory === 'Giveaway'"
+            <th *ngIf="isSingleUse"
               class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark">
               Used
             </th>
@@ -190,8 +199,8 @@
               {{ item.allowCount }}
             </td>
 
-            <!-- Used (giveaway vouchers only) -->
-            <td *ngIf="selectedCategory === 'Giveaway'" class="px-4 py-3 text-center text-textLight dark:text-textDark">
+            <!-- Used (giveaway / selling vouchers only) -->
+            <td *ngIf="isSingleUse" class="px-4 py-3 text-center text-textLight dark:text-textDark">
               {{ (item.usedCount || 0) >= 1 ? 'Yes' : 'No' }}
             </td>
 

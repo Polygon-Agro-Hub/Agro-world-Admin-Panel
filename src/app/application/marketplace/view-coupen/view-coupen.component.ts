@@ -35,6 +35,7 @@ export class ViewCoupenComponent implements OnInit {
   selectedCategory: CouponCategory = 'Promos';
   selectedStatus: any | null = null;
   selectedUsedStatus: any | null = null;
+  selectedSellingStatus: any | null = null;
   selectedType: any | null = null;
   searchText: string | null = null;
 
@@ -44,6 +45,7 @@ export class ViewCoupenComponent implements OnInit {
 
   Status = [{ name: 'Enabled' }, { name: 'Disabled' }];
   UsedStatus = [{ name: 'Yes' }, { name: 'No' }];
+  SellingStatus = [{ name: 'Sold' }, { name: 'Not Sold' }];
   Types = [
     { name: 'Percentage' },
     { name: 'Fixed Amount' },
@@ -70,6 +72,7 @@ export class ViewCoupenComponent implements OnInit {
       Promos: 'Promos',
       Vouchers: 'Vouchers',
       Giveaway: 'Giveaway Vouchers',
+      Selling: 'Selling Vouchers',
     };
     const label = labels[this.selectedCategory];
     return `All ${label} (${String(this.totalItems).padStart(2, '0')})`;
@@ -82,6 +85,7 @@ export class ViewCoupenComponent implements OnInit {
     this.selectedType = null;
     this.selectedStatus = null;
     this.selectedUsedStatus = null;
+    this.selectedSellingStatus = null;
     this.searchText = '';
     this.page = 1;
     this.fetchAllCoupon(this.page, this.itemsPerPage);
@@ -93,9 +97,10 @@ export class ViewCoupenComponent implements OnInit {
       this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
     const usedStatus =
-      this.selectedCategory === 'Giveaway'
+      this.selectedCategory === 'Giveaway' || this.selectedCategory === 'Selling'
         ? this.selectedUsedStatus?.name || ''
         : '';
+    // TODO (backend step): also send this.selectedSellingStatus?.name
     this.isLoading = true;
     this.hasData = true;
     this.marketSrv
@@ -160,11 +165,46 @@ export class ViewCoupenComponent implements OnInit {
     this.fetchAllCoupon(this.page, this.itemsPerPage);
   }
 
-  /** A giveaway voucher is single-use: once used, it can no longer be toggled. */
-  isGiveawayUsed(item: Coupen): boolean {
+  applyFilterSellingStatus() {
+    this.page = 1;
+    this.fetchAllCoupon(this.page, this.itemsPerPage);
+  }
+
+  /** Giveaway and selling vouchers are single-use: once used, they are locked. */
+  isVoucherUsed(item: Coupen): boolean {
     return (
-      this.selectedCategory === 'Giveaway' && Number(item.usedCount || 0) >= 1
+      (this.selectedCategory === 'Giveaway' ||
+        this.selectedCategory === 'Selling') &&
+      Number(item.usedCount || 0) >= 1
     );
+  }
+
+  markAsSold(item: Coupen) {
+    if (item.isSold || this.isVoucherUsed(item)) return;
+
+    Swal.fire({
+      title: 'Please Confirm!',
+      text: `Are you sure you want to mark ${item.code} as sold?`,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonText: 'Yes, Mark as Sold',
+      cancelButtonText: 'No, Go Back',
+      buttonsStyling: false,
+      customClass: {
+        popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+        title: 'text-lg font-bold text-black dark:text-white',
+        htmlContainer: 'text-black dark:text-[#B1B1B1]',
+        actions: 'gap-4',
+        confirmButton: 'bg-[#3980C0] text-white px-8 py-2 rounded-lg',
+        cancelButton: 'bg-[#767A94] text-white px-8 py-2 rounded-lg',
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // TODO (backend step): call the "mark as sold" API here,
+        // then refresh with this.fetchAllCoupon(this.page, this.itemsPerPage)
+        console.warn('Mark as sold API is not connected yet', item.id);
+      }
+    });
   }
 
   getDiscountValue(item: Coupen): number | string {
@@ -304,7 +344,7 @@ export class ViewCoupenComponent implements OnInit {
   }
 
   toggleStatus(item: Coupen) {
-    if (item.status === 'Finished' || this.isGiveawayUsed(item)) return;
+    if (item.status === 'Finished' || this.isVoucherUsed(item)) return;
 
     const newStatus = item.status === 'Enabled' ? 'Disabled' : 'Enabled';
     const action = newStatus === 'Enabled' ? 'Enable' : 'Disable';
@@ -357,7 +397,7 @@ export class ViewCoupenComponent implements OnInit {
   }
 }
 
-type CouponCategory = 'Promos' | 'Vouchers' | 'Giveaway';
+type CouponCategory = 'Promos' | 'Vouchers' | 'Giveaway' | 'Selling';
 
 class Coupen {
   id!: number;
@@ -370,6 +410,7 @@ class Coupen {
   checkLimit!: string;
   allowCount!: number;
   usedCount!: number;
+  isSold?: boolean | number;
   startDate!: string;
   endDate!: string;
   createdAt!: string;

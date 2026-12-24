@@ -952,5 +952,19 @@ export class MarketPlaceService {
     { headers }
   );
 }
+
+markCoupenAsSold(id: number): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+    'Content-Type': 'application/json',
+  });
+  return this.http.patch(
+    `${this.apiUrl}market-place/mark-coupon-sold/${id}`,
+    {},
+    {
+      headers,
+    }
+  );
+}
 }
 

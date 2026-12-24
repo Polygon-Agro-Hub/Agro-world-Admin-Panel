@@ -179,9 +179,9 @@ export class ViewCoupenComponent implements OnInit {
     );
   }
 
-  /** Backend sends isSold as 0 or 1 (may arrive as a string). */
+  /** Backend sends isSoild as 0 or 1 (may arrive as a string). */
   isAlreadySold(item: Coupen): boolean {
-    return Number(item.isSold) === 1;
+    return Number(item.isSoild) === 1;
   }
 
   markAsSold(item: Coupen) {
@@ -221,9 +221,35 @@ export class ViewCoupenComponent implements OnInit {
       },
     }).then((result) => {
       if (result.isConfirmed) {
-        // TODO (backend step): call the "mark as sold" API here,
-        // then refresh with this.fetchAllCoupon(this.page, this.itemsPerPage)
-        console.warn('Mark as sold API is not connected yet', item.id);
+        this.isLoading = true;
+        this.marketSrv.markCoupenAsSold(item.id).subscribe(
+          (res: any) => {
+            this.fetchAllCoupon(this.page, this.itemsPerPage);
+            Swal.fire({
+              title: res.status ? 'Success!' : 'Error!',
+              text: res.status
+                ? `Voucher ${item.code} marked as sold successfully.`
+                : res.message,
+              icon: res.status ? 'success' : 'error',
+              timer: 2000,
+              showConfirmButton: false,
+              customClass: {
+                popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+                title: 'text-lg font-bold text-black dark:text-white',
+                htmlContainer: 'text-black dark:text-[#B1B1B1]',
+              },
+            });
+          },
+          (error: any) => {
+            console.error('Error marking coupon as sold:', error);
+            this.isLoading = false;
+            Swal.fire(
+              'Error!',
+              error.error?.error || 'Failed to mark the voucher as sold.',
+              'error',
+            );
+          },
+        );
       }
     });
   }
@@ -431,7 +457,7 @@ class Coupen {
   checkLimit!: string;
   allowCount!: number;
   usedCount!: number;
-  isSold?: boolean | number;
+  isSoild?: boolean | number;
   startDate!: string;
   endDate!: string;
   createdAt!: string;

@@ -47,10 +47,6 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
   isPDF = false;
   private objectUrl: string | null = null;
 
-  // NEW: Actual Amount Received
-  actualAmountDisplay = '';
-  actualAmount: number | null = null;
-
   constructor(
     private location: Location,
     private sanitizer: DomSanitizer,
@@ -84,34 +80,6 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.objectUrl);
       this.objectUrl = null;
     }
-  }
-
-  // NEW: adds comma separators while typing
-  onActualAmountInput(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    const caret = input.selectionStart ?? input.value.length;
-    let charsBeforeCaret = input.value
-      .slice(0, caret)
-      .replace(/[^\d.]/g, '').length;
-
-    const [intPart, ...decimals] = input.value.replace(/[^\d.]/g, '').split('.');
-    let formatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    if (decimals.length) {
-      formatted += '.' + decimals.join('').slice(0, 2);
-    }
-
-    input.value = formatted;
-    this.actualAmountDisplay = formatted;
-
-    const value = parseFloat(formatted.replace(/,/g, ''));
-    this.actualAmount = isNaN(value) ? null : value;
-
-    let position = 0;
-    while (position < formatted.length && charsBeforeCaret > 0) {
-      if (formatted[position] !== ',') charsBeforeCaret--;
-      position++;
-    }
-    input.setSelectionRange(position, position);
   }
 
   loadShopDocuments(): void {
@@ -276,7 +244,7 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
   }
 
   get receivedAmount(): number {
-    return Number(this.receivedAmountInput) || 0;
+    return Number(this.receivedAmountInput.replace(/,/g, '')) || 0;
   }
 
   /** Approve is allowed only once a positive amount is entered. */
@@ -299,20 +267,23 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
     this.receivedAmountInput = '';
   }
 
-  /** Keep only digits and one dot, max 2 decimals. */
-  onReceivedAmountChange(value: string): void {
-    let clean = (value ?? '').replace(/[^0-9.]/g, '');
-    const dot = clean.indexOf('.');
-    if (dot !== -1) {
-      clean =
-        clean.slice(0, dot + 1) +
-        clean
-          .slice(dot + 1)
-          .replace(/\./g, '')
-          .slice(0, 2);
+  /** Keep digits and one dot (max 2 decimals), and add comma separators. */
+  onReceivedAmountChange(value: string, input: HTMLInputElement): void {
+    const raw = value ?? '';
+    const caret = input.selectionStart ?? raw.length;
+    let charsBeforeCaret = raw.slice(0, caret).replace(/[^\d.]/g, '').length;
+
+    const formatted = this.formatAmount(raw.replace(/[^\d.]/g, ''));
+    this.receivedAmountInput = formatted;
+    input.value = formatted;
+
+    // Keep the cursor in the same place after commas are added
+    let position = 0;
+    while (position < formatted.length && charsBeforeCaret > 0) {
+      if (formatted[position] !== ',') charsBeforeCaret--;
+      position++;
     }
-    // Defer so ngModel picks up the cleaned value
-    setTimeout(() => (this.receivedAmountInput = clean));
+    input.setSelectionRange(position, position);
   }
 
   onReceivedAmountFocus(): void {
@@ -322,7 +293,16 @@ export class ViewTransactionDocumentComponent implements OnInit, OnDestroy {
   }
 
   onReceivedAmountBlur(): void {
-    this.receivedAmountInput = this.receivedAmount.toFixed(2);
+    this.receivedAmountInput = this.formatAmount(this.receivedAmount.toFixed(2));
+  }
+
+  private formatAmount(value: string): string {
+    const [integer, ...decimals] = value.split('.');
+    const withCommas = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    return decimals.length
+      ? `${withCommas}.${decimals.join('').slice(0, 2)}`
+      : withCommas;
   }
 
   confirmApprove(): void {

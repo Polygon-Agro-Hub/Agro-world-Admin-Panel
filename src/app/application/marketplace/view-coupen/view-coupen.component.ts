@@ -97,10 +97,14 @@ export class ViewCoupenComponent implements OnInit {
       this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
     const usedStatus =
-      this.selectedCategory === 'Giveaway' || this.selectedCategory === 'Selling'
+      this.selectedCategory === 'Giveaway' ||
+      this.selectedCategory === 'Selling'
         ? this.selectedUsedStatus?.name || ''
         : '';
-    // TODO (backend step): also send this.selectedSellingStatus?.name
+    const sellingStatus =
+      this.selectedCategory === 'Selling'
+        ? this.selectedSellingStatus?.name || ''
+        : '';
     this.isLoading = true;
     this.hasData = true;
     this.marketSrv
@@ -112,6 +116,7 @@ export class ViewCoupenComponent implements OnInit {
         types,
         search,
         usedStatus,
+        sellingStatus,
       )
       .subscribe(
         (res) => {

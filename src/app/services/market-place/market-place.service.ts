@@ -131,14 +131,15 @@ export class MarketPlaceService {
     );
   }
 
-  getAllCoupen(
+getAllCoupen(
   page: number = 1,
   limit: number = 10,
   category: string,
   status: any,
   types: any,
   search: string,
-  usedStatus: string = ''
+  usedStatus: string = '',
+  sellingStatus: string = ''
 ): Observable<any> {
   const headers = new HttpHeaders({
     Authorization: `Bearer ${this.token}`,
@@ -148,6 +149,10 @@ export class MarketPlaceService {
 
   if (usedStatus) {
     url += `&usedStatus=${usedStatus}`;
+  }
+
+  if (sellingStatus) {
+    url += `&sellingStatus=${encodeURIComponent(sellingStatus)}`;
   }
 
   if (status) {

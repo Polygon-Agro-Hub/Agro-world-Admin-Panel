@@ -16,7 +16,7 @@
 
 <div class="w-100 bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg">
   <!-- Category tabs -->
-  <div class="flex gap-3 px-12 py-4 border-b border-gray-200 dark:border-[#4B555A]">
+  <div class="flex flex-wrap gap-3 px-12 py-4 border-b border-gray-200 dark:border-[#4B555A]">
     <button type="button" (click)="switchCategory('Promos')"
       class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
         selectedCategory === 'Promos'
@@ -44,7 +44,7 @@
       <i *ngIf="selectedCategory === 'Giveaway'" class="fa-solid fa-check"></i>
       Giveaway Vouchers
     </button>
-    <button type="button" (click)="switchCategory('Selling')"
+        <button type="button" (click)="switchCategory('Selling')"
       class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
         selectedCategory === 'Selling'
           ? 'border-[#3B5BFF] text-[#3B5BFF]'
@@ -63,14 +63,20 @@
           {{ totalLabel }}
         </h2>
       </div>
-      <div class="flex items-center">
+      <div class="flex flex-wrap items-center gap-y-3">
         <div class="mr-8" *ngIf="selectedCategory === 'Promos'">
           <p-dropdown
             styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
             [options]="Types" optionLabel="name" [showClear]="true" [(ngModel)]="selectedType"
             (onChange)="applyFilterType()" placeholder="Type" />
         </div>
-        <div class="mr-8" *ngIf="isSingleUse">
+        <div class="mr-8" *ngIf="selectedCategory === 'Selling'">
+          <p-dropdown
+            styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
+            [options]="SellingStatus" optionLabel="name" [(ngModel)]="selectedSellingStatus"
+            (onChange)="applyFilterSellingStatus()" [showClear]="true" placeholder="Selling Status" />
+        </div>
+        <div class="mr-8" *ngIf="selectedCategory === 'Giveaway' || selectedCategory === 'Selling'">
           <p-dropdown
             styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
             [options]="UsedStatus" optionLabel="name" [(ngModel)]="selectedUsedStatus"
@@ -84,7 +90,7 @@
         </div>
         <div>
           <div class="flex items-center rounded-full bg-gray-100 dark:bg-[#272F45] px-4 py-2 w-80">
-            <input type="text" placeholder="Search by Code"
+            <input type="text" [placeholder]="selectedCategory === 'Selling' ? 'Search..' : 'Search by Code'"
               class="bg-transparent outline-none w-full text-gray-600 dark:text-textDark dark:placeholder:text-[#B1B1B1]"
               [(ngModel)]="searchText" (input)="onSearchInput($event)" (keydown.enter)="searchCode()" />
             <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2"
@@ -109,7 +115,7 @@
     <!-- No data -->
     <div *ngIf="!hasData"
       class="flex flex-col items-center w-full h-screen px-10 py-7 bg-tileLight dark:bg-[#363636] dark:text-textDark mt-6">
-      <p class="text-[#494949] my-6 dark:text-textDark">--No Data Availabale--</p>
+      <p class="text-[#494949] my-6 dark:text-textDark">--No Data Available--</p>
       <img src="assets/images/NoData.png" alt="No Data" class="w-20 h-20 dark:text-textDark" />
     </div>
 
@@ -134,11 +140,15 @@
               class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark">
               Orders Allowed
             </th>
-            <th *ngIf="isSingleUse"
+            <th *ngIf="selectedCategory === 'Giveaway' || selectedCategory === 'Selling'"
               class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark">
               Used
             </th>
             <th class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark">Status</th>
+            <th *ngIf="selectedCategory === 'Selling'"
+              class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark whitespace-nowrap">
+              Sell Action
+            </th>
             <th class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark whitespace-nowrap">Start Date
             </th>
             <th class="px-4 py-3 font-normal text-center text-textLight dark:text-textDark whitespace-nowrap">Expire
@@ -147,7 +157,7 @@
               At</th>
             <th class="px-4 py-3 font-normal text-left text-textLight dark:text-textDark whitespace-nowrap">Last
               Modified By</th>
-            <th></th>
+            <th *ngIf="selectedCategory !== 'Selling'"></th>
           </tr>
         </thead>
         <tbody>
@@ -199,47 +209,66 @@
               {{ item.allowCount }}
             </td>
 
-            <!-- Used (giveaway / selling vouchers only) -->
-            <td *ngIf="isSingleUse" class="px-4 py-3 text-center text-textLight dark:text-textDark">
+            <!-- Used (giveaway and selling vouchers) -->
+            <td *ngIf="selectedCategory === 'Giveaway' || selectedCategory === 'Selling'"
+              class="px-4 py-3 text-center text-textLight dark:text-textDark">
               {{ (item.usedCount || 0) >= 1 ? 'Yes' : 'No' }}
             </td>
 
             <!-- Status -->
             <td class="px-4 py-3 text-center text-textLight dark:text-textDark">
-              <!-- Used giveaway voucher: status is locked and shown greyed out -->
-              <div *ngIf="isGiveawayUsed(item); else statusDefault"
-                title="This voucher has already been used"
+              <!-- Used single-use voucher: status is locked and shown greyed out -->
+              <div *ngIf="isVoucherUsed(item); else statusDefault" title="This voucher has already been used"
                 class="bg-[#E8E8E8] text-[#9E9E9E] dark:bg-[#4B555A] dark:text-[#B1B1B1] px-4 py-2 rounded-lg shadow-md cursor-not-allowed">
                 {{ item.status }}
               </div>
 
               <ng-template #statusDefault>
-              <ng-container
-                *ngIf="permissionService.hasPermission('Edit coupon') || tokenService.getUserDetails().role === '1'; else statusOnly">
-                <button *ngIf="item.status === 'Enabled'" type="button" (click)="toggleStatus(item)"
-                  title="Click to disable"
-                  class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
-                  {{ item.status }}
-                </button>
-                <button *ngIf="item.status === 'Disabled'" type="button" (click)="toggleStatus(item)"
-                  title="Click to enable"
-                  class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
-                  {{ item.status }}
-                </button>
-                <div *ngIf="item.status === 'Finished'"
-                  class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">
-                  {{ item.status }}
-                </div>
-              </ng-container>
+                <ng-container
+                  *ngIf="permissionService.hasPermission('Edit coupon') || tokenService.getUserDetails().role === '1'; else statusOnly">
+                  <button *ngIf="item.status === 'Enabled'" type="button" (click)="toggleStatus(item)"
+                    title="Click to disable"
+                    class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
+                    {{ item.status }}
+                  </button>
+                  <button *ngIf="item.status === 'Disabled'" type="button" (click)="toggleStatus(item)"
+                    title="Click to enable"
+                    class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
+                    {{ item.status }}
+                  </button>
+                  <div *ngIf="item.status === 'Finished'"
+                    class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">
+                    {{ item.status }}
+                  </div>
+                </ng-container>
 
-              <ng-template #statusOnly>
-                <div *ngIf="item.status === 'Enabled'"
-                  class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
-                <div *ngIf="item.status === 'Finished'"
-                  class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
-                <div *ngIf="item.status === 'Disabled'"
-                  class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                <ng-template #statusOnly>
+                  <div *ngIf="item.status === 'Enabled'"
+                    class="bg-[#BBFFC6] text-[#308233] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                  <div *ngIf="item.status === 'Finished'"
+                    class="bg-[#FFB9B7] text-[#D16D6A] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                  <div *ngIf="item.status === 'Disabled'"
+                    class="bg-[#F8FFA6] text-[#A8A100] px-4 py-2 rounded-lg shadow-md">{{ item.status }}</div>
+                </ng-template>
               </ng-template>
+            </td>
+
+            <!-- Sell Action (selling vouchers only) -->
+            <td *ngIf="selectedCategory === 'Selling'" class="px-4 py-3 text-center whitespace-nowrap">
+              <div *ngIf="isAlreadySold(item); else notSold"
+                class="bg-[#E8E8E8] text-[#9E9E9E] dark:bg-[#4B555A] dark:text-[#B1B1B1] px-4 py-2 rounded-lg shadow-md cursor-not-allowed">
+                Already Sold!
+              </div>
+              <ng-template #notSold>
+                <button
+                  *ngIf="permissionService.hasPermission('Edit coupon') || tokenService.getUserDetails().role === '1'; else noSellAccess"
+                  type="button" (click)="markAsSold(item)"
+                  class="bg-[#3980C0] text-white px-4 py-2 rounded-lg w-full shadow-md hover:shadow-lg hover:opacity-80">
+                  Mark as Sold
+                </button>
+                <ng-template #noSellAccess>
+                  <span class="text-textLight dark:text-textDark">--</span>
+                </ng-template>
               </ng-template>
             </td>
 
@@ -265,8 +294,8 @@
               {{ item.modifiedBy || '--' }}
             </td>
 
-            <!-- Actions (only on Promos tab) -->
-            <td class="px-3 py-3 text-center text-textLight dark:text-textDark">
+            <!-- Actions (edit button only on Promos tab) -->
+            <td *ngIf="selectedCategory !== 'Selling'" class="px-3 py-3 text-center text-textLight dark:text-textDark">
               <button
                 *ngIf="selectedCategory === 'Promos' && (permissionService.hasPermission('Edit coupon') || tokenService.getUserDetails().role === '1')"
                 class="w-6 h-6 mr-3 text-[#367bfa] hover:text-[#83aefd]" (click)="naviagteCoupon(item.id)">

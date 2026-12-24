@@ -38,13 +38,12 @@ interface Transactions {
     NgxPaginationModule,
     FormsModule,
     LoadingSpinnerComponent,
-    CalendarModule
+    CalendarModule,
   ],
   templateUrl: './govi-trans-view-transactions.component.html',
-  styleUrl: './govi-trans-view-transactions.component.css'
+  styleUrl: './govi-trans-view-transactions.component.css',
 })
 export class GoviTransViewTransactionsComponent implements OnInit {
-
   transactions: Transactions[] = [];
 
   searchItem: string = '';
@@ -84,7 +83,7 @@ export class GoviTransViewTransactionsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-   this.getAllTransactions();
+    this.getAllTransactions();
   }
 
   getAllTransactions(
@@ -96,7 +95,13 @@ export class GoviTransViewTransactionsComponent implements OnInit {
   ) {
     this.isLoading = true;
     this.financeSrv
-      .fetchAllTransactions(page, limit, status, this.formatDate(date), searchItem)
+      .fetchAllTransactions(
+        page,
+        limit,
+        status,
+        this.formatDate(date),
+        searchItem,
+      )
       .subscribe(
         (response) => {
           this.isLoading = false;
@@ -114,7 +119,6 @@ export class GoviTransViewTransactionsComponent implements OnInit {
   onTextareaClick() {
     this.textAreaTouched = true;
   }
-
 
   openImageInNewTab(imageUrl: string): void {
     if (imageUrl.startsWith('data:')) {
@@ -147,7 +151,6 @@ export class GoviTransViewTransactionsComponent implements OnInit {
     }
   }
 
-
   onPageChange(event: number) {
     this.page = event;
     this.getAllTransactions();
@@ -164,9 +167,8 @@ export class GoviTransViewTransactionsComponent implements OnInit {
     this.getAllTransactions();
   }
 
-
   back(): void {
-    this.location.back();
+    this.router.navigate(['/finance/action/govi-trans-finance']);
   }
 
   StatusFilter() {
@@ -177,20 +179,18 @@ export class GoviTransViewTransactionsComponent implements OnInit {
     this.getAllTransactions();
   }
 
-    navigateEdit(id: number) {
+  navigateEdit(id: number) {
     this.router.navigate([`/govi-shop/action/update-govi-shop/${id}`]);
 
-      this.router.navigate([
-        `/steckholders/action/govi-shop-suppliers/update-govi-shop/${id}`,
-      ]);
-
+    this.router.navigate([
+      `/steckholders/action/govi-shop-suppliers/update-govi-shop/${id}`,
+    ]);
   }
 
   previewGoViShop(id: number) {
-    
-      this.router.navigate([
-        `/steckholders/action/govi-shop-suppliers/preview-govi-shop/${id}`,
-      ]);
+    this.router.navigate([
+      `/steckholders/action/govi-shop-suppliers/preview-govi-shop/${id}`,
+    ]);
   }
 
   dateFilter() {
@@ -199,7 +199,7 @@ export class GoviTransViewTransactionsComponent implements OnInit {
 
   navigateToAmount(id: number) {
     const urlTree = this.router.createUrlTree([
-      `/finance/action/govi-trans-finance/view-transactions/amount/${id}`
+      `/finance/action/govi-trans-finance/view-transactions/amount/${id}`,
     ]);
 
     const relativeUrl = this.router.serializeUrl(urlTree);
@@ -209,7 +209,7 @@ export class GoviTransViewTransactionsComponent implements OnInit {
 
   navigateToDocument(id: number) {
     this.router.navigate([
-    `/finance/action/govi-trans-finance/view-transactions/document/${id}`,
+      `/finance/action/govi-trans-finance/view-transactions/document/${id}`,
     ]);
   }
 

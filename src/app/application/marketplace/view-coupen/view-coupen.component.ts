@@ -35,6 +35,7 @@ export class ViewCoupenComponent implements OnInit {
   selectedCategory: CouponCategory = 'Promos';
   selectedStatus: any | null = null;
   selectedUsedStatus: any | null = null;
+  selectedSellingStatus: any | null = null;
   selectedType: any | null = null;
   searchText: string | null = null;
 
@@ -44,6 +45,7 @@ export class ViewCoupenComponent implements OnInit {
 
   Status = [{ name: 'Enabled' }, { name: 'Disabled' }];
   UsedStatus = [{ name: 'Yes' }, { name: 'No' }];
+  SellingStatus = [{ name: 'Sold' }, { name: 'Not Sold' }];
   Types = [
     { name: 'Percentage' },
     { name: 'Fixed Amount' },
@@ -83,6 +85,7 @@ export class ViewCoupenComponent implements OnInit {
     this.selectedType = null;
     this.selectedStatus = null;
     this.selectedUsedStatus = null;
+    this.selectedSellingStatus = null;
     this.searchText = '';
     this.page = 1;
     this.fetchAllCoupon(this.page, this.itemsPerPage);
@@ -94,8 +97,13 @@ export class ViewCoupenComponent implements OnInit {
       this.selectedCategory === 'Promos' ? this.selectedType?.name || '' : '';
     const search = this.searchText || '';
     const usedStatus =
-      this.isSingleUse
+      this.selectedCategory === 'Giveaway' ||
+      this.selectedCategory === 'Selling'
         ? this.selectedUsedStatus?.name || ''
+        : '';
+    const sellingStatus =
+      this.selectedCategory === 'Selling'
+        ? this.selectedSellingStatus?.name || ''
         : '';
     this.isLoading = true;
     this.hasData = true;
@@ -108,6 +116,7 @@ export class ViewCoupenComponent implements OnInit {
         types,
         search,
         usedStatus,
+        sellingStatus,
       )
       .subscribe(
         (res) => {
@@ -161,17 +170,93 @@ export class ViewCoupenComponent implements OnInit {
     this.fetchAllCoupon(this.page, this.itemsPerPage);
   }
 
-  /** Giveaway and Selling vouchers are single-use (1 order per voucher). */
-  get isSingleUse(): boolean {
+  applyFilterSellingStatus() {
+    this.page = 1;
+    this.fetchAllCoupon(this.page, this.itemsPerPage);
+  }
+
+  /** Giveaway and selling vouchers are single-use: once used, they are locked. */
+  isVoucherUsed(item: Coupen): boolean {
     return (
-      this.selectedCategory === 'Giveaway' ||
-      this.selectedCategory === 'Selling'
+      (this.selectedCategory === 'Giveaway' ||
+        this.selectedCategory === 'Selling') &&
+      Number(item.usedCount || 0) >= 1
     );
   }
 
-  /** A single-use voucher, once used, can no longer be toggled. */
-  isGiveawayUsed(item: Coupen): boolean {
-    return this.isSingleUse && Number(item.usedCount || 0) >= 1;
+  /** Backend sends isSoild as 0 or 1 (may arrive as a string). */
+  isAlreadySold(item: Coupen): boolean {
+    return Number(item.isSoild) === 1;
+  }
+
+  markAsSold(item: Coupen) {
+    if (this.isAlreadySold(item)) return;
+
+    if (item.status === 'Disabled') {
+      Swal.fire({
+        title: 'Action Denied!',
+        text: 'Please enable the voucher before selling it.',
+        confirmButtonText: 'Close',
+        buttonsStyling: false,
+        customClass: {
+          popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+          title: 'text-lg font-bold text-black dark:text-white',
+          htmlContainer: 'text-black dark:text-[#B1B1B1]',
+          confirmButton: 'bg-[#A8B0C6] text-white px-8 py-2 rounded-lg',
+        },
+      });
+      return;
+    }
+
+    Swal.fire({
+      title: 'Please Confirm!',
+      text: `Are you sure you want to mark voucher : ${item.code} as sold?`,
+      showCancelButton: true,
+      reverseButtons: true,
+      confirmButtonText: 'Yes, Mark as Sold',
+      cancelButtonText: 'No, Go Back',
+      buttonsStyling: false,
+      customClass: {
+        popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+        title: 'text-lg font-bold text-black dark:text-white',
+        htmlContainer: 'text-black dark:text-[#B1B1B1]',
+        actions: 'gap-4',
+        confirmButton: 'bg-[#3980C0] text-white px-8 py-2 rounded-lg',
+        cancelButton: 'bg-[#767A94] text-white px-8 py-2 rounded-lg',
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.isLoading = true;
+        this.marketSrv.markCoupenAsSold(item.id).subscribe(
+          (res: any) => {
+            this.fetchAllCoupon(this.page, this.itemsPerPage);
+            Swal.fire({
+              title: res.status ? 'Success!' : 'Error!',
+              text: res.status
+                ? `Voucher ${item.code} marked as sold successfully.`
+                : res.message,
+              icon: res.status ? 'success' : 'error',
+              timer: 2000,
+              showConfirmButton: false,
+              customClass: {
+                popup: 'rounded-2xl py-6 dark:bg-[#272F45]',
+                title: 'text-lg font-bold text-black dark:text-white',
+                htmlContainer: 'text-black dark:text-[#B1B1B1]',
+              },
+            });
+          },
+          (error: any) => {
+            console.error('Error marking coupon as sold:', error);
+            this.isLoading = false;
+            Swal.fire(
+              'Error!',
+              error.error?.error || 'Failed to mark the voucher as sold.',
+              'error',
+            );
+          },
+        );
+      }
+    });
   }
 
   getDiscountValue(item: Coupen): number | string {
@@ -311,7 +396,7 @@ export class ViewCoupenComponent implements OnInit {
   }
 
   toggleStatus(item: Coupen) {
-    if (item.status === 'Finished' || this.isGiveawayUsed(item)) return;
+    if (item.status === 'Finished' || this.isVoucherUsed(item)) return;
 
     const newStatus = item.status === 'Enabled' ? 'Disabled' : 'Enabled';
     const action = newStatus === 'Enabled' ? 'Enable' : 'Disable';
@@ -377,6 +462,7 @@ class Coupen {
   checkLimit!: string;
   allowCount!: number;
   usedCount!: number;
+  isSoild?: boolean | number;
   startDate!: string;
   endDate!: string;
   createdAt!: string;

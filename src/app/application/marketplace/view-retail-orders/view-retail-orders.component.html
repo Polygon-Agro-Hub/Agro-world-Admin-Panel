@@ -14,8 +14,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
         <div class="flex items-center shrink-0">
           <h2 class="text-2xl font-normal text-textLight dark:text-textDark whitespace-nowrap">
-            All Orders ({{ totalItems === 0 ? '0' : totalItems < 10 ? '0' + totalItems : totalItems }})
-          </h2>
+            All Orders ({{ totalItems === 0 ? '0' : totalItems < 10 ? '0' + totalItems : totalItems }}) </h2>
         </div>
 
         <div class="flex flex-[1_1_auto] flex-wrap items-center justify-end gap-3">
@@ -42,7 +41,8 @@
             [title]="selectScheduleDate ? 'Scheduled Date: ' + (selectScheduleDate | date: 'd MMM, y') : 'Scheduled Date'">
             <p-calendar id="scheduleDate" [(ngModel)]="selectScheduleDate" (onSelect)="scheduleDateFilter()"
               (onClear)="onScheduleDateClear()" placeholder="Scheduled Date" [showIcon]="true" [showClear]="true"
-              iconDisplay="input" styleClass="calendar-compact dark-calendar" [style]="{ width: '160px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+              iconDisplay="input" styleClass="calendar-compact dark-calendar" [style]="{ width: '160px' }"
+              panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
                              [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
                              [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
                              [&_.p-datepicker-header]:dark:bg-[#2d354d]
@@ -74,11 +74,12 @@
           </div>
 
           <!-- Search Bar -->
-          <div class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[220px] grow max-w-96 relative group">
+          <div
+            class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 h-10 w-[220px] grow max-w-96 relative group">
             <input type="text" placeholder="Search By Invoice No, Customer Name"
               [title]="searchItem || 'Search By Invoice No, Customer Name'"
-              class="bg-transparent outline-none w-full min-w-0 text-ellipsis dark:text-textDark text-gray-600" [(ngModel)]="searchItem"
-              (keydown.enter)="searchReailOrders()" />
+              class="bg-transparent outline-none w-full min-w-0 text-ellipsis dark:text-textDark text-gray-600"
+              [(ngModel)]="searchItem" (keydown.enter)="searchReailOrders()" />
             <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2"
               (click)="searchReailOrders()">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
@@ -107,8 +108,7 @@
       <!-- Table data scrolls while the header and leading columns remain visible. -->
       <div *ngIf="hasData"
         class="isolate max-h-[60vh] w-full overflow-auto scrollbar-thin scrollbar-thumb-[#FACD07] scrollbar-track-transparent scrollbar-thumb-rounded-full">
-        <table
-          class="min-w-[1800px] border-collapse divide-y divide-gray-200 dark:divide-[#4B555A] table-fixed">
+        <table class="min-w-[1800px] border-collapse divide-y divide-gray-200 dark:divide-[#4B555A] table-fixed">
           <colgroup>
             <col style="width: 64px" />
             <col style="width: 180px" />
@@ -118,8 +118,12 @@
             <col style="width: 330px" />
             <col style="width: 150px" />
             <col style="width: 180px" />
-            <col *ngIf="permissionService.hasPermission('Download retail invoice') || tokenService.getUserDetails().role === '1'" style="width: 120px" />
-            <col *ngIf="permissionService.hasPermission('Download retail post invoice') || tokenService.getUserDetails().role === '1'" style="width: 120px" />
+            <col
+              *ngIf="permissionService.hasPermission('Download retail invoice') || tokenService.getUserDetails().role === '1'"
+              style="width: 120px" />
+            <col
+              *ngIf="permissionService.hasPermission('Download retail post invoice') || tokenService.getUserDetails().role === '1'"
+              style="width: 120px" />
             <col style="width: 120px" />
             <col style="width: 180px" />
           </colgroup>
@@ -179,7 +183,9 @@
               </td>
 
               <td class="px-3 py-3 text-left text-[#000000] dark:text-textDark whitespace-nowrap">
-                {{ item.customerName }}
+                <div class="w-[196px] truncate" [title]="item.customerName || ''">
+                  {{ item.customerName }}
+                </div>
               </td>
 
               <td class="px-3 py-3 text-left text-[#000000] dark:text-textDark whitespace-nowrap">
@@ -246,8 +252,7 @@
                   <button class="text-textLight dark:text-textDark gap-1"
                     [class.opacity-50]="!isPostInvoiceEnabled(item)"
                     [class.cursor-not-allowed]="!isPostInvoiceEnabled(item)"
-                    [class.cursor-pointer]="isPostInvoiceEnabled(item)"
-                    [disabled]="!isPostInvoiceEnabled(item)"
+                    [class.cursor-pointer]="isPostInvoiceEnabled(item)" [disabled]="!isPostInvoiceEnabled(item)"
                     (click)="isPostInvoiceEnabled(item) ? downloadPostInvoice(item.orderId, item.invNo) : null">
                     <i class="fa-solid fa-file-lines text-2xl"></i>
                   </button>

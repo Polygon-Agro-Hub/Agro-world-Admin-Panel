@@ -218,3 +218,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Related Main Package: red border when required and empty */
+:host ::ng-deep .main-package-error .p-dropdown {
+  border-color: #ef4444 !important;
+}

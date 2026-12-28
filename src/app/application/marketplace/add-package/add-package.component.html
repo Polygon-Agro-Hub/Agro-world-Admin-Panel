@@ -73,6 +73,48 @@
 
       <hr class="my-8 border border-[#D9D9D9] dark:border-gray-700" />
 
+      <!-- Use of the Package -->
+      <div class="mb-5">
+        <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Use of the Package *</label>
+        <p-dropdown styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
+          panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
+            [&_.p-dropdown-item]:dark:bg-[#2d354d]
+            [&_.p-dropdown-item]:dark:text-[#B1B1B1]
+            [&_.p-dropdown-item:hover]:dark:bg-[#3a4160]
+            [&_.p-dropdown-item:hover]:dark:text-white
+            [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
+            [&_.p-dropdown-item.p-highlight]:dark:text-white"
+          [options]="useOfPackOptions" optionLabel="label" optionValue="value" placeholder="Select Use"
+          [(ngModel)]="packageObj.useOfPack" name="useOfPack" (onChange)="onUseOfPackChange()"
+          [appendTo]="'body'">
+        </p-dropdown>
+      </div>
+
+      <!-- Related Main Package (Add-on only) -->
+      <div class="mb-6" *ngIf="isAddon">
+        <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Select Related Main Package *</label>
+        <p-dropdown styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
+          [ngClass]="{ 'main-package-error': shouldShowMainPackageError }"
+          panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
+            [&_.p-dropdown-item]:dark:bg-[#2d354d]
+            [&_.p-dropdown-item]:dark:text-[#B1B1B1]
+            [&_.p-dropdown-item:hover]:dark:bg-[#3a4160]
+            [&_.p-dropdown-item:hover]:dark:text-white
+            [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
+            [&_.p-dropdown-item.p-highlight]:dark:text-white"
+          [options]="relatedMainPackages" optionLabel="displayName" optionValue="id"
+          [placeholder]="isLoadingMainPackages ? 'Loading...' : 'Select Main Package'"
+          [filter]="true" filterBy="displayName" [showClear]="true"
+          [emptyMessage]="isLoadingMainPackages ? 'Loading...' : 'No main packages found'"
+          [(ngModel)]="packageObj.mainPackageId" name="mainPackageId"
+          (onChange)="fieldTouched.mainPackageId = true" (onBlur)="fieldTouched.mainPackageId = true"
+          [appendTo]="'body'">
+        </p-dropdown>
+        <div *ngIf="shouldShowMainPackageError" class="text-red-500 text-sm mt-1">
+          Related Main Package is required
+        </div>
+      </div>
+
       <!-- Package Type + dates -->
       <div class="type-container mb-6">
         <div class="bg-[#F9FAFB] dark:bg-[#272F45] rounded-lg p-5">
@@ -80,7 +122,10 @@
           <div class="type-grid grid grid-cols-1 gap-4" [class.type-grid-3]="packageObj.packageType === 'One Time'">
             <div class="min-w-0">
               <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Package Type *</label>
-              <p-dropdown
+              <!-- Add-on packages are always Recurring -->
+              <input *ngIf="isAddon" type="text" value="Recurring Package" readonly
+                class="w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default" />
+              <p-dropdown *ngIf="!isAddon"
                 styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
                 panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
             [&_.p-dropdown-item]:dark:bg-[#2d354d]
@@ -142,7 +187,7 @@
             <p class="text-sm font-semibold uppercase text-[#1F2937] dark:text-textDark">
               {{ packageObj.packageType === 'Recurring' ? 'Shared Package Costs' : 'Package Costs' }}
             </p>
-            <span *ngIf="packageObj.packageType === 'Recurring'"
+            <span *ngIf="packageObj.packageType === 'Recurring' && !isAddon"
               class="text-xs text-[#3980C0] bg-[#E8F1FB] dark:bg-[#3980C0]/20 dark:text-blue-300 rounded-full px-3 py-1">
               Equal across One-Time, 3, 6 &amp; 12 Months packages
             </span>
@@ -181,7 +226,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <p class="text-sm font-semibold text-[#1F2937] dark:text-textDark">{{ tier.title }}</p>
             <span class="text-xs rounded-full px-3 py-1"
-              [ngClass]="tier.recurringOnly
+              [ngClass]="tier.addon
+                ? 'bg-[#FFEDCF] text-[#D17A00] dark:bg-[#D17A00]/20 dark:text-[#FFB547]'
+                : tier.recurringOnly
                 ? 'bg-[#F3F4F6] text-[#6B7280] dark:bg-gray-700 dark:text-gray-300'
                 : 'bg-[#E8F1FB] text-[#3980C0] dark:bg-[#3980C0]/20 dark:text-blue-300'">
               {{ tier.badge }}

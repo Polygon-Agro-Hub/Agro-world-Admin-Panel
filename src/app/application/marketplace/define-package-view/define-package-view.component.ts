@@ -1,12 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { MarketPlaceService } from '../../../services/market-place/market-place.service';
-import { ActivatedRoute } from '@angular/router';
-import Swal from 'sweetalert2';
-import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
+import Swal from 'sweetalert2';
+import { MarketPlaceService } from '../../../services/market-place/market-place.service';
+import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 
 interface OrderDetailItem {
   packageId: number;
@@ -58,12 +57,25 @@ export class DefinePackageViewComponent implements OnInit {
   packagePrice: number = 0;
   isLoading: boolean = false;
   formSubmitted = false; // Track form submission for validation
+  private returnUrl = '/market/action/view-packages-list';
 
   constructor(
     private marketplaceService: MarketPlaceService,
     private router: Router,
     private route: ActivatedRoute,
-  ) { }
+  ) {
+    const previousUrl = this.router
+      .getCurrentNavigation()
+      ?.previousNavigation?.finalUrl?.toString();
+
+    // Only return to these two list pages
+    if (
+      previousUrl?.startsWith('/market/action/view-packages-list') ||
+      previousUrl?.startsWith('/market/action/view-package-addons')
+    ) {
+      this.returnUrl = previousUrl;
+    }
+  }
 
   ngOnInit() {
     this.route.queryParamMap.subscribe((params) => {
@@ -86,37 +98,29 @@ export class DefinePackageViewComponent implements OnInit {
   }
 
   goBack(): void {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Are you sure you want to go back?',
-      text: 'Your basic package details have been saved. If you return to the previous page, you will be redirected to the View Packages list. To update any basic information, please go to Edit after that.',
-      showCancelButton: true,
-      confirmButtonText: 'Yes, Go Back',
-      cancelButtonText: 'No, Stay Here',
-      customClass: {
-        popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-        title: 'font-semibold',
-        confirmButton:
-          'bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700',
-        cancelButton:
-          'bg-gray-300 dark:bg-gray-700 hover:bg-gray-400 dark:hover:bg-gray-600 text-black dark:text-white',
-      },
-    }).then((result) => {
-      if (result.isConfirmed) {
-        // window.history.back();
-        this.router.navigate(['/market/action/view-packages-list']);
-      }
-    });
+    this.confirmLeave(
+      'Are you sure you want to go back?',
+      'Yes, Go Back',
+      'No, Stay Here',
+    );
   }
 
-  onCancel() {
+  onCancel(): void {
+    this.confirmLeave(
+      'Are you sure you want to Cancel?',
+      'Yes, Cancel',
+      'No, Keep Editing',
+    );
+  }
+
+  private confirmLeave(title: string, confirmText: string, cancelText: string): void {
     Swal.fire({
       icon: 'warning',
-      title: 'Are you sure you want to Cancel?',
-      text: 'Your basic package details have been saved. If you return to the previous page, you will be redirected to the View Packages list. To update any basic information, please go to Edit after that.',
+      title,
+      text: 'Your basic package details have been saved, but unsaved changes on this page will be lost. To update any basic information, please go to Edit.',
       showCancelButton: true,
-      confirmButtonText: 'Yes, Cancel',
-      cancelButtonText: 'No, Keep Editing',
+      confirmButtonText: confirmText,
+      cancelButtonText: cancelText,
       customClass: {
         popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
         title: 'font-semibold',
@@ -127,8 +131,7 @@ export class DefinePackageViewComponent implements OnInit {
       },
     }).then((result) => {
       if (result.isConfirmed) {
-        // window.history.back();
-        this.router.navigate(['/market/action/view-packages-list']);
+        this.router.navigateByUrl(this.returnUrl);
       }
     });
   }
@@ -465,7 +468,7 @@ export class DefinePackageViewComponent implements OnInit {
 
     try {
       this.isLoading = true;
-      const response = await this.marketplaceService
+      await this.marketplaceService
         .createDefinePackageWithItems(packageData, packageItems)
         .toPromise();
 
@@ -481,11 +484,8 @@ export class DefinePackageViewComponent implements OnInit {
           confirmButton:
             'bg-blue-500 dark:bg-blue-600 hover:bg-blue-600 dark:hover:bg-blue-700',
         },
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.isLoading = true;
-          this.router.navigate(['/market/action/view-packages-list']);
-        }
+      }).then(() => {
+        this.router.navigateByUrl(this.returnUrl);
       });
     } catch (error) {
       this.isLoading = false;

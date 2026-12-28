@@ -81,6 +81,7 @@ export class ViewPackageHistoryComponent implements OnInit {
   hasData: boolean = false;
   toDate: Date | null = null;
   maxDate: Date = new Date();
+  private returnUrl = '/market/action/view-packages-list';
 
   shortCodeMap = new Map<number, string>();
 
@@ -90,7 +91,19 @@ export class ViewPackageHistoryComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private marketplaceService: MarketPlaceService
-  ) {}
+  ) {
+    const previousUrl = this.router
+      .getCurrentNavigation()
+      ?.previousNavigation?.finalUrl?.toString();
+
+    // Only return to these two list pages
+    if (
+      previousUrl?.startsWith('/market/action/view-packages-list') ||
+      previousUrl?.startsWith('/market/action/view-package-addons')
+    ) {
+      this.returnUrl = previousUrl;
+    }
+  }
 
   ngOnInit(): void {
     const id = this.route.snapshot.queryParams['id'];
@@ -244,6 +257,6 @@ export class ViewPackageHistoryComponent implements OnInit {
   }
 
   back(): void {
-    this.router.navigate(['/market/action/view-packages-list']);
+    this.router.navigateByUrl(this.returnUrl);
   }
 }

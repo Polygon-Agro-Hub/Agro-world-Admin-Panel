@@ -45,6 +45,7 @@ export interface RecurringSubscriptionPlanDto {
   status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
   recentInvNo: string | null;
   recentStatus: string | null;
+  recentSheduleDate: string | null; // YYYY-MM-DD
   packageNames: string[];
 }
 

@@ -131,10 +131,10 @@
               {{ item.empId }}
             </td>
             <td class="pl-5 text-textLight dark:text-textDark">
-              {{ item.firstName }}
+              <div class="max-w-[150px] truncate" [title]="item.firstName || ''">{{ item.firstName }}</div>
             </td>
             <td class="pl-10 text-left text-textLight dark:text-textDark">
-              {{ item.lastName }}
+              <div class="max-w-[150px] truncate" [title]="item.lastName || ''">{{ item.lastName }}</div>
             </td>
             <td class="px-4 py-3 flex justify-center text-center text-textLight dark:text-textDark">
               <div>

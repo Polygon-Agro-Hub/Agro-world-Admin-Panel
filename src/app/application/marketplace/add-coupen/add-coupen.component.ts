@@ -26,6 +26,7 @@ export class AddCoupenComponent {
     { label: 'Promo', value: 'Promo' },
     { label: 'Voucher', value: 'Voucher' },
     { label: 'Giveaway Voucher', value: 'Giveaway' },
+    { label: 'Selling Voucher', value: 'Selling' },
   ];
   applicatedToOptions = [
     { label: 'Package Orders Only', value: 'Package Orders Only' },
@@ -85,13 +86,18 @@ export class AddCoupenComponent {
   }
 
 
-  // Voucher and Giveaway Voucher share the same form and generation flow.
+  // Voucher, Giveaway Voucher and Selling Voucher share the same form and generation flow.
   get isVoucherLike(): boolean {
-    return this.coupenObj.category === 'Voucher' || this.coupenObj.category === 'Giveaway';
+    return (
+      this.coupenObj.category === 'Voucher' ||
+      this.coupenObj.category === 'Giveaway' ||
+      this.coupenObj.category === 'Selling'
+    );
   }
 
+  /** Giveaway and Selling vouchers are single-use (1 order per voucher). */
   get isGiveaway(): boolean {
-    return this.coupenObj.category === 'Giveaway';
+    return this.coupenObj.category === 'Giveaway' || this.coupenObj.category === 'Selling';
   }
 
   onCategoryChange(category: CouponCategory): void {
@@ -100,15 +106,15 @@ export class AddCoupenComponent {
     this.coupenObj.fixDiscount = null!;
     this.fixDiscountDisplay = '';
 
-    if (category === 'Voucher' || category === 'Giveaway') {
+    if (category === 'Voucher' || category === 'Giveaway' || category === 'Selling') {
       // clear hidden promo fields
       this.coupenObj.code = '';
       this.coupenObj.type = 'Percentage';
       this.coupenObj.percentage = null!;
       this.coupenObj.status = 'Disabled';
       this.coupenObj.applicatedTo = 'Package Orders Only';
-      // Giveaway vouchers are single-use: "Orders Allowed per Voucher" is hidden and fixed to 1
-      this.coupenObj.allowCount = category === 'Giveaway' ? 1 : null!;
+      // Giveaway and Selling vouchers are single-use: "Orders Allowed per Voucher" is hidden and fixed to 1
+      this.coupenObj.allowCount = category === 'Voucher' ? null! : 1;
     } else {
       this.coupenObj.status = 'Disabled';
       this.coupenObj.applicatedTo = '';
@@ -184,7 +190,7 @@ export class AddCoupenComponent {
   private buildVoucherPayload() {
     const c = this.coupenObj;
     const payload: any = {
-      category: c.category, // 'Voucher' | 'Giveaway'
+      category: c.category, // 'Voucher' | 'Giveaway' | 'Selling'
       applicatedTo: c.applicatedTo,
       initialCode: c.initialCode.toUpperCase(),
       generationCount: Number(c.generationCount),
@@ -286,6 +292,7 @@ export class AddCoupenComponent {
 
   private voucherNoun(count: number): string {
     const noun = count === 1 ? 'voucher' : 'vouchers';
+    if (this.coupenObj.category === 'Selling') return `selling ${noun}`;
     return this.isGiveaway ? `giveaway ${noun}` : noun;
   }
 
@@ -739,7 +746,7 @@ interface VoucherErrors {
   endDate?: string;
 }
 
-type CouponCategory = 'Promo' | 'Voucher' | 'Giveaway';
+type CouponCategory = 'Promo' | 'Voucher' | 'Giveaway' | 'Selling';
 
 class Coupen {
   category: CouponCategory = 'Promo';

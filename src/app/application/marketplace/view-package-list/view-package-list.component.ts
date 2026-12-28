@@ -28,6 +28,7 @@ interface PackageList {
   packageType: string;
   startDate: Date | null;
   endDate: Date | null;
+  addonCount: number;
 }
 
 @Component({
@@ -256,6 +257,12 @@ export class ViewPackageListComponent implements OnInit {
 
   viewDefinePackage(id: number) {
     this.router.navigate([`/market/action/define-package-view`], {
+      queryParams: { id },
+    });
+  }
+
+    viewAddons(id: number) {
+    this.router.navigate([`/market/action/view-package-addons`], {
       queryParams: { id },
     });
   }

@@ -162,10 +162,10 @@
             </button>
           </td>
           <td class="px-4 py-2 text-center whitespace-nowrap">
-            <button type="button" *ngIf="pkg.addonCount > 0; else noAddons" (click)="viewAddons(pkg.id)"
-              class="rounded-full bg-[#C4DDFF] px-3 py-1.5 font-medium text-[#000000] shadow-md hover:bg-[#A9CCFF]">
-              Add-ons ({{ pkg.addonCount }}) <i class="fa-solid fa-arrow-right text-xs"></i>
-            </button>
+            <button type="button" *ngIf="pkg.addonCount > 0; else noAddons" (click)="viewAddons(pkg)"
+  class="rounded-full bg-[#C4DDFF] px-3 py-1.5 font-medium text-[#000000] shadow-md hover:bg-[#A9CCFF]">
+  Add-ons ({{ pkg.addonCount }}) <i class="fa-solid fa-arrow-right text-xs"></i>
+</button>
             <ng-template #noAddons>
               <span class="inline-block rounded-full bg-[#E5E7EB] px-3 py-1.5 font-medium text-[#6B7280] dark:bg-[#374151] dark:text-[#D1D5DB]">
                 No Add-ons

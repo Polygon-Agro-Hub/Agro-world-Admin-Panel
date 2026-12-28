@@ -261,11 +261,11 @@ export class ViewPackageListComponent implements OnInit {
     });
   }
 
-    viewAddons(id: number) {
-    this.router.navigate([`/market/action/view-package-addons`], {
-      queryParams: { id },
-    });
-  }
+    viewAddons(pkg: PackageList) {
+  this.router.navigate(['/market/action/view-package-addons'], {
+    queryParams: { id: pkg.id, name: pkg.displayName },
+  });
+}
 
   viewDefinePackageDate(id: number) {
      // Debugging

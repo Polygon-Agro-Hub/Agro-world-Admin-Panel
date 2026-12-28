@@ -42,7 +42,6 @@ export class AddPackageComponent implements OnInit {
     quantities: false,
     packageType: false,
     useOfPack: false,
-    mainPackageId: false,
     startDate: false,
     endDate: false,
   };
@@ -150,13 +149,6 @@ export class AddPackageComponent implements OnInit {
     return this.packageObj.useOfPack === 'Add-on';
   }
 
-  get shouldShowMainPackageError(): boolean {
-    return (
-      this.isAddon &&
-      (this.fieldTouched.mainPackageId || this.submitAttempted) &&
-      !this.packageObj.mainPackageId
-    );
-  }
 
   onUseOfPackChange(): void {
     this.fieldTouched.useOfPack = true;
@@ -174,7 +166,6 @@ export class AddPackageComponent implements OnInit {
       if (!this.relatedMainPackages.length) this.loadRelatedMainPackages();
     } else {
       this.packageObj.mainPackageId = null;
-      this.fieldTouched.mainPackageId = false;
     }
   }
 

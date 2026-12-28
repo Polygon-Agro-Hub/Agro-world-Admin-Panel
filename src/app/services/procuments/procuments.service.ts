@@ -46,6 +46,7 @@ export interface RecurringSubscriptionPlanDto {
   recentInvNo: string | null;
   recentStatus: string | null;
   recentSheduleDate: string | null; // YYYY-MM-DD
+  recentCreatedAt: string | null; // YYYY-MM-DD HH:mm:ss (sort key)
   packageNames: string[];
 }
 

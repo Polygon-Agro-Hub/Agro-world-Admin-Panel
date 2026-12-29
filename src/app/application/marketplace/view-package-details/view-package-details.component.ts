@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MarketPlaceService } from '../../../services/market-place/market-place.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { catchError, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
@@ -26,11 +26,18 @@ export class ViewPackageDetailsComponent implements OnInit {
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private location: Location,
     private marketPlaceService: MarketPlaceService
   ) {}
 
   back(): void {
-    this.router.navigate(['market/action/view-packages-list']);
+    // navigationId > 1 means the user reached this page from inside the app
+    if (window.history.state?.navigationId > 1) {
+      this.location.back();
+    } else {
+      // Opened directly by URL, so there's no previous list to return to
+      this.router.navigate(['market/action/view-packages-list']);
+    }
   }
 
   ngOnInit(): void {

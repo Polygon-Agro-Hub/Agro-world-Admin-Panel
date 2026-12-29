@@ -336,6 +336,7 @@ import { ViewAllOrdersComponent } from './application/procurement-section/view-a
 import { RecurringSubscriptionOrdersComponent } from './application/procurement-section/recurring-subscription-orders/recurring-subscription-orders.component';
 import { RecurringPlanOrdersComponent } from './application/procurement-section/recurring-plan-orders/recurring-plan-orders.component';
 import { EndCollectionShiftCenterComponent } from './application/procurement-section/shortage/end-collection-shift-center/end-collection-shift-center.component';
+import { ViewAddonPackageListComponent } from './application/marketplace/view-addon-package-list/view-addon-package-list.component';
 
 export const routes: Routes = [
   {
@@ -1344,7 +1345,7 @@ export const routes: Routes = [
               {
                 path: 'self-registered-drivers-review/:id',
                 component: SrDriverReviewComponent,
-              }
+              },
             ],
           },
         ],
@@ -1762,6 +1763,12 @@ export const routes: Routes = [
                 data: { permission: 'View packages list' },
               },
               {
+                path: 'view-package-addons',
+                component: ViewAddonPackageListComponent,
+                canActivate: [PermissionGuard],
+                data: { permission: 'View packages list' },
+              },
+              {
                 path: 'edit-packages/:id',
                 component: MarketEditPackagesComponent,
                 canActivate: [PermissionGuard],
@@ -1968,8 +1975,8 @@ export const routes: Routes = [
                     // canActivate: [PermissionGuard],
                     // data: { permission: ['Onboard sales agent'] },
                   },
-                ]
-              }
+                ],
+              },
             ],
           },
         ],
@@ -2485,4 +2492,4 @@ export const routes: Routes = [
   imports: [RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

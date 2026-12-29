@@ -199,6 +199,18 @@ getAllCoupen(
     return this.http.get<any>(url, { headers });
   }
 
+  // Main + Recurring + Enabled + valid packages an add-on can be linked to
+  getRelatedMainPackages(): Observable<{ status: boolean; data: { id: number; displayName: string }[] }> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+    });
+
+    return this.http.get<{ status: boolean; data: { id: number; displayName: string }[] }>(
+      `${this.apiUrl}market-place/get-related-main-packages`,
+      { headers },
+    );
+  }
+
   createPackage(Data: any, selectedImage: any): Observable<any> {
 
     const formData = new FormData();

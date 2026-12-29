@@ -41,6 +41,7 @@ export class AddPackageComponent implements OnInit {
     image: false,
     quantities: false,
     packageType: false,
+    useOfPack: false,
     startDate: false,
     endDate: false,
   };
@@ -51,6 +52,15 @@ export class AddPackageComponent implements OnInit {
     { label: 'One Time Package', value: 'One Time' },
     { label: 'Recurring Package', value: 'Recurring' },
   ];
+
+  useOfPackOptions = [
+    { label: 'Main Package', value: 'Main' },
+    { label: 'Add-on Package', value: 'Add-on' },
+  ];
+
+  // Main + Recurring + Enabled + valid packages (for add-ons)
+  relatedMainPackages: { id: number; displayName: string }[] = [];
+  isLoadingMainPackages = false;
 
   priceDisplay: Record<PriceField, string> = {
     packagePrice: '',
@@ -92,8 +102,10 @@ export class AddPackageComponent implements OnInit {
     return (value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  // Add-on packages show only the Single Add-on tier;
   // One Time packages show only the Single tier; Recurring shows all four.
   get visibleTiers(): PricingTier[] {
+    if (this.isAddon) return [ADDON_TIER];
     return this.packageObj.packageType === 'Recurring'
       ? PRICING_TIERS
       : PRICING_TIERS.filter((t) => !t.recurringOnly);
@@ -131,6 +143,53 @@ export class AddPackageComponent implements OnInit {
 
   ngOnInit(): void {
     this.getProductTypes();
+  }
+
+  get isAddon(): boolean {
+    return this.packageObj.useOfPack === 'Add-on';
+  }
+
+
+  onUseOfPackChange(): void {
+    this.fieldTouched.useOfPack = true;
+    if (this.isAddon) {
+      // Add-on packages are always Recurring
+      this.packageObj.packageType = 'Recurring';
+      this.onPackageTypeChange();
+      // Add-ons have a single price only: clear the 3/6/12 month prices
+      for (const tier of PRICING_TIERS.filter((t) => t.recurringOnly)) {
+        this.priceDisplay[tier.priceField] = '';
+        this.packageObj[tier.priceField] = null as any;
+        this.tierTouched[tier.priceField] = false;
+      }
+      this.calculateApproximatedPrice();
+      if (!this.relatedMainPackages.length) this.loadRelatedMainPackages();
+    } else {
+      this.packageObj.mainPackageId = null;
+    }
+  }
+
+  private loadRelatedMainPackages(): void {
+    this.isLoadingMainPackages = true;
+    this.marketSrv.getRelatedMainPackages().subscribe({
+      next: (res) => {
+        this.relatedMainPackages = res?.data || [];
+        this.isLoadingMainPackages = false;
+      },
+      error: () => {
+        this.relatedMainPackages = [];
+        this.isLoadingMainPackages = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'Failed to load main packages. Please try again.',
+          customClass: {
+            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+            title: 'font-semibold',
+          },
+        });
+      },
+    });
   }
 
   formatPrice(value: number): string {
@@ -337,6 +396,12 @@ export class AddPackageComponent implements OnInit {
       errorMessages.push('Description is required');
     }
 
+    if (!this.packageObj.useOfPack) {
+      errorMessages.push('Use of the Package is required');
+    }
+    if (this.isAddon && !this.packageObj.mainPackageId) {
+      errorMessages.push('Related Main Package is required');
+    }
     if (!this.packageObj.packageType) {
       errorMessages.push('Package Type is required');
     }
@@ -433,7 +498,9 @@ export class AddPackageComponent implements OnInit {
         return;
       }
 
-      const isRecurring = this.packageObj.packageType === 'Recurring';
+      // Subscription prices only apply to Main Recurring packages (not add-ons)
+      const isRecurring =
+        this.packageObj.packageType === 'Recurring' && !this.isAddon;
       const payload: any = {
         ...this.packageObj,
         startDate: this.toDateString(this.packageObj.startDate),
@@ -445,6 +512,7 @@ export class AddPackageComponent implements OnInit {
         quarterlyProfit: isRecurring ? this.packageObj.quarterlyProfit : null,
         halfYearProfit: isRecurring ? this.packageObj.halfYearProfit : null,
         annualProfit: isRecurring ? this.packageObj.annualProfit : null,
+        mainPackageId: this.isAddon ? this.packageObj.mainPackageId : null,
       };
 
       // Proceed with package creation
@@ -799,6 +867,7 @@ interface PricingTier {
   label: string;
   badge: string;
   recurringOnly: boolean;
+  addon?: boolean;
 }
 
 const PRICING_TIERS: PricingTier[] = [
@@ -807,6 +876,9 @@ const PRICING_TIERS: PricingTier[] = [
   { priceField: 'halfYearPrice', profitField: 'halfYearProfit', title: '6 Months Subscription Package', label: '6 Months Subscription', badge: 'Subscription', recurringOnly: true },
   { priceField: 'annualPrice', profitField: 'annualProfit', title: '12 Months Subscription Package', label: '12 Months Subscription', badge: 'Subscription', recurringOnly: true },
 ];
+
+// Add-on packages have one price, stored in the same field as the single price
+const ADDON_TIER: PricingTier = { priceField: 'packagePrice', profitField: 'profit', title: 'Single Add-on Package Total Price (Rs.)', label: 'Single Add-on Package', badge: 'Single Add-on Purchase', recurringOnly: false, addon: true };
 
 class Package {
   displayName!: string;
@@ -830,6 +902,8 @@ class Package {
   annualProfit: number | null = null;
   quantities: { [id: number]: number } = {};
   packageType: string = 'Recurring'; // 'One Time' | 'Recurring' (Recurring by default)
+  useOfPack: 'Main' | 'Add-on' = 'Main';
+  mainPackageId: number | null = null; // related main package (Add-on only)
   startDate!: Date;
   endDate!: Date;
 }

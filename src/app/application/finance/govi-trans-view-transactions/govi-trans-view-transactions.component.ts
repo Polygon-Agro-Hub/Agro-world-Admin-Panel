@@ -1,16 +1,14 @@
 import { CommonModule, Location } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { DropdownModule } from 'primeng/dropdown';
-import { CollectionCenterService } from '../../../services/collection-center/collection-center.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import { TokenService } from '../../../services/token/services/token.service';
 import { PermissionService } from '../../../services/roles-permission/permission.service';
-import { StakeholderService } from '../../../services/stakeholder/stakeholder.service';
 import { CalendarModule } from 'primeng/calendar';
 import { FinanceService } from '../../../services/finance/finance.service';
 
@@ -50,21 +48,12 @@ export class GoviTransViewTransactionsComponent implements OnInit {
   page: number = 1;
   itemsPerPage: number = 10;
   isLoading = true;
-  totalItems: number = 5;
-  hasData: boolean = true;
-  centerId!: number;
+  totalItems: number = 0;
+  // false until data arrives, so pagination doesn't reset a restored page to 1
+  hasData: boolean = false;
 
   selectedStatus: string = '';
   date: Date | null = new Date();
-
-  id!: number;
-  name!: string;
-
-  text: string = '';
-  mobileNumber: string = '';
-
-  showDeleteModal = false;
-  textAreaTouched: boolean = false;
 
   StatusOptions = [
     { label: 'To Review', value: 'To Review' },
@@ -74,7 +63,6 @@ export class GoviTransViewTransactionsComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private collectionService: CollectionCenterService,
     public tokenService: TokenService,
     public permissionService: PermissionService,
     private location: Location,
@@ -83,80 +71,74 @@ export class GoviTransViewTransactionsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.restoreFiltersFromUrl();
     this.getAllTransactions();
   }
 
-  getAllTransactions(
-    page: number = this.page,
-    limit: number = this.itemsPerPage,
-    status: string = this.selectedStatus,
-    date: Date | null = this.date,
-    searchItem: string = this.searchItem,
-  ) {
+  private restoreFiltersFromUrl(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const date = params.get('date');
+
+    // null = first visit (keep today), '' = user cleared the date
+    if (date !== null) {
+      this.date = this.parseDate(date);
+    }
+
+    this.selectedStatus = params.get('status') ?? '';
+    this.searchItem = params.get('search') ?? '';
+    this.page = Number(params.get('page')) || 1;
+  }
+
+  private saveFiltersToUrl(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        date: this.formatDate(this.date),
+        status: this.selectedStatus || null,
+        search: this.searchItem || null,
+        page: this.page,
+      },
+      replaceUrl: true,
+    });
+  }
+
+  getAllTransactions(): void {
+    this.saveFiltersToUrl();
     this.isLoading = true;
+
     this.financeSrv
       .fetchAllTransactions(
-        page,
-        limit,
-        status,
-        this.formatDate(date),
-        searchItem,
+        this.page,
+        this.itemsPerPage,
+        this.selectedStatus || '',
+        this.formatDate(this.date),
+        this.searchItem,
       )
-      .subscribe(
-        (response) => {
+      .subscribe({
+        next: (response) => {
           this.isLoading = false;
           this.transactions = response.results;
           this.hasData = this.transactions.length > 0;
           this.totalItems = response.total;
         },
-        (error) => {
-          if (error.status === 401) {
-          }
+        error: (error) => {
+          this.isLoading = false;
+          console.error('Error loading transactions:', error);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error!',
+            text: 'Failed to load transactions',
+          });
         },
-      );
-  }
-
-  onTextareaClick() {
-    this.textAreaTouched = true;
-  }
-
-  openImageInNewTab(imageUrl: string): void {
-    if (imageUrl.startsWith('data:')) {
-      const newWindow = window.open();
-      if (newWindow) {
-        newWindow.document.write(`
-              <html>
-                <head><title>Image Preview</title></head>
-                <body style="margin:0">
-                  <img src="${imageUrl}" style="width:100%; height:100%" />
-                </body>
-              </html>
-            `);
-        newWindow.document.close();
-      } else {
-        Swal.fire({
-          icon: 'error',
-          title: 'Popup Blocked',
-          text: 'Please allow popups for this site to view the image.',
-        });
-      }
-    } else if (imageUrl.startsWith('http')) {
-      window.open(imageUrl, '_blank');
-    } else {
-      Swal.fire({
-        icon: 'warning',
-        title: 'Invalid Image URL',
-        text: 'Image URL is not valid. Cannot open in new tab.',
       });
-    }
   }
 
-  onPageChange(event: number) {
+  onPageChange(event: number): void {
     this.page = event;
     this.getAllTransactions();
   }
 
-  searchPlantCareUsers() {
+  searchPlantCareUsers(): void {
     this.searchItem = this.searchItem?.trim() || '';
     this.page = 1;
     this.getAllTransactions();
@@ -164,6 +146,7 @@ export class GoviTransViewTransactionsComponent implements OnInit {
 
   clearSearch(): void {
     this.searchItem = '';
+    this.page = 1;
     this.getAllTransactions();
   }
 
@@ -171,52 +154,36 @@ export class GoviTransViewTransactionsComponent implements OnInit {
     this.router.navigate(['/finance/action/govi-trans-finance']);
   }
 
-  StatusFilter() {
+  StatusFilter(): void {
+    this.page = 1;
     this.getAllTransactions();
   }
 
-  bussinessTypeFilter() {
+  dateFilter(): void {
+    this.page = 1;
     this.getAllTransactions();
   }
 
-  navigateEdit(id: number) {
-    this.router.navigate([`/govi-shop/action/update-govi-shop/${id}`]);
-
-    this.router.navigate([
-      `/steckholders/action/govi-shop-suppliers/update-govi-shop/${id}`,
-    ]);
-  }
-
-  previewGoViShop(id: number) {
-    this.router.navigate([
-      `/steckholders/action/govi-shop-suppliers/preview-govi-shop/${id}`,
-    ]);
-  }
-
-  dateFilter() {
-    this.getAllTransactions();
-  }
-
-  navigateToAmount(id: number) {
-    const urlTree = this.router.createUrlTree([
-      `/finance/action/govi-trans-finance/view-transactions/amount/${id}`,
-    ]);
-
-    const relativeUrl = this.router.serializeUrl(urlTree);
-    const fullUrl = this.location.prepareExternalUrl(relativeUrl);
-    window.open(fullUrl, '_blank');
-  }
-
-  navigateToDocument(id: number) {
-    this.router.navigate([
-      `/finance/action/govi-trans-finance/view-transactions/document/${id}`,
-    ]);
-  }
-
-  onDateClear() {
+  onDateClear(): void {
     this.date = null;
     this.page = 1;
     this.getAllTransactions();
+  }
+
+  navigateToAmount(id: number): void {
+    const urlTree = this.router.createUrlTree([
+      `/finance/action/govi-trans-finance/view-transactions/amount/${id}`,
+    ]);
+    const fullUrl = this.location.prepareExternalUrl(
+      this.router.serializeUrl(urlTree),
+    );
+    window.open(fullUrl, '_blank');
+  }
+
+  navigateToDocument(id: number): void {
+    this.router.navigate([
+      `/finance/action/govi-trans-finance/view-transactions/document/${id}`,
+    ]);
   }
 
   formatDate(date: Date | null): string {
@@ -229,10 +196,10 @@ export class GoviTransViewTransactionsComponent implements OnInit {
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
-}
 
-class CenterName {
-  id!: number;
-  centerName!: string;
-  officerCount!: number;
+  // Parse as a local date; new Date('yyyy-MM-dd') would treat it as UTC
+  private parseDate(value: string): Date | null {
+    const [year, month, day] = value.split('-').map(Number);
+    return year && month && day ? new Date(year, month - 1, day) : null;
+  }
 }

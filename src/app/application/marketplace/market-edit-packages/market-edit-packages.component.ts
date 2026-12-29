@@ -125,6 +125,21 @@ export class MarketEditPackagesComponent {
     private router: Router,
   ) { }
 
+  /**
+   * Where Back / Cancel go: the related main package's add-ons list for an add-on
+   * (that page needs ?id=&name=), otherwise the packages list.
+   */
+  private goToPackageList(): void {
+    const main = this.packageObj.relatedMainPackage;
+    if (this.isAddon && main?.id) {
+      this.router.navigate(['/market/action/view-package-addons'], {
+        queryParams: { id: main.id, name: main.displayName ?? '' },
+      });
+    } else {
+      this.router.navigate(['/market/action/view-packages-list']);
+    }
+  }
+
   back(): void {
     Swal.fire({
       icon: 'warning',
@@ -139,7 +154,7 @@ export class MarketEditPackagesComponent {
       },
     }).then((result) => {
       if (result.isConfirmed) {
-        this.router.navigate(['market/action/view-packages-list']);
+        this.goToPackageList();
       }
     });
   }
@@ -433,8 +448,8 @@ export class MarketEditPackagesComponent {
       },
     }).then((result) => {
       if (result.isConfirmed) {
+        this.goToPackageList();
         this.packageObj = new Package();
-        this.router.navigate(['market/action/view-packages-list']);
       }
     });
   }

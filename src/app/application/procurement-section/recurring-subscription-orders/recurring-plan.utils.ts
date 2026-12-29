@@ -30,6 +30,14 @@ export function formatCustomerName(
   return title ? `${title}. ${name}` : name;
 }
 
+/** validityPeriod in weeks -> "03 Months" (12 / 26 / 52 weeks = 3 / 6 / 12 months). */
+export function formatValidityMonths(weeks: number | null | undefined): string {
+  const w = Number(weeks);
+  if (!w || w <= 0) return '';
+  const months = Math.max(1, Math.round((w * 12) / 52));
+  return `${String(months).padStart(2, '0')} ${months === 1 ? 'Month' : 'Months'}`;
+}
+
 /** "Once a Week Recurring Order" or "<package names> Subscription Order". */
 export function planTitle(
   ordType: string,

@@ -46,6 +46,11 @@ export interface RecurringSubscriptionPlanDto {
   recentInvNo: string | null;
   recentStatus: string | null;
   recentSheduleDate: string | null; // YYYY-MM-DD
+  validityPeriod: number | null; // weeks
+  packPrice: string | number | null; // main package price per delivery
+  allPackPrice: string | number | null; // main + add-ons per delivery
+  recentMainPackage: string | null;
+  recentAddonCount: number | string | null;
   packageNames: string[];
 }
 
@@ -69,6 +74,15 @@ export interface RecurringPlanDetailDto {
   status: 'Active' | 'Paused' | 'Finished' | 'Cancelled';
   lastSheduleDate: string | null; // YYYY-MM-DD
   packPrice: string | number | null; // ordersubcriptions.packPrice
+  allPackPrice: string | number | null; // ordersubcriptions.allPackPrice (main + add-ons per delivery)
+  /** Packages of the most recent process order, main first. */
+  subscribedPackages: {
+    id: number;
+    displayName: string;
+    useOfPack: 'Main' | 'Add-on';
+    price: string | number | null;
+    qty: number | null;
+  }[];
   title: string | null;
   firstName: string | null;
   lastName: string | null;

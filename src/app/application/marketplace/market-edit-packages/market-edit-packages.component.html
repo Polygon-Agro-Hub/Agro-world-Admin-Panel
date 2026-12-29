@@ -57,12 +57,8 @@
 
       <hr class="my-8 border-[1px] border-[#D9D9D9] dark:border-gray-600" />
 
-      <!-- Add-on package: use and related main package are fixed (read-only) -->
+      <!-- Add-on package: related main package is fixed (read-only) -->
       <ng-container *ngIf="isAddon">
-        <div class="mb-5">
-          <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Use of the Package</label>
-          <input type="text" value="Add-on Package" readonly class="w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default" />
-        </div>
         <div class="mb-6">
           <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Related Main Package</label>
           <input type="text" readonly class="w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default"

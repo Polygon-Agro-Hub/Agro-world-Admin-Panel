@@ -19,7 +19,18 @@ export function formatPlanDays(days: string[] | null | undefined, full = false):
     .join(' & ');
 }
 
-/** "Once a Week Recurring Order" or "<package names> Subscription". */
+/** marketplaceusers name -> "Mr. John Doe" ('--' when there is no name). */
+export function formatCustomerName(
+  title: string | null | undefined,
+  firstName: string | null | undefined,
+  lastName: string | null | undefined,
+): string {
+  const name = [firstName, lastName].filter(Boolean).join(' ').trim();
+  if (!name) return '--';
+  return title ? `${title}. ${name}` : name;
+}
+
+/** "Once a Week Recurring Order" or "<package names> Subscription Order". */
 export function planTitle(
   ordType: string,
   sheduleType: string | null,
@@ -27,7 +38,7 @@ export function planTitle(
 ): string {
   if (ordType === 'Subscription') {
     const packages = packageNames?.length ? packageNames.join(', ') : 'Package';
-    return `${packages} Subscription`;
+    return `${packages} Subscription Order`;
   }
   return `${sheduleType ?? ''} Recurring Order`.trim();
 }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
-import { Subscription } from 'rxjs';
+import { EMPTY, Subject, Subscription, catchError, switchMap, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import {
@@ -12,21 +12,37 @@ import {
   RecurringPlanDetailDto,
   RecurringPlanProcessOrderDto,
 } from '../../../services/procuments/procuments.service';
-import { formatPlanDays, planTitle } from '../recurring-subscription-orders/recurring-plan.utils';
+import {
+  formatCustomerName,
+  formatPlanDays,
+  planTitle,
+} from '../recurring-subscription-orders/recurring-plan.utils';
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
 import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
 
-/** processorders.status values. */
-const ORDER_STATUSES = [
-  'Ordered',
-  'Processing',
-  'Picked up',
-  'Out For Delivery',
-  'Delivered',
-  'Return',
-  'Return Received',
-  'Cancelled',
-] as const;
+/** Status filter options: the retail orders list's statuses (view-retail-orders) plus Cancelled. */
+const STATUS_OPTIONS: { label: string; value: string }[] = [
+  { label: 'Assigned', value: 'Ordered' },
+  { label: 'Cancelled', value: 'Cancelled' },
+  { label: 'Delivered', value: 'Delivered' },
+  { label: 'Hold', value: 'Hold' },
+  { label: 'Out For Delivery', value: 'Out For Delivery' },
+  { label: 'Picked Up', value: 'Picked up' },
+  { label: 'On the Way', value: 'On the way' },
+  { label: 'Processing', value: 'Processing' },
+  { label: 'Ready to Pickup', value: 'Ready to Pickup' },
+  { label: 'Collected', value: 'Collected' },
+  { label: 'Return', value: 'Return' },
+  { label: 'Return Received', value: 'Return Received' },
+].sort((a, b) => a.label.localeCompare(b.label));
+
+/** Statuses not offered for subscription plans. */
+const SUBSCRIPTION_EXCLUDED_STATUSES = ['Picked up', 'Ready to Pickup'];
+
+/** processorders.status -> name shown to users (same as the retail orders list). */
+const STATUS_LABELS: Record<string, string> = {
+  Ordered: 'Assigned',
+};
 
 /** orders.orderApp -> Platform label (other values are shown as stored). */
 const PLATFORM_LABELS: Record<string, string> = {
@@ -45,6 +61,8 @@ export interface PlanSummary {
   isWholesale: boolean;
   companyName: string;
   companyPhone: string;
+  isSubscription: boolean;
+  packagePrice: number | null; // ordersubcriptions.packPrice (subscriptions only)
   timeSlot: string;
   method: string;
   plan: string;
@@ -87,18 +105,21 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   isLoading = false;
   planId: number | null = null;
 
-  // Filters (applied in the browser; a plan only has a few dozen orders)
+  // Filters (applied on the server; each change reloads the orders)
   orderedDate: Date | null = null;
   scheduledDate: Date | null = null;
   selectedStatus: string | null = null;
   searchText = '';
   appliedSearch = '';
 
-  readonly statusOptions = ORDER_STATUSES.map((s) => ({ label: s, value: s }));
+  // Label is what users see ('Ordered' -> 'Assigned'); value is the DB status sent to the API.
+  // Recurring plans get every status; subscription plans drop Picked Up and Ready to Pickup.
+  statusOptions = STATUS_OPTIONS;
 
   plan: PlanSummary | null = null;
   orders: PlanOrder[] = [];
 
+  private readonly reload$ = new Subject<void>();
   private loadSub?: Subscription;
 
   constructor(
@@ -117,7 +138,44 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       this.showLoadError('Invalid order plan.');
       return;
     }
-    this.loadPlanOrders(this.planId);
+
+    const planId = this.planId;
+    // switchMap drops a slow earlier response when the filters change again.
+    this.loadSub = this.reload$
+      .pipe(
+        tap(() => (this.isLoading = true)),
+        switchMap(() =>
+          this.procumentsService
+            .getRecurringPlanOrders(planId, {
+              orderedDate: this.orderedDate ? this.toYmd(this.orderedDate) : null,
+              scheduledDate: this.scheduledDate ? this.toYmd(this.scheduledDate) : null,
+              status: this.selectedStatus,
+              search: this.appliedSearch,
+            })
+            .pipe(
+              // Handle the error here so later filter changes still reload.
+              catchError((err) => {
+                this.onLoadError(err);
+                return EMPTY;
+              }),
+            ),
+        ),
+      )
+      .subscribe((res) => {
+        this.plan = this.toPlanSummary(res.plan);
+        this.statusOptions = this.plan.isSubscription
+          ? STATUS_OPTIONS.filter((o) => !SUBSCRIPTION_EXCLUDED_STATUSES.includes(o.value))
+          : STATUS_OPTIONS;
+        this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
+        this.isLoading = false;
+      });
+
+    this.loadPlanOrders();
+  }
+
+  /** Re-fetch the plan's orders with the current filters. */
+  loadPlanOrders(): void {
+    if (this.planId !== null) this.reload$.next();
   }
 
   ngOnDestroy(): void {
@@ -128,24 +186,15 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     this.router.navigate(['/procurement/recurring-subscription-orders']);
   }
 
-  private loadPlanOrders(planId: number): void {
-    this.isLoading = true;
-    this.loadSub = this.procumentsService.getRecurringPlanOrders(planId).subscribe({
-      next: (res) => {
-        this.plan = this.toPlanSummary(res.plan);
-        this.orders = (res.orders || []).map((o) => this.toPlanOrder(o, res.plan));
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.isLoading = false;
-        console.error('Error fetching plan orders:', err);
-        this.showLoadError(
-          err?.status === 404
-            ? 'This order plan could not be found.'
-            : err?.error?.error || 'Failed to load the plan orders.',
-        );
-      },
-    });
+  private onLoadError(err: any): void {
+    this.isLoading = false;
+    this.orders = [];
+    console.error('Error fetching plan orders:', err);
+    this.showLoadError(
+      err?.status === 404
+        ? 'This order plan could not be found.'
+        : err?.error?.error || 'Failed to load the plan orders.',
+    );
   }
 
   private showLoadError(text: string): void {
@@ -162,7 +211,6 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
 
   private toPlanSummary(p: RecurringPlanDetailDto): PlanSummary {
     const isWholesale = p.buyerType === 'Wholesale';
-    const name = [p.firstName, p.lastName].filter(Boolean).join(' ');
     const days = formatPlanDays(p.selectedDays, true);
     const weeks = Number(p.validityPeriod) || 0;
 
@@ -171,12 +219,17 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       title: planTitle(p.ordType, p.sheduleType, p.packageNames),
       scheduleLabel: days ? `Every ${days}` : '--',
       status: p.status,
-      customerName: name ? (p.title ? `${p.title}. ${name}` : name) : '--',
+      customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       mobileNumber: this.formatPhone(p.phoneCode, p.phoneNumber),
       customerType: isWholesale ? 'Wholesale Buyer' : 'Retail Buyer',
       isWholesale,
       companyName: p.companyName || '--',
       companyPhone: this.formatPhone(p.companyPhoneCode, p.companyPhone),
+      isSubscription: p.ordType === 'Subscription',
+      packagePrice:
+        p.packPrice === null || p.packPrice === undefined || p.packPrice === ''
+          ? null
+          : Number(p.packPrice),
       timeSlot: p.sheduleTime || '--',
       method: p.delivaryMethod || '--',
       plan: weeks ? `${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}` : '--',
@@ -187,19 +240,16 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   private toPlanOrder(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): PlanOrder {
     const app = p.orderApp ?? '';
     const creditPaid = Number(o.creditPaid) || 0;
-    const moneyPaid = Number(o.moneyPaid) || 0;
 
-    // An order is paid one way only: wallet (creditPaid) or card/cash (moneyPaid).
-    // Wallet orders are stored with paymentMethod 'Card', so creditPaid decides it.
+    // Pill type: wallet when creditPaid > 0 (wallet orders are stored with paymentMethod 'Card'),
+    // otherwise Card / Cash from paymentMethod. The pill's value is always processorders.amount.
     let paymentKind: PaymentKind | null = null;
-    let paidAmount = 0;
     if (creditPaid > 0) {
       paymentKind = 'Wallet';
-      paidAmount = creditPaid;
     } else if (o.paymentMethod === 'Card' || o.paymentMethod === 'Cash') {
       paymentKind = o.paymentMethod;
-      paidAmount = moneyPaid;
     }
+    const paidAmount = paymentKind ? Number(o.amount) || 0 : 0;
 
     // QR: not available while an order is still unconfirmed (Ordered & isConfirmed = 0).
     const unconfirmed = o.status === 'Ordered' && Number(o.isConfirmed) !== 1;
@@ -211,7 +261,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       scheduledDate: o.sheduleDate,
       paymentKind,
       paidAmount,
-      amount: Number(o.amount) || 0,
+      amount: Number(o.fullTotal) || 0, // Amount column
       status: o.status || '--',
       preInvoiceAvailable: !!o.invNo,
       postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),
@@ -243,47 +293,62 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     return code ? `${code} ${local}` : local;
   }
 
+  /** Orders already come filtered from the server. */
   get filteredOrders(): PlanOrder[] {
-    const search = this.appliedSearch.trim().toLowerCase();
-    const ordered = this.orderedDate ? this.toYmd(this.orderedDate) : null;
-    const scheduled = this.scheduledDate ? this.toYmd(this.scheduledDate) : null;
+    return this.orders;
+  }
 
-    return this.orders.filter(
-      (o) =>
-        (!this.selectedStatus || o.status === this.selectedStatus) &&
-        (!ordered || (!!o.orderedAt && this.toYmd(new Date(o.orderedAt)) === ordered)) &&
-        (!scheduled || o.scheduledDate === scheduled) &&
-        (!search || o.invoiceNo.toLowerCase().includes(search)),
-    );
+  /** Date / status filter changed. */
+  onFilterChange(): void {
+    this.loadPlanOrders();
   }
 
   onSearch(): void {
-    this.appliedSearch = this.searchText;
+    const next = this.searchText.trim();
+    if (next === this.appliedSearch) return;
+    this.appliedSearch = next;
+    this.loadPlanOrders();
   }
 
   clearSearch(): void {
+    const hadSearch = !!this.appliedSearch;
     this.searchText = '';
     this.appliedSearch = '';
+    if (hadSearch) this.loadPlanOrders();
+  }
+
+  /** Display name for a processorders.status ('Ordered' is shown as 'Assigned'). */
+  statusLabel(status: string): string {
+    return STATUS_LABELS[status] ?? status;
   }
 
   statusBadgeClass(status: string): string {
     switch (status) {
-      case 'Ordered':
-        return 'bg-[#E5DEFF] text-[#6B4FD8]';
+      case 'Ordered': // shown as Assigned
+      case 'Assigned':
+        return 'bg-[#F5FF85] text-[#878216]';
       case 'Processing':
-        return 'bg-[#CFE1FF] text-[#3B7BE8]';
+        return 'bg-[#CFE1FF] text-[#3B82F6]';
       case 'Picked up':
-        return 'bg-[#F5FF85] text-[#8F8A00]';
+        return 'bg-[#BBFFC6] text-[#308233]';
       case 'Out For Delivery':
-        return 'bg-[#FFE7C2] text-[#E08A00]';
+        return 'bg-[#FCD4FF] text-[#80118A]';
+      case 'Ready to Pickup':
+        return 'bg-[#ACFBFF] text-[#00818A]';
       case 'Delivered':
-        return 'bg-[#B5F5B0] text-[#2E8B3A]';
+        return 'bg-[#BBFFC6] text-[#308233]';
       case 'Return':
-        return 'bg-[#FFD6D6] text-[#D14343]';
+        return 'bg-[#FFDCDA] text-[#FF1100]';
       case 'Return Received':
-        return 'bg-[#FFC9C9] text-[#C62828]';
+        return 'bg-[#FFDCDA] text-[#FF1100]';
       case 'Cancelled':
-        return 'bg-[#E0E0E0] text-[#6B6B6B]';
+        return 'bg-[#DFDFDF] text-[#5C5C5C]';
+      case 'Collected':
+        return 'bg-[#F8FEA5] text-[#7E8700]';
+      case 'Hold':
+        return 'bg-[#FFEDCF] text-[#D17A00]';
+      case 'On the way':
+        return 'bg-[#FFEDCF] text-[#D17A00]';
       default:
         return 'bg-[#EEF0F3] text-[#3F3F3F]';
     }
@@ -292,13 +357,13 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   planStatusBadgeClass(status: PlanSummary['status']): string {
     switch (status) {
       case 'Active':
-        return 'bg-[#BBF7A8] text-[#1F5F14]';
+        return 'bg-[#90FC7D] text-[#14532D]';
       case 'Paused':
-        return 'bg-[#BFD7FF] text-[#1E4FA8]';
+        return 'bg-[#C3DCFD] text-[#19324C]';
       case 'Finished':
-        return 'bg-[#8EEBD8] text-[#0F5F52]';
+        return 'bg-[#99ECE0] text-[#043C36]';
       case 'Cancelled':
-        return 'bg-[#FFC9C9] text-[#A32A2A]';
+        return 'bg-[#FFDAD6] text-[#93000A]';
       default:
         return 'bg-[#EEF0F3] text-[#3F3F3F]';
     }

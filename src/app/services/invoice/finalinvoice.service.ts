@@ -9,6 +9,7 @@ import { environment } from '../../environment/environment';
 interface InvoiceData {
   invoiceNumber: string;
   orderApp: string;
+  ordType?: string;
   deliveryMethod: string;
   invoiceDate: string;
   scheduledDate: string;
@@ -120,6 +121,7 @@ export class FinalinvoiceService {
       const invoiceData: InvoiceData = {
         invoiceNumber: finalInvoiceNo,
         orderApp: invoiceDetails.orderApp || 'N/A',
+        ordType: invoiceDetails.ordType || '',
         deliveryMethod: invoiceDetails.deliveryMethod || 'N/A',
         invoiceDate: invoiceDetails.invoiceDate || 'N/A',
         scheduledDate: invoiceDetails.scheduledDate || 'N/A',
@@ -848,9 +850,10 @@ export class FinalinvoiceService {
       ]);
     }
 
+    // Subscription orders always show the Delivery Fee row, even at 0
     if (
       invoice.deliveryMethod !== 'Pickup' &&
-      parseNum(invoice.deliveryFee) > 0
+      (parseNum(invoice.deliveryFee) > 0 || invoice.ordType === 'Subscription')
     ) {
       grandTotalBody.push([
         'Delivery Fee',

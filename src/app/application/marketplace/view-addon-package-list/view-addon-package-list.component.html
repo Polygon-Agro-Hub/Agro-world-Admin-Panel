@@ -54,111 +54,113 @@
         <div *ngIf="filteredAddons.length > 0" class="min-h-0 min-w-0 flex-1">
             <div
                 class="isolate h-[calc(100vh-330px)] max-h-[calc(100vh-330px)] w-full min-w-0 overflow-auto scrollbar-thin scrollbar-thumb-scrollBarColor scrollbar-track-transparent scrollbar-thumb-rounded-full">
-                <table class="pkg-table min-w-[1530px] border-separate border-spacing-0 table-fixed">
-                    <colgroup>
-                        <col style="width: 80px" />
-                        <col style="width: 240px" />
-                        <col style="width: 180px" />
-                        <col style="width: 170px" />
-                        <col style="width: 150px" />
-                        <col style="width: 170px" />
-                        <col style="width: 100px" />
-                        <col style="width: 120px" />
-                        <col style="width: 180px" />
-                        <col style="width: 70px" />
-                        <col style="width: 70px" />
-                    </colgroup>
-                    <thead class="sticky top-0 z-40 bg-white dark:bg-tileBlack">
-                        <tr class="bg-white dark:bg-tileBlack">
-                            <th
-                                class="sticky left-0 z-50 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
-                                No</th>
-                            <th
-                                class="sticky left-[80px] z-50 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
-                                Package Name</th>
-                            <th
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
-                                Package Price (Rs.)</th>
-                            <th
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
-                                Start Date</th>
-                            <th
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
-                                Status</th>
-                            <th
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
-                                Last Defined</th>
-                            <th *ngIf="can('Define packages')"
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
-                                Define</th>
-                            <th *ngIf="can('View package history')"
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
-                                History Log</th>
-                            <th
-                                class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
-                                Last Defined By</th>
-                            <th class="px-2"></th>
-                            <th class="px-2" *ngIf="can('Edit packages')"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let pkg of filteredAddons; let i = index">
-                            <td
-                                class="sticky left-0 z-30 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark">
-                                {{ i + 1 | number: '2.0-0' }}
-                            </td>
-                            <td class="sticky left-[80px] z-30 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark text-ellipsis whitespace-nowrap"
-                                [title]="pkg.displayName">
-                                {{ pkg.displayName }}
-                            </td>
-                            <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.total |
-                                number: '1.2-2' }}</td>
-                            <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.startDate |
-                                date: 'mediumDate' }}</td>
-                            <td class="px-4 py-2 text-center">
-                                <button class="py-2 rounded-lg font-medium shadow-md" (click)="disablePopup(pkg)"
-                                    [disabled]="!can('Disable package')" [ngClass]="{
-                    'bg-[#BBFFC6] text-[#308233] px-4': pkg.status === 'Enabled',
-                    'bg-[#FFB9B7] text-[#D16D6A] px-3': pkg.status === 'Disabled',
-                    'cursor-not-allowed': !can('Disable package')
-                  }">
-                                    {{ pkg.status }}
-                                </button>
-                            </td>
-                            <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
-                                {{ pkg.defineDate ? (pkg.defineDate | date: 'mediumDate') : 'Not Defined Yet' }}
-                            </td>
-                            <td *ngIf="can('Define packages')"
-                                class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
-                                <i class="fa-solid fa-square-arrow-up-right cursor-pointer"
-                                    (click)="open('define-package-view', pkg.id)"></i>
-                            </td>
-                            <td *ngIf="can('View package history')"
-                                class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
-                                <i class="fa-solid fa-history cursor-pointer"
-                                    (click)="open('view-package-history', pkg.id)"></i>
-                            </td>
-                            <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.adminUser
-                                || '--' }}</td>
-                            <td class="px-2">
-                                <button (click)="viewPackage(pkg.id)" class="w-5 h-5 text-blue-500 hover:text-blue-700">
-                                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path
-                                            d="M3 14C3 9.02944 7.02944 5 12 5C16.9706 5 21 9.02944 21 14M17 14C17 16.7614 14.7614 19 12 19C9.23858 19 7 16.7614 7 14C7 11.2386 9.23858 9 12 9C14.7614 9 17 11.2386 17 14Z"
-                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                            stroke-linejoin="round" />
-                                    </svg>
-                                </button>
-                            </td>
-                            <td class="px-2" *ngIf="can('Edit packages')">
-                                <button (click)="editPackage(pkg.id)"
-                                    class="text-xl text-[#367bfa] hover:text-[#83aefd]">
-                                    <i class="fa-regular fa-pen-to-square"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <table class="pkg-table w-full min-w-[1205px] border-separate border-spacing-0 table-fixed">
+    <colgroup>
+        <col style="width: 60px" />
+        <col style="width: 200px" />
+        <col style="width: 170px" />
+        <col style="width: 125px" />
+        <col style="width: 100px" />
+        <col style="width: 140px" />
+        <col *ngIf="can('Define packages')" style="width: 70px" />
+        <col *ngIf="can('View package history')" style="width: 110px" />
+        <col style="width: 150px" />
+        <col style="width: 80px" />
+        <col />
+    </colgroup>
+    <thead class="sticky top-0 z-40 bg-white dark:bg-tileBlack">
+        <tr class="bg-white dark:bg-tileBlack">
+            <th
+                class="sticky left-0 z-50 box-border w-[60px] min-w-[60px] max-w-[60px] bg-tileLight px-3 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
+                No</th>
+            <th
+                class="sticky left-[60px] z-50 box-border w-[200px] min-w-[200px] max-w-[200px] overflow-hidden bg-tileLight px-3 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
+                Package Name</th>
+            <th class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
+                Package Price (Rs.)</th>
+            <th class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
+                Start Date</th>
+            <th class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
+                Status</th>
+            <th class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
+                Last Defined</th>
+            <th *ngIf="can('Define packages')"
+                class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
+                Define</th>
+            <th *ngIf="can('View package history')"
+                class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
+                History Log</th>
+            <th class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
+                Last Defined By</th>
+            <th class="px-2"></th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let pkg of filteredAddons; let i = index">
+            <td
+                class="sticky left-0 z-30 box-border w-[60px] min-w-[60px] max-w-[60px] bg-tileLight px-3 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark">
+                {{ i + 1 | number: '2.0-0' }}
+            </td>
+            <td class="sticky left-[60px] z-30 box-border w-[200px] min-w-[200px] max-w-[200px] overflow-hidden bg-tileLight px-3 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark text-ellipsis whitespace-nowrap"
+                [title]="pkg.displayName">
+                {{ pkg.displayName }}
+            </td>
+            <td class="px-3 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
+                {{ pkg.total | number: '1.2-2' }}
+            </td>
+            <td class="px-3 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
+                {{ pkg.startDate | date: 'mediumDate' }}
+            </td>
+            <td class="px-3 py-2 text-center">
+                <button class="py-2 rounded-lg font-medium shadow-md" (click)="disablePopup(pkg)"
+                    [disabled]="!can('Disable package')" [ngClass]="{
+                        'bg-[#BBFFC6] text-[#308233] px-3': pkg.status === 'Enabled',
+                        'bg-[#FFB9B7] text-[#D16D6A] px-2': pkg.status === 'Disabled',
+                        'cursor-not-allowed': !can('Disable package')
+                    }">
+                    {{ pkg.status }}
+                </button>
+            </td>
+            <td class="px-3 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
+                {{ pkg.defineDate ? (pkg.defineDate | date: 'mediumDate') : 'Not Defined Yet' }}
+            </td>
+            <td *ngIf="can('Define packages')"
+                class="px-3 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
+                <i class="fa-solid fa-square-arrow-up-right cursor-pointer"
+                    (click)="open('define-package-view', pkg.id)"></i>
+            </td>
+            <td *ngIf="can('View package history')"
+                class="px-3 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
+                <i class="fa-solid fa-history cursor-pointer"
+                    (click)="open('view-package-history', pkg.id)"></i>
+            </td>
+            <td class="px-3 py-4 text-[#000000] dark:text-textDark text-ellipsis overflow-hidden whitespace-nowrap"
+                [title]="pkg.adminUser || ''">
+                {{ pkg.adminUser || '--' }}
+            </td>
+            <td class="px-2 py-4">
+                <div class="flex items-center justify-center gap-2">
+                    <button type="button" title="View" (click)="viewPackage(pkg.id)"
+                        class="w-5 h-5 shrink-0 text-blue-500 hover:text-blue-700">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M3 14C3 9.02944 7.02944 5 12 5C16.9706 5 21 9.02944 21 14M17 14C17 16.7614 14.7614 19 12 19C9.23858 19 7 16.7614 7 14C7 11.2386 9.23858 9 12 9C14.7614 9 17 11.2386 17 14Z"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </button>
+
+                    <button type="button" title="Edit" *ngIf="can('Edit packages')" (click)="editPackage(pkg.id)"
+                        class="text-xl leading-none text-[#367bfa] hover:text-[#83aefd]">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                </div>
+            </td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
             </div>
         </div>
     </div>

@@ -31,8 +31,7 @@ export class ViewAddonPackageListComponent implements OnInit {
   date: Date | null = null;
   selectedStatus: string | null = null;
   searchtext = '';
-  statusOptions = [
-    { label: 'All', value: null },
+    statusOptions = [
     { label: 'Enabled', value: 'Enabled' },
     { label: 'Disabled', value: 'Disabled' },
   ];

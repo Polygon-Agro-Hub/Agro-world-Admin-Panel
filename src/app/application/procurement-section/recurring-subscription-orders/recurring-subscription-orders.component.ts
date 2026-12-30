@@ -11,7 +11,7 @@ import {
   RecurringSubscriptionOrdersResponse,
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
-import { formatCustomerName, formatPlanDays, planTitle } from './recurring-plan.utils';
+import { formatCustomerName, formatPlanDays, formatValidityMonths, planTitle } from './recurring-plan.utils';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -26,6 +26,17 @@ export interface OrderPlan {
   customerName: string;
   recentOrderNo: string | null;
   recentOrderStatus: string | null;
+  /** Subscription only: price line of the recent order (null = not shown). */
+  priceLine: SubscriptionPriceLine | null;
+}
+
+export interface SubscriptionPriceLine {
+  validity: string; // "12 Months" ('' when unknown)
+  total: number; // main + add-ons, per delivery
+  mainName: string;
+  mainPrice: number;
+  addonCount: number;
+  addonPrice: number;
 }
 
 interface StatusFilter {
@@ -181,6 +192,26 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
       customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       recentOrderNo: p.recentInvNo,
       recentOrderStatus: p.recentStatus,
+      priceLine: kind === 'Subscription' ? this.toPriceLine(p) : null,
+    };
+  }
+
+  /**
+   * Prices from ordersubcriptions: packPrice = main package, allPackPrice = main + add-ons
+   * (per delivery). Packages come from the recent process order.
+   */
+  private toPriceLine(p: RecurringSubscriptionPlanDto): SubscriptionPriceLine | null {
+    if (!p.recentMainPackage && p.packPrice == null) return null;
+    const mainPrice = Number(p.packPrice) || 0;
+    const total = p.allPackPrice != null ? Number(p.allPackPrice) || 0 : mainPrice;
+    const addonCount = Number(p.recentAddonCount) || 0;
+    return {
+      validity: formatValidityMonths(p.validityPeriod),
+      total,
+      mainName: p.recentMainPackage || 'Package',
+      mainPrice,
+      addonCount,
+      addonPrice: Math.max(0, Math.round((total - mainPrice) * 100) / 100),
     };
   }
 

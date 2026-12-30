@@ -138,10 +138,14 @@ export class PostinvoiceService {
           ).trim();
         const currentDeliveryCharge = invoiceDetails.currentDeliveryCharge;
 
+        // Current delivery charge applies once the order reached the customer
+        // (Delivered) or came back (Return / Return Received).
+        const CURRENT_CHARGE_STATUSES = ['delivered', 'return', 'return received'];
+
         if (
           String(invoiceDetails.deliveryMethod).trim().toLowerCase() ===
           'delivery' &&
-          effectiveStatus.toLowerCase() === 'delivered' &&
+          CURRENT_CHARGE_STATUSES.includes(effectiveStatus.toLowerCase()) &&
           currentDeliveryCharge !== null &&
           currentDeliveryCharge !== undefined &&
           String(currentDeliveryCharge).trim() !== ''

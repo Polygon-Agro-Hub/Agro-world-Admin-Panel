@@ -278,7 +278,11 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       scheduledDate: o.sheduleDate,
       paymentKind,
       paidAmount,
-      amount: Number(o.fullTotal) || 0, // Amount column
+      // Amount column: same as the post-invoice Grand Total (amount, fullTotal when amount is NULL)
+      amount:
+        o.amount !== null && o.amount !== undefined && o.amount !== ''
+          ? Number(o.amount) || 0
+          : Number(o.fullTotal) || 0,
       status: o.status || '--',
       preInvoiceAvailable: !!o.invNo,
       postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),

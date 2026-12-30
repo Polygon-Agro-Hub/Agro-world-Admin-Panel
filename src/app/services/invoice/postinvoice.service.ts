@@ -124,37 +124,35 @@ export class PostinvoiceService {
           .toLowerCase()
           .includes('free delivery');
 
-      // Calculate delivery fee based on delivery method
+      // Post-invoice delivery fee and Grand Total:
+      // - Delivery Fee = curDlvrCharge when it has a value, else processorders.deliveryCharge
+      //   (always 0 for Pickup).
+      // - Grand Total  = amount when it has a value above 0 (0 counts as not set); otherwise fullTotal, with the original
+      //   delivery charge swapped for curDlvrCharge when curDlvrCharge has a value.
+      const hasValue = (v: any) => v !== null && v !== undefined && String(v).trim() !== '';
+      const isDeliveryMethod =
+        String(invoiceDetails.deliveryMethod || '').trim().toLowerCase() === 'delivery';
+      const currentDeliveryCharge = invoiceDetails.currentDeliveryCharge;
+      const useCurrentCharge = isDeliveryMethod && hasValue(currentDeliveryCharge);
+
       let deliveryFee = '0.00';
-      if (invoiceDetails.deliveryMethod === 'Pickup') {
-        deliveryFee = '0.00';
+      if (invoiceDetails.deliveryMethod !== 'Pickup') {
+        deliveryFee = useCurrentCharge
+          ? String(currentDeliveryCharge)
+          : deliveryCharge || '0.00';
+      }
+
+      let postGrandTotal: number;
+      if (hasValue(invoiceDetails.orderAmount) && Number(invoiceDetails.orderAmount) !== 0) {
+        postGrandTotal = Number(invoiceDetails.orderAmount) || 0;
       } else {
-        const effectiveStatus =
-          String(
-            orderStatus ||
-            invoiceDetails.orderStatus ||
-            invoiceDetails.status ||
-            '',
-          ).trim();
-        const currentDeliveryCharge = invoiceDetails.currentDeliveryCharge;
-
-        // Current delivery charge applies once the order reached the customer
-        // (Delivered) or came back (Return / Return Received).
-        const CURRENT_CHARGE_STATUSES = ['delivered', 'return', 'return received'];
-
-        if (
-          String(invoiceDetails.deliveryMethod).trim().toLowerCase() ===
-          'delivery' &&
-          CURRENT_CHARGE_STATUSES.includes(effectiveStatus.toLowerCase()) &&
-          currentDeliveryCharge !== null &&
-          currentDeliveryCharge !== undefined &&
-          String(currentDeliveryCharge).trim() !== ''
-        ) {
-          deliveryFee = String(currentDeliveryCharge);
-        } else {
-          deliveryFee = deliveryCharge || '0.00';
+        postGrandTotal = Number(invoiceDetails.fullTotal ?? invoiceDetails.grandTotal) || 0;
+        if (useCurrentCharge) {
+          postGrandTotal =
+            postGrandTotal - (Number(invoiceDetails.deliveryFee) || 0) + (Number(currentDeliveryCharge) || 0);
         }
       }
+      postGrandTotal = Math.round(postGrandTotal * 100) / 100;
 
       // Calculate totals
       const familyPackTotal = familyPacks.reduce(
@@ -182,7 +180,7 @@ export class PostinvoiceService {
           invoiceDetails.orderStatus ||
           response.data?.status ||
           '',
-        grandTotal: invoiceDetails.grandTotal || '0.00',
+        grandTotal: postGrandTotal.toFixed(2),
         isPaid: invoiceDetails.isPaid,
         isCoupon: invoiceDetails.isCoupon,
         couponType: invoiceDetails.couponType,

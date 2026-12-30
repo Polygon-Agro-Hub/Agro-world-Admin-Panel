@@ -570,7 +570,7 @@ export class PostinvoiceService {
         doc.setFontSize(9);
         doc.setFont('helvetica', 'bold');
         doc.text(
-          `${pack.name || 'N/A'} (${formattedPackItemCount} Items)`,
+          `${pack.name || 'N/A'} (${formattedPackItemCount} ${packItemCount === 1 ? 'Item' : 'Items'})`,
           15,
           yPosition,
         );

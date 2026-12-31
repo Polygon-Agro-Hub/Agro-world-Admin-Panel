@@ -415,7 +415,7 @@ export class ViewRetailCustomeresComponent implements OnInit {
   }
 
   applyCityFilter() {
-    console.log('Selected City Filter:', this.selectCityFilter);
+    // console.log('Selected City Filter:', this.selectCityFilter);
     this.page = 1;
     this.fetchRetailCustomers();
   }

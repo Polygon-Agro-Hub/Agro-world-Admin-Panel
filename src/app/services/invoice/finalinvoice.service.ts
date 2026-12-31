@@ -552,7 +552,7 @@ export class FinalinvoiceService {
           ) || 0;
 
         doc.text(
-          `${pack.name || 'N/A'} (${padZero(totalItemCount)} Items)`,
+          `${pack.name || 'N/A'} (${padZero(totalItemCount)} ${totalItemCount === 1 ? 'Item' : 'Items'})`,
           15,
           yPosition,
         );

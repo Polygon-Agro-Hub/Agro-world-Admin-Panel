@@ -192,25 +192,25 @@
                 {{ item.method }}
               </td>
 
-              <td class="px-3 py-3 text-left">
+                            <td class="px-3 py-3 text-left">
                 <div class="flex items-center justify-start gap-2 whitespace-nowrap">
-                  <!-- Credit Balance portion -->
+                  <!-- Wallet portion -->
                   <span *ngIf="item.creditPaid > 0"
                     class="inline-flex flex-col items-center rounded-full min-w-36 py-1 leading-tight bg-[#FFEDCF] font-normal">
-                    <span class="text-[#D17A00]">Credit Balance</span>
+                    <span class="text-[#D17A00]">Wallet Paid</span>
                     <span class="text-black">Rs. {{ item.creditPaid | number : '1.2-2' }}</span>
                   </span>
 
                   <!-- Cash/Card portion -->
                   <span *ngIf="item.paymentMethod"
                     class="inline-flex flex-col items-center rounded-full min-w-36 py-1 leading-tight" [ngClass]="{
-        'bg-[#BBFFC6]': item.paymentMethod === 'Cash',
-        'bg-[#CFE1FF]': item.paymentMethod === 'Card'
-      }">
+                      'bg-[#BBFFC6]': item.paymentMethod === 'Cash',
+                      'bg-[#CFE1FF]': item.paymentMethod === 'Card'
+                    }">
                     <span [ngClass]="{
-        'text-[#308233]': item.paymentMethod === 'Cash',
-        'text-[#3B82F6]': item.paymentMethod === 'Card'
-      }">{{ item.paymentMethod }}</span>
+                      'text-[#308233]': item.paymentMethod === 'Cash',
+                      'text-[#3B82F6]': item.paymentMethod === 'Card'
+                    }">{{ item.paymentMethod }} Paid</span>
                     <span class="font-normal text-black">Rs. {{ item.moneyPaid | number : '1.2-2' }}</span>
                   </span>
                 </div>

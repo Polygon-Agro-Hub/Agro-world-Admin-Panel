@@ -704,9 +704,9 @@ export class TodoDefinePremadePackagesComponent implements OnInit {
       item.qty = 0;
     }
 
-    // Ensure max 2 decimal places, even from paste or spinner arrows
+    // Ensure max 3 decimal places, even from paste or spinner arrows
     if (item.qty !== null && item.qty !== undefined) {
-      item.qty = Math.round(item.qty * 100) / 100;
+      item.qty = Math.round(item.qty * 1000) / 1000;
     }
 
     this.calculatePrice(item);
@@ -811,12 +811,12 @@ export class TodoDefinePremadePackagesComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     let value = input.value;
 
-    const regex = /^\d*\.?\d{0,2}$/;
+    const regex = /^\d*\.?\d{0,3}$/;
 
     if (!regex.test(value)) {
       const parts = value.split('.');
       if (parts.length > 1) {
-        value = parts[0] + '.' + parts[1].slice(0, 2);
+        value = parts[0] + '.' + parts[1].slice(0, 3);
       }
 
       input.value = value;

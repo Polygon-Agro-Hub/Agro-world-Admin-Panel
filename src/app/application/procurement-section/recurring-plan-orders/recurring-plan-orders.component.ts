@@ -15,6 +15,7 @@ import {
 import {
   formatCustomerName,
   formatPlanDays,
+  formatValidityMonths,
   planTitle,
 } from '../recurring-subscription-orders/recurring-plan.utils';
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
@@ -62,11 +63,19 @@ export interface PlanSummary {
   companyName: string;
   companyPhone: string;
   isSubscription: boolean;
-  packagePrice: number | null; // ordersubcriptions.packPrice (subscriptions only)
+  totalPrice: number | null; // per delivery: allPackPrice, else packPrice (subscriptions only)
+  packages: SubscribedPackage[]; // recent order's packages (subscriptions only)
+  addonCount: number;
   timeSlot: string;
   method: string;
   plan: string;
   ordersUntil: string | null; // YYYY-MM-DD
+}
+
+export interface SubscribedPackage {
+  name: string;
+  isAddon: boolean;
+  price: number | null;
 }
 
 export type PaymentKind = 'Wallet' | 'Card' | 'Cash';
@@ -183,7 +192,9 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   }
 
   back(): void {
-    this.router.navigate(['/procurement/recurring-subscription-orders']);
+    // Return to the list on the tab this plan belongs to
+    const tab = this.plan?.isSubscription ? 'Subscription' : 'Recurring';
+    this.router.navigate(['/procurement/recurring-subscription-orders'], { queryParams: { tab } });
   }
 
   private onLoadError(err: any): void {
@@ -212,7 +223,16 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   private toPlanSummary(p: RecurringPlanDetailDto): PlanSummary {
     const isWholesale = p.buyerType === 'Wholesale';
     const days = formatPlanDays(p.selectedDays, true);
-    const weeks = Number(p.validityPeriod) || 0;
+    const isSubscription = p.ordType === 'Subscription';
+    const toNum = (v: string | number | null | undefined) =>
+      v === null || v === undefined || v === '' ? null : Number(v);
+    const packages: SubscribedPackage[] = isSubscription
+      ? (p.subscribedPackages || []).map((pk) => ({
+          name: pk.displayName || '--',
+          isAddon: pk.useOfPack === 'Add-on',
+          price: toNum(pk.price),
+        }))
+      : [];
 
     return {
       id: p.orderId,
@@ -225,16 +245,31 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       isWholesale,
       companyName: p.companyName || '--',
       companyPhone: this.formatPhone(p.companyPhoneCode, p.companyPhone),
-      isSubscription: p.ordType === 'Subscription',
-      packagePrice:
-        p.packPrice === null || p.packPrice === undefined || p.packPrice === ''
-          ? null
-          : Number(p.packPrice),
+      isSubscription,
+      totalPrice: toNum(p.allPackPrice) ?? toNum(p.packPrice),
+      packages,
+      addonCount: packages.filter((pk) => pk.isAddon).length,
       timeSlot: p.sheduleTime || '--',
       method: p.delivaryMethod || '--',
-      plan: weeks ? `${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}` : '--',
+      plan: formatValidityMonths(p.validityPeriod) || '--',
       ordersUntil: p.lastSheduleDate,
     };
+  }
+
+  /**
+   * Amount column = the post-invoice Grand Total: amount when it has a value above 0 (0 = not set); otherwise
+   * fullTotal with the original delivery charge swapped for curDlvrCharge (when it has a value).
+   */
+  private postInvoiceTotal(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): number {
+    const hasValue = (v: unknown) => v !== null && v !== undefined && String(v).trim() !== '';
+    if (hasValue(o.amount) && Number(o.amount) !== 0) return Number(o.amount) || 0;
+
+    let total = Number(o.fullTotal) || 0;
+    const isDeliveryMethod = String(p.delivaryMethod || '').trim().toLowerCase() === 'delivery';
+    if (isDeliveryMethod && hasValue(o.curDlvrCharge)) {
+      total = total - (Number(o.deliveryCharge) || 0) + (Number(o.curDlvrCharge) || 0);
+    }
+    return Math.round(total * 100) / 100;
   }
 
   private toPlanOrder(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): PlanOrder {
@@ -261,7 +296,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       scheduledDate: o.sheduleDate,
       paymentKind,
       paidAmount,
-      amount: Number(o.fullTotal) || 0, // Amount column
+      amount: this.postInvoiceTotal(o, p),
       status: o.status || '--',
       preInvoiceAvailable: !!o.invNo,
       postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),

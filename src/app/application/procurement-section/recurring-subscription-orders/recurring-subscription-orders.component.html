@@ -47,13 +47,18 @@
         </button>
       </div>
 
-      <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel">
+      <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel || 'Package Name'">
         <p-dropdown
           styleClass="package-name-filter border-2 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] border-[#D1D5DB] dark:border-[#AFAFAF]"
           [style]="{ width: '140px', minWidth: '140px' }" panelStyleClass="package-name-filter-panel"
           [options]="packageOptions" [checkmark]="false" optionLabel="label" optionValue="value"
           [(ngModel)]="selectedPackageId" (onChange)="onPackageChange()" [showClear]="!!selectedPackageId"
-          [filter]="true" filterBy="label" [autoOptionFocus]="false" placeholder="Package Name" [appendTo]="'body'" />
+          [filter]="true" filterBy="label" [autoOptionFocus]="false" placeholder="Package Name" [appendTo]="'body'">
+          <!-- Full name on hover (long names are cut with "…") -->
+          <ng-template let-option pTemplate="item">
+            <div class="truncate" [title]="option.label">{{ option.label }}</div>
+          </ng-template>
+        </p-dropdown>
       </div>
     </div>
 
@@ -61,7 +66,7 @@
     <div class="flex flex-col gap-4">
       <div *ngFor="let plan of orderPlans"
         class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] shadow-md p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 mt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2" [ngClass]="plan.priceLine ? 'mb-1' : 'mb-4'">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[16px] font-[600] text-[#161C24] dark:text-textDark">{{ plan.title }}</span>
 
@@ -88,6 +93,20 @@
             plan.customerName }}
           </span>
         </div>
+
+        <!-- Subscription: validity, per-delivery total, main package + add-ons (recent order) -->
+        <p *ngIf="plan.priceLine as line" class="text-[14px] text-[#161C24] dark:text-textDark mb-3">
+          <ng-container *ngIf="line.validity">
+            {{ line.validity }}
+            (<span class="font-[600]">Rs. {{ line.total | number: '1.2-2' }}</span>)
+            <span class="mx-1.5 text-[#9CA3AF]">|</span>
+          </ng-container>
+          {{ line.mainName }} (Rs. {{ line.mainPrice | number: '1.2-2' }})
+          <ng-container *ngIf="line.addonCount > 0">
+            + {{ line.addonCount }} {{ line.addonCount === 1 ? 'Add-on' : 'Add-ons' }}
+            (Rs. {{ line.addonPrice | number: '1.2-2' }})
+          </ng-container>
+        </p>
 
         <div
           class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[#E5E7EB] dark:border-[#4B555A] bg-[#F8F9FB] dark:bg-[#272F45] px-3 py-2">

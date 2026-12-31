@@ -7,7 +7,7 @@
 
 <div class="bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg p-4 md:p-3 min-h-screen">
     <!-- Plan summary -->
-  <div *ngIf="plan" class="w-full rounded-xl border border-[#9CA3AF] dark:border-[#4B555A] px-4 py-4 mb-8 mt-4">
+  <div *ngIf="plan" class="w-full lg:w-fit max-w-full rounded-xl border border-[#9CA3AF] dark:border-[#4B555A] px-4 py-4 mb-8 mt-4">
     <div
       class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5E7EB] dark:border-[#4B555A]">
       <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -62,9 +62,9 @@
     <!-- Row 2: schedule details (same grid as row 1) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-4 text-[14px] md:text-[16px]">
       <div *ngIf="plan.isSubscription" class="min-w-0">
-        <p class="truncate text-[#475469] dark:text-[#B1B1B1] mb-1">Package Price</p>
+        <p class="truncate text-[#475469] dark:text-[#B1B1B1] mb-1">Total Price</p>
         <p class="truncate font-[700] text-[#161C26] dark:text-textDark">
-          {{ plan.packagePrice !== null ? 'Rs. ' + (plan.packagePrice | number: '1.2-2') : '--' }}
+          {{ plan.totalPrice !== null ? 'Rs. ' + (plan.totalPrice | number: '1.2-2') : '--' }}
         </p>
       </div>
       <div class="min-w-0">
@@ -84,6 +84,42 @@
         <p class="truncate font-[700] text-[#161C26] dark:text-textDark">
           {{ plan.ordersUntil ? (plan.ordersUntil | date: 'd MMMM y') : '--' }}
         </p>
+      </div>
+    </div>
+
+    <!-- Subscribed packages (subscriptions only): recent order's main package + add-ons -->
+    <div *ngIf="plan.isSubscription && plan.packages.length"
+      class="mt-4 rounded-lg bg-[#EEF1F8] dark:bg-[#272F45] p-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-[14px] md:text-[16px]">
+        <p class="font-[500] text-[#475469] dark:text-[#B1B1B1]">
+          Subscribed Packages (Main<ng-container *ngIf="plan.addonCount > 0"> + {{ plan.addonCount }}
+            {{ plan.addonCount === 1 ? 'Add-on' : 'Add-ons' }}</ng-container>)
+        </p>
+        <p class="text-[#161C26] dark:text-textDark">
+          Per Delivery Total:
+          <span class="font-[700]">{{ plan.totalPrice !== null ? 'Rs. ' + (plan.totalPrice | number: '1.2-2') : '--' }}</span>
+        </p>
+      </div>
+
+      <!-- Columns = number of packages, max 3 (1 fills the row, 2 halves, 3+ thirds; extra cards wrap) -->
+      <div class="grid gap-2 grid-cols-1" [ngClass]="{
+          'sm:grid-cols-2': plan.packages.length >= 2,
+          'lg:grid-cols-3': plan.packages.length >= 3
+        }">
+        <div *ngFor="let pk of plan.packages"
+          class="flex items-center justify-between gap-3 rounded-md border border-[#E5E7EB] dark:border-[#4B555A] bg-white dark:bg-tileBlack px-2 py-1.5 min-w-0">
+          <div class="min-w-0">
+            <p class="truncate text-[14px] md:text-[16px] font-[500] text-[#161C26] dark:text-textDark" [title]="pk.name">
+              {{ pk.name }}
+            </p>
+            <p class="text-[12px] md:text-[14px] text-[#3B82F6] dark:text-[#8AB4FF]">
+              {{ pk.isAddon ? 'Add-On Package' : 'Main Package' }}
+            </p>
+          </div>
+          <p class="shrink-0 text-[14px] md:text-[16px] font-[600] text-[#161C26] dark:text-textDark">
+            {{ pk.price !== null ? 'Rs. ' + (pk.price | number: '1.2-2') : '--' }}
+          </p>
+        </div>
       </div>
     </div>
   </div>

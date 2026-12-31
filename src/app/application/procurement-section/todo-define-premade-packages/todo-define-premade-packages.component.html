@@ -139,7 +139,7 @@
                 </p-dropdown>
               </div>
 
-              <input type="number" step="0.01" min="0" placeholder="--Quantity in kg--"
+              <input type="number" step="0.001" min="0" placeholder="--Quantity in kg--"
                 class="rounded-xl w-full sm:w-36 px-4 py-4 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-500 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 [(ngModel)]="item.qty" (change)="validateQuantity(item)" (keydown)="preventNegativeInput($event)"
                 (wheel)="$any($event.target).blur()"

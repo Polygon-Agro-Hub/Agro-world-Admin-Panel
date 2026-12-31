@@ -254,6 +254,22 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     };
   }
 
+  /**
+   * Amount column = the post-invoice Grand Total: amount when it has a value above 0 (0 = not set); otherwise
+   * fullTotal with the original delivery charge swapped for curDlvrCharge (when it has a value).
+   */
+  private postInvoiceTotal(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): number {
+    const hasValue = (v: unknown) => v !== null && v !== undefined && String(v).trim() !== '';
+    if (hasValue(o.amount) && Number(o.amount) !== 0) return Number(o.amount) || 0;
+
+    let total = Number(o.fullTotal) || 0;
+    const isDeliveryMethod = String(p.delivaryMethod || '').trim().toLowerCase() === 'delivery';
+    if (isDeliveryMethod && hasValue(o.curDlvrCharge)) {
+      total = total - (Number(o.deliveryCharge) || 0) + (Number(o.curDlvrCharge) || 0);
+    }
+    return Math.round(total * 100) / 100;
+  }
+
   private toPlanOrder(o: RecurringPlanProcessOrderDto, p: RecurringPlanDetailDto): PlanOrder {
     const app = p.orderApp ?? '';
     const creditPaid = Number(o.creditPaid) || 0;
@@ -278,7 +294,7 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
       scheduledDate: o.sheduleDate,
       paymentKind,
       paidAmount,
-      amount: Number(o.fullTotal) || 0, // Amount column
+      amount: this.postInvoiceTotal(o, p),
       status: o.status || '--',
       preInvoiceAvailable: !!o.invNo,
       postInvoiceAvailable: !!o.invNo && this.isPostInvoiceEnabled(o, p),

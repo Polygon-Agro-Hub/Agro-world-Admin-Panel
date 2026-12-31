@@ -701,7 +701,7 @@ export class EditFarmerClusterComponent implements OnInit {
             this.nicError = errorMessage;
           }
 
-          console.log('errors', this.nicError, this.farmIdError)
+          // console.log('errors', this.nicError, this.farmIdError)
         }
       );
 

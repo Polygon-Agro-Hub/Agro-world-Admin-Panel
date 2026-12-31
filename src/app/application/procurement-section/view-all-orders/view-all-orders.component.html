@@ -183,18 +183,18 @@
               </div>
             </td>
 
-            <td class="px-3 py-3 text-[16px]">
+                        <td class="px-3 py-3 text-[16px]">
               <div
                 class="flex items-center justify-start gap-2 whitespace-nowrap"
               >
-                <!-- Credit covers the full total  -> only the Credit Paid pill.
-                     Otherwise both pills (Cash/Card + Credit Paid, Rs. 0.00 when empty);
-                     Credit Paid moves last when it is zero so the non-zero pill comes first. -->
+                <!-- Credit covers the full total  -> only the Wallet Paid pill.
+                     Otherwise both pills (Cash/Card Paid + Wallet Paid, Rs. 0.00 when empty);
+                     Wallet Paid moves last when it is zero so the non-zero pill comes first. -->
                 <span
                   class="inline-flex flex-col items-center rounded-full min-w-28 px-2 py-1 text-xs leading-tight bg-[#FFEDCF]"
                   [class.order-last]="!(+item.creditPaid > 0)"
                 >
-                  <span class="text-[#D17A00]">Credit Paid</span>
+                  <span class="text-[#D17A00]">Wallet Paid</span>
                   <span class="text-black"
                     >Rs. {{ item.creditPaid || 0 | number: "1.2-2" }}</span
                   >
@@ -214,7 +214,7 @@
                       'text-[#3B82F6]': item.paymentMethod === 'Card',
                       'text-[#5C5C5C]': item.paymentMethod !== 'Cash' && item.paymentMethod !== 'Card',
                     }"
-                    >{{ item.paymentMethod || "Cash/Card" }}</span
+                    >{{ item.paymentMethod || "Cash/Card" }} Paid</span
                   >
                   <span class="text-black"
                     >Rs. {{ item.moneyPaid || 0 | number: "1.2-2" }}</span

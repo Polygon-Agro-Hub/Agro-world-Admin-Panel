@@ -174,12 +174,10 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
     const kind: OrderPlanKind = p.ordType === 'Subscription' ? 'Subscription' : 'Recurring';
     let title = planTitle(p.ordType, p.sheduleType, p.packageNames);
 
-    // Subscription tab only: remove "Recurring" and "Order(s)", keep "Subscription"
+    // Subscription tab only: "<packages> Subscription Order" -> "<packages> Subscription".
+    // Only the trailing word is removed, so package names (e.g. "... Recurring Test Pack") stay intact.
     if (kind === 'Subscription') {
-      title = title
-        .replace(/\b(Recurring|Orders?)\b/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      title = title.replace(/\s+Order$/i, '').trim();
     }
 
     return {

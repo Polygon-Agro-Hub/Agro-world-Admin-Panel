@@ -102,7 +102,9 @@ export interface RecurringPlanProcessOrderDto {
   paymentMethod: string | null; // 'Card' | 'Cash'
   isPaid: number | null;
   amount: string | number | null; // shown in the payment method pill
-  fullTotal: string | number | null; // shown in the Amount column
+  fullTotal: string | number | null; // Amount column fallback when amount is NULL
+  deliveryCharge: string | number | null; // original delivery charge (inside fullTotal)
+  curDlvrCharge: string | number | null; // current delivery charge
   creditPaid: string | number | null; // wallet
   moneyPaid: string | number | null; // card / cash
   status: string | null;

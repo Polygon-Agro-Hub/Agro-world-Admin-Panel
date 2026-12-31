@@ -192,7 +192,9 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
   }
 
   back(): void {
-    this.router.navigate(['/procurement/recurring-subscription-orders']);
+    // Return to the list on the tab this plan belongs to
+    const tab = this.plan?.isSubscription ? 'Subscription' : 'Recurring';
+    this.router.navigate(['/procurement/recurring-subscription-orders'], { queryParams: { tab } });
   }
 
   private onLoadError(err: any): void {

@@ -21,6 +21,7 @@ interface Order {
   paymentMethod: string;
   isPaid: number;
   fullTotal: number;
+  amount: number; // Amount column (post-invoice Grand Total rule)
   status: string;
   isPackage: number;
   createdAt:string;

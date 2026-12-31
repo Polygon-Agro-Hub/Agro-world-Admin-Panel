@@ -22,6 +22,7 @@ interface Order {
   creditPaid: number | string;
   moneyPaid: number | string;
   fullTotal: number | string;
+  amount: number | string; // Amount column (post-invoice Grand Total rule)
   status: string;
   createdAt: string;
 }

@@ -1765,8 +1765,6 @@ export const routes: Routes = [
               {
                 path: 'view-package-addons',
                 component: ViewAddonPackageListComponent,
-                canActivate: [PermissionGuard],
-                data: { permission: 'View packages list' },
               },
               {
                 path: 'edit-packages/:id',

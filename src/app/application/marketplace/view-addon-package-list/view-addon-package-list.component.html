@@ -89,10 +89,10 @@
                             <th
                                 class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">
                                 Last Defined</th>
-                            <th *ngIf="can('Define packages')"
+                            <th *ngIf="can('Define addon packages')"
                                 class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
                                 Define</th>
-                            <th *ngIf="can('View package history')"
+                            <th *ngIf="can('View addon history')"
                                 class="px-3 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">
                                 History Log</th>
                             <th
@@ -120,23 +120,24 @@
                             </td>
                             <td class="px-3 py-2 text-center">
                                 <button class="py-2 rounded-lg font-medium shadow-md" (click)="disablePopup(pkg)"
-                                    [disabled]="!can('Disable package')" [ngClass]="{
-                        'bg-[#BBFFC6] text-[#308233] px-3': pkg.status === 'Enabled',
-                        'bg-[#FFB9B7] text-[#D16D6A] px-2': pkg.status === 'Disabled',
-                        'cursor-not-allowed': !can('Disable package')
-                    }">
+                                    [disabled]="!permissionService.hasPermission('Disable addon package') && tokenService.getUserDetails().role !== '1'"
+                                    [ngClass]="{
+                                        'bg-[#BBFFC6] text-[#308233] px-3': pkg.status === 'Enabled',
+                                        'bg-[#FFB9B7] text-[#D16D6A] px-2': pkg.status === 'Disabled',
+                                        'cursor-not-allowed': !permissionService.hasPermission('Disable addon package') && tokenService.getUserDetails().role !== '1'
+                                    }">
                                     {{ pkg.status }}
                                 </button>
                             </td>
                             <td class="px-3 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
                                 {{ pkg.defineDate ? (pkg.defineDate | date: 'mediumDate') : 'Not Defined Yet' }}
                             </td>
-                            <td *ngIf="can('Define packages')"
+                            <td *ngIf="can('Define addon packages')"
                                 class="px-3 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
                                 <i class="fa-solid fa-square-arrow-up-right cursor-pointer"
                                     (click)="open('define-package-view', pkg.id)"></i>
                             </td>
-                            <td *ngIf="can('View package history')"
+                            <td *ngIf="can('View addon history')"
                                 class="px-3 py-4 text-[#000000] dark:text-textDark text-2xl text-center">
                                 <i class="fa-solid fa-history cursor-pointer"
                                     (click)="open('view-package-history', pkg.id)"></i>
@@ -147,7 +148,7 @@
                             </td>
                             <td class="px-2 py-4">
                                 <div class="flex items-center justify-center gap-2">
-                                    <button type="button" title="View" (click)="viewPackage(pkg.id)"
+                                    <button *ngIf="can('View addon package details')" type="button" title="View" (click)="viewPackage(pkg.id)"
                                         class="w-5 h-5 shrink-0 text-blue-500 hover:text-blue-700">
                                         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                             <path
@@ -157,7 +158,7 @@
                                         </svg>
                                     </button>
 
-                                    <button type="button" title="Edit" *ngIf="can('Edit packages')"
+                                    <button *ngIf="can('Edit addon package')" type="button" title="Edit"
                                         (click)="editPackage(pkg.id)"
                                         class="text-xl leading-none text-[#367bfa] hover:text-[#83aefd]">
                                         <i class="fa-regular fa-pen-to-square"></i>

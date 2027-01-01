@@ -18,14 +18,11 @@
     class="flex max-h-[calc(100vh-140px)] flex-col overflow-hidden pt-5 pr-12 pl-12 pb-5 w-full min-w-0 bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg">
     <div class="flex justify-between items-center align-middle mb-8">
       <div class="flex items-center">
-  <h2 class="text-2xl font-normal text-[#292929] dark:text-textDark whitespace-nowrap shrink-0">
-    All Packages ({{
-    filteredPackages.length > 0 && filteredPackages.length < 10
-      ? "0" + filteredPackages.length
-      : filteredPackages.length
-    }})
-  </h2>
-</div>
+        <h2 class="text-2xl font-normal text-[#292929] dark:text-textDark whitespace-nowrap shrink-0">
+          All Packages ({{
+          filteredPackages.length > 0 && filteredPackages.length < 10 ? "0" + filteredPackages.length :
+            filteredPackages.length }}) </h2>
+      </div>
 
       <div class="flex flex-1 min-w-0 flex-wrap items-center justify-end gap-4">
         <div class="contents">
@@ -186,6 +183,7 @@
               </td>
               <td class="px-4 py-2 text-center whitespace-nowrap">
                 <button type="button" *ngIf="pkg.addonCount > 0; else noAddons" (click)="viewAddons(pkg)"
+                  [disabled]="!permissionService.hasPermission('View addon packages') && tokenService.getUserDetails().role !== '1'"
                   class="rounded-full bg-[#C4DDFF] px-3 py-1.5 font-medium text-[#000000] shadow-md hover:bg-[#A9CCFF]">
                   Add-ons ({{ pkg.addonCount }}) <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>

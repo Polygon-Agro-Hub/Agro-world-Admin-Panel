@@ -12,6 +12,8 @@ import {
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
 import { formatCustomerName, formatPlanDays, formatValidityMonths, planTitle } from './recurring-plan.utils';
+import { TokenService } from '../../../services/token/services/token.service';
+import { PermissionService } from '../../../services/roles-permission/permission.service';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -109,6 +111,8 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private procumentsService: ProcumentsService,
+    public permissionService: PermissionService,
+    public tokenService: TokenService,
   ) {}
 
   ngOnInit(): void {

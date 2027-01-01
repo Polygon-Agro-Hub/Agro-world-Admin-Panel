@@ -1637,10 +1637,14 @@ export const routes: Routes = [
           {
             path: 'recurring-subscription-orders',
             component: RecurringSubscriptionOrdersComponent,
+            canActivate: [PermissionGuard],
+            data: { permission: 'Procurement recurring and subscription orders' },
           },
           {
             path: 'recurring-subscription-orders/:id/orders',
             component: RecurringPlanOrdersComponent,
+            canActivate: [PermissionGuard],
+            data: { permission: 'Recurring and subscription view all orders' },
           },
         ],
       },

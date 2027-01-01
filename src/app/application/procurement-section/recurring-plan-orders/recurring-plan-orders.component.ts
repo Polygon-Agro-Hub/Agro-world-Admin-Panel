@@ -20,6 +20,8 @@ import {
 } from '../recurring-subscription-orders/recurring-plan.utils';
 import { FinalinvoiceService } from '../../../services/invoice/finalinvoice.service';
 import { PostinvoiceService } from '../../../services/invoice/postinvoice.service';
+import { TokenService } from '../../../services/token/services/token.service';
+import { PermissionService } from '../../../services/roles-permission/permission.service';
 
 /** Status filter options: the retail orders list's statuses (view-retail-orders) plus Cancelled. */
 const STATUS_OPTIONS: { label: string; value: string }[] = [
@@ -137,6 +139,8 @@ export class RecurringPlanOrdersComponent implements OnInit, OnDestroy {
     private procumentsService: ProcumentsService,
     private finalInvoiceService: FinalinvoiceService,
     private postInvoiceService: PostinvoiceService,
+    public tokenService: TokenService,
+    public permissionService: PermissionService,
   ) {}
 
   ngOnInit(): void {

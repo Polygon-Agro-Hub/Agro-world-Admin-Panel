@@ -1772,9 +1772,7 @@ export const routes: Routes = [
               },
               {
                 path: 'edit-packages/:id',
-                component: MarketEditPackagesComponent,
-                canActivate: [PermissionGuard],
-                data: { permission: 'Edit packages' },
+                component: MarketEditPackagesComponent
               },
               {
                 path: 'view-package-details/:id',
@@ -1837,15 +1835,10 @@ export const routes: Routes = [
               {
                 path: 'define-package-view',
                 component: DefinePackageViewComponent,
-                canActivate: [PermissionGuard],
-                data: { permission: 'Define packages' },
               },
               {
                 path: 'view-package-history',
-                component: ViewPackageHistoryComponent,
-                canActivate: [PermissionGuard],
-                data: { permission: 'View package history' },
-              },
+                component: ViewPackageHistoryComponent,              },
               {
                 path: 'view-wholesale-customers',
                 component: ViewWholesaleCustomersComponent,

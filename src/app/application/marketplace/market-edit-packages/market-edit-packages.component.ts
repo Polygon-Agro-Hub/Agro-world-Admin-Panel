@@ -106,8 +106,14 @@ export class MarketEditPackagesComponent {
     return (value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  get isAddon(): boolean {
+    return this.packageObj.useOfPack === 'Add-on';
+  }
+
+  // Add-on packages show only the Single Add-on tier;
   // One Time packages show only the Single tier; Recurring shows all four.
   get visibleTiers(): PricingTier[] {
+    if (this.isAddon) return [ADDON_TIER];
     return this.packageObj.packageType === 'Recurring'
       ? PRICING_TIERS
       : PRICING_TIERS.filter((t) => !t.recurringOnly);
@@ -118,6 +124,21 @@ export class MarketEditPackagesComponent {
     private route: ActivatedRoute,
     private router: Router,
   ) { }
+
+  /**
+   * Where Back / Cancel go: the related main package's add-ons list for an add-on
+   * (that page needs ?id=&name=), otherwise the packages list.
+   */
+  private goToPackageList(): void {
+    const main = this.packageObj.relatedMainPackage;
+    if (this.isAddon && main?.id) {
+      this.router.navigate(['/market/action/view-package-addons'], {
+        queryParams: { id: main.id, name: main.displayName ?? '' },
+      });
+    } else {
+      this.router.navigate(['/market/action/view-packages-list']);
+    }
+  }
 
   back(): void {
     Swal.fire({
@@ -133,7 +154,7 @@ export class MarketEditPackagesComponent {
       },
     }).then((result) => {
       if (result.isConfirmed) {
-        this.router.navigate(['market/action/view-packages-list']);
+        this.goToPackageList();
       }
     });
   }
@@ -155,6 +176,12 @@ export class MarketEditPackagesComponent {
               this.packageObj = packageDetails;
               // Older packages may have no type saved: fall back to Recurring
               this.packageObj.packageType = packageDetails.packageType || 'Recurring';
+              this.packageObj.useOfPack =
+                packageDetails.useOfPack === 'Add-on' ? 'Add-on' : 'Main';
+              // Add-ons are always Recurring
+              if (this.packageObj.useOfPack === 'Add-on') {
+                this.packageObj.packageType = 'Recurring';
+              }
               this.packageObj.startDate = packageDetails.startDate
                 ? new Date(packageDetails.startDate)
                 : (null as any);
@@ -325,7 +352,9 @@ export class MarketEditPackagesComponent {
       return;
     }
 
-    const isRecurring = this.packageObj.packageType === 'Recurring';
+    // Subscription prices only apply to Main Recurring packages (not add-ons)
+    const isRecurring =
+      this.packageObj.packageType === 'Recurring' && !this.isAddon;
     const payload: any = {
       ...this.packageObj,
       startDate: this.toDateString(this.packageObj.startDate),
@@ -419,8 +448,8 @@ export class MarketEditPackagesComponent {
       },
     }).then((result) => {
       if (result.isConfirmed) {
+        this.goToPackageList();
         this.packageObj = new Package();
-        this.router.navigate(['market/action/view-packages-list']);
       }
     });
   }
@@ -706,6 +735,7 @@ interface PricingTier {
   label: string;
   badge: string;
   recurringOnly: boolean;
+  addon?: boolean;
 }
 
 const PRICING_TIERS: PricingTier[] = [
@@ -714,6 +744,9 @@ const PRICING_TIERS: PricingTier[] = [
   { priceField: 'halfYearPrice', profitField: 'halfYearProfit', title: '6 Months Subscription Package', label: '6 Months Subscription', badge: 'Subscription', recurringOnly: true },
   { priceField: 'annualPrice', profitField: 'annualProfit', title: '12 Months Subscription Package', label: '12 Months Subscription', badge: 'Subscription', recurringOnly: true },
 ];
+
+// Add-on packages have one price, stored in the same field as the single price
+const ADDON_TIER: PricingTier = { priceField: 'packagePrice', profitField: 'profit', title: 'Single Add-on Package Total Price (Rs.)', label: 'Single Add-on Package', badge: 'Single Add-on Purchase', recurringOnly: false, addon: true };
 
 class Package {
   displayName!: string;
@@ -738,6 +771,9 @@ class Package {
   imageUrl!: string;
   packageItems: PackageItems[] = [];
   packageType: string = 'Recurring';
+  useOfPack: 'Main' | 'Add-on' = 'Main';
+  // Add-on only: the main package it is linked to (read-only on edit)
+  relatedMainPackage: { id: number; displayName: string } | null = null;
   startDate!: Date;
   endDate!: Date;
 }

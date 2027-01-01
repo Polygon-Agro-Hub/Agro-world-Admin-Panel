@@ -426,7 +426,7 @@ export class ViewWholesaleCustomersComponent implements OnInit {
   }
 
   applyCityFilter() {
-    console.log('Selected City Filter:', this.selectCityFilter);
+    // console.log('Selected City Filter:', this.selectCityFilter);
     this.page = 1;
     this.fetchWholesaleCustomers();
   }

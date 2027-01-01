@@ -69,4 +69,17 @@ export class ViewPackageListService {
       `${this.apiUrl}market-place/change-package-status`, data, { headers, }
     );
   }
+
+  getAddonPackagesByPackageId(id: number): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+  });
+
+  return this.http.get<any>(
+    `${this.apiUrl}market-place/get-addon-packages/${id}`,
+    {
+      headers,
+    }
+  );
+}
 }

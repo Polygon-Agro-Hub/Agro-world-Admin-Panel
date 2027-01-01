@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, Subject, Subscription, catchError, switchMap, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
@@ -11,7 +11,9 @@ import {
   RecurringSubscriptionOrdersResponse,
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
-import { formatCustomerName, formatPlanDays, planTitle } from './recurring-plan.utils';
+import { formatCustomerName, formatPlanDays, formatValidityMonths, planTitle } from './recurring-plan.utils';
+import { TokenService } from '../../../services/token/services/token.service';
+import { PermissionService } from '../../../services/roles-permission/permission.service';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -26,6 +28,17 @@ export interface OrderPlan {
   customerName: string;
   recentOrderNo: string | null;
   recentOrderStatus: string | null;
+  /** Subscription only: price line of the recent order (null = not shown). */
+  priceLine: SubscriptionPriceLine | null;
+}
+
+export interface SubscriptionPriceLine {
+  validity: string; // "12 Months" ('' when unknown)
+  total: number; // main + add-ons, per delivery
+  mainName: string;
+  mainPrice: number;
+  addonCount: number;
+  addonPrice: number;
 }
 
 interface StatusFilter {
@@ -96,10 +109,17 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private procumentsService: ProcumentsService,
+    public permissionService: PermissionService,
+    public tokenService: TokenService,
   ) {}
 
   ngOnInit(): void {
+    // Coming back from View All Orders: reopen the tab the plan belongs to (?tab=Subscription)
+    const tab = this.route.snapshot.queryParamMap.get('tab');
+    if (tab === 'Recurring' || tab === 'Subscription') this.selectedKind = tab;
+
     // switchMap drops a slow earlier response when the filters change again.
     this.reloadSub = this.reload$
       .pipe(
@@ -159,19 +179,46 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
     });
   }
 
-  private toOrderPlan(p: RecurringSubscriptionPlanDto): OrderPlan {
+    private toOrderPlan(p: RecurringSubscriptionPlanDto): OrderPlan {
     const kind: OrderPlanKind = p.ordType === 'Subscription' ? 'Subscription' : 'Recurring';
+    let title = planTitle(p.ordType, p.sheduleType, p.packageNames);
+
+    // Subscription tab only: "<packages> Subscription Order" -> "<packages> Subscription".
+    // Only the trailing word is removed, so package names (e.g. "... Recurring Test Pack") stay intact.
+    if (kind === 'Subscription') {
+      title = title.replace(/\s+Order$/i, '').trim();
+    }
 
     return {
       id: p.orderId,
       kind,
-      title: planTitle(p.ordType, p.sheduleType, p.packageNames),
+      title,
       status: p.status,
       days: formatPlanDays(p.selectedDays) || '--',
       deliveryType: p.delivaryMethod || '--',
       customerName: formatCustomerName(p.title, p.firstName, p.lastName),
       recentOrderNo: p.recentInvNo,
       recentOrderStatus: p.recentStatus,
+      priceLine: kind === 'Subscription' ? this.toPriceLine(p) : null,
+    };
+  }
+
+  /**
+   * Prices from ordersubcriptions: packPrice = main package, allPackPrice = main + add-ons
+   * (per delivery). Packages come from the recent process order.
+   */
+  private toPriceLine(p: RecurringSubscriptionPlanDto): SubscriptionPriceLine | null {
+    if (!p.recentMainPackage && p.packPrice == null) return null;
+    const mainPrice = Number(p.packPrice) || 0;
+    const total = p.allPackPrice != null ? Number(p.allPackPrice) || 0 : mainPrice;
+    const addonCount = Number(p.recentAddonCount) || 0;
+    return {
+      validity: formatValidityMonths(p.validityPeriod),
+      total,
+      mainName: p.recentMainPackage || 'Package',
+      mainPrice,
+      addonCount,
+      addonPrice: Math.max(0, Math.round((total - mainPrice) * 100) / 100),
     };
   }
 

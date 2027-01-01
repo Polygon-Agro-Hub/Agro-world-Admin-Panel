@@ -57,6 +57,16 @@
 
       <hr class="my-8 border-[1px] border-[#D9D9D9] dark:border-gray-600" />
 
+      <!-- Add-on package: related main package is fixed (read-only) -->
+      <ng-container *ngIf="isAddon">
+        <div class="mb-6">
+          <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Related Main Package</label>
+          <input tabindex="-1" type="text" readonly class="caret-transparent select-none w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default"
+            [value]="packageObj.relatedMainPackage?.displayName || '--'"
+            [attr.title]="packageObj.relatedMainPackage?.displayName || null" />
+        </div>
+      </ng-container>
+
       <!-- Package Type + dates -->
       <div class="type-container mb-6">
         <div class="bg-[#F9FAFB] dark:bg-[#272F45] rounded-lg p-5">
@@ -64,19 +74,8 @@
           <div class="type-grid grid grid-cols-1 gap-4" [class.type-grid-3]="packageObj.packageType === 'One Time'">
             <div class="min-w-0">
               <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Package Type *</label>
-              <p-dropdown
-                styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
-                panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
-            [&_.p-dropdown-item]:dark:bg-[#2d354d]
-            [&_.p-dropdown-item]:dark:text-[#B1B1B1]
-            [&_.p-dropdown-item:hover]:dark:bg-[#3a4160]
-            [&_.p-dropdown-item:hover]:dark:text-white
-            [&_.p-dropdown-item.p-highlight]:dark:bg-[#3182ce]
-            [&_.p-dropdown-item.p-highlight]:dark:text-white" [options]="packageTypeOptions" optionLabel="label"
-                optionValue="value" placeholder="Select Type" [(ngModel)]="packageObj.packageType" name="packageType"
-                [attr.title]="packageObj.packageType === 'One Time' ? 'One Time Package' : packageObj.packageType === 'Recurring' ? 'Recurring Package' : null"
-                (onChange)="onPackageTypeChange()" [appendTo]="'body'">
-              </p-dropdown>
+              <!-- Package type is fixed on edit (add-ons are always Recurring) -->
+              <input tabindex="-1" type="text" [value]="packageObj.packageType === 'One Time' ? 'One Time Package' : 'Recurring Package'" readonly class="caret-transparent select-none w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default" />
             </div>
 
             <div class="min-w-0">
@@ -126,7 +125,7 @@
             <p class="text-sm font-semibold uppercase text-[#1F2937] dark:text-textDark">
               {{ packageObj.packageType === 'Recurring' ? 'Shared Package Costs' : 'Package Costs' }}
             </p>
-            <span *ngIf="packageObj.packageType === 'Recurring'"
+            <span *ngIf="packageObj.packageType === 'Recurring' && !isAddon"
               class="text-xs text-[#3980C0] bg-[#E8F1FB] dark:bg-[#3980C0]/20 dark:text-blue-300 rounded-full px-3 py-1">
               Equal across One-Time, 3, 6 &amp; 12 Months packages
             </span>
@@ -165,7 +164,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <p class="text-sm font-semibold text-[#1F2937] dark:text-textDark">{{ tier.title }}</p>
             <span class="text-xs rounded-full px-3 py-1"
-              [ngClass]="tier.recurringOnly
+              [ngClass]="tier.addon
+                ? 'bg-[#FFEDCF] text-[#D17A00] dark:bg-[#D17A00]/20 dark:text-[#FFB547]'
+                : tier.recurringOnly
                 ? 'bg-[#F3F4F6] text-[#6B7280] dark:bg-gray-700 dark:text-gray-300'
                 : 'bg-[#E8F1FB] text-[#3980C0] dark:bg-[#3980C0]/20 dark:text-blue-300'">
               {{ tier.badge }}
@@ -189,7 +190,7 @@
                 [value]="packageObj[tier.profitField] != null ? (packageObj[tier.profitField] | number: '1.2-2') : ''"
                 placeholder="(Total - P.O.P. - Service - Packing)"
                 [ngClass]="(packageObj[tier.profitField] ?? 0) < 0 ? 'text-red-500' : 'text-black dark:text-textDark'"
-                class="w-full border border-[#E5E7EB] dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-[#F9FAFB] dark:bg-[#272F45] placeholder:text-xs cursor-default focus:outline-none" />
+                class="caret-transparent select-none w-full border border-[#E5E7EB] dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-[#F9FAFB] dark:bg-[#272F45] placeholder:text-xs cursor-default focus:outline-none" />
             </div>
           </div>
         </div>

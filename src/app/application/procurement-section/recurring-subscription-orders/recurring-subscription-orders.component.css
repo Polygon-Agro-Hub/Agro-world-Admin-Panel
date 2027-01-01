@@ -47,3 +47,75 @@
 ::ng-deep .package-name-filter-panel .p-dropdown-empty-message {
   white-space: nowrap;
 }
+
+/* Field */
+::ng-deep .package-name-filter.p-dropdown {
+  height: 2.5rem;
+  width: 220px;
+  align-items: center;
+}
+
+::ng-deep .package-name-filter .p-dropdown-label {
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .dark .package-name-filter .p-dropdown-label,
+::ng-deep .dark .package-name-filter .p-dropdown-trigger,
+::ng-deep .dark .package-name-filter .p-dropdown-clear-icon {
+  color: #ffffff;
+}
+
+/* Panel */
+::ng-deep .package-name-filter-panel.p-dropdown-panel {
+  width: 220px;
+  background: #ffffff;
+}
+
+::ng-deep .package-name-filter-panel .p-dropdown-item {
+  font-size: 14px;
+  color: #374151;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .package-name-filter-panel .p-dropdown-item:not(.p-highlight):hover {
+  background: #f1f1f1;
+  color: #111827;
+}
+
+::ng-deep .package-name-filter-panel .p-dropdown-item.p-highlight {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+/* Dark mode */
+::ng-deep .dark .package-name-filter-panel.p-dropdown-panel,
+::ng-deep .dark .package-name-filter-panel .p-dropdown-header {
+  background: #2d354d;
+  border-color: #4b5563;
+}
+
+::ng-deep .dark .package-name-filter-panel .p-dropdown-filter {
+  background: #272f45;
+  border-color: #4b5563;
+  color: #ffffff;
+}
+
+::ng-deep .dark .package-name-filter-panel .p-dropdown-item,
+::ng-deep .dark .package-name-filter-panel .p-dropdown-empty-message {
+  color: #ffffff;
+}
+
+::ng-deep .dark .package-name-filter-panel .p-dropdown-item:not(.p-highlight):hover {
+  background: #4a5568;
+  color: #ffffff;
+}
+
+::ng-deep .dark .package-name-filter-panel .p-dropdown-item.p-highlight {
+  background: #6b7280;
+  color: #ffffff;
+}

@@ -131,14 +131,15 @@ export class MarketPlaceService {
     );
   }
 
-  getAllCoupen(
+getAllCoupen(
   page: number = 1,
   limit: number = 10,
   category: string,
   status: any,
   types: any,
   search: string,
-  usedStatus: string = ''
+  usedStatus: string = '',
+  sellingStatus: string = ''
 ): Observable<any> {
   const headers = new HttpHeaders({
     Authorization: `Bearer ${this.token}`,
@@ -148,6 +149,10 @@ export class MarketPlaceService {
 
   if (usedStatus) {
     url += `&usedStatus=${usedStatus}`;
+  }
+
+  if (sellingStatus) {
+    url += `&sellingStatus=${encodeURIComponent(sellingStatus)}`;
   }
 
   if (status) {
@@ -192,6 +197,18 @@ export class MarketPlaceService {
 
     let url = `${this.apiUrl}market-place/get-product-category`;
     return this.http.get<any>(url, { headers });
+  }
+
+  // Main + Recurring + Enabled + valid packages an add-on can be linked to
+  getRelatedMainPackages(): Observable<{ status: boolean; data: { id: number; displayName: string }[] }> {
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.token}`,
+    });
+
+    return this.http.get<{ status: boolean; data: { id: number; displayName: string }[] }>(
+      `${this.apiUrl}market-place/get-related-main-packages`,
+      { headers },
+    );
   }
 
   createPackage(Data: any, selectedImage: any): Observable<any> {
@@ -950,6 +967,20 @@ export class MarketPlaceService {
     `${this.apiUrl}market-place/update-coupen-status/${id}`,
     { status },
     { headers }
+  );
+}
+
+markCoupenAsSold(id: number): Observable<any> {
+  const headers = new HttpHeaders({
+    Authorization: `Bearer ${this.token}`,
+    'Content-Type': 'application/json',
+  });
+  return this.http.patch(
+    `${this.apiUrl}market-place/mark-coupon-sold/${id}`,
+    {},
+    {
+      headers,
+    }
   );
 }
 }

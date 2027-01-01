@@ -11,6 +11,7 @@ import Swal from 'sweetalert2';
 import { environment } from '../../../environment/environment';
 import { CalendarModule } from 'primeng/calendar';
 import { PermissionService } from '../../../services/roles-permission/permission.service';
+import { Subscription } from 'rxjs';
 
 interface PackageList {
   id: number;
@@ -28,6 +29,7 @@ interface PackageList {
   packageType: string;
   startDate: Date | null;
   endDate: Date | null;
+  addonCount: number;
 }
 
 @Component({
@@ -53,15 +55,17 @@ export class ViewPackageListComponent implements OnInit {
   searchtext: string = '';
 
   packageTypeOptions = [
-  { label: 'All', value: null },
-  { label: 'One Time', value: 'One Time' },
-  { label: 'Recurring', value: 'Recurring' },
-];
+    { label: 'All', value: null },
+    { label: 'One Time', value: 'One Time' },
+    { label: 'Recurring', value: 'Recurring' },
+  ];
 
   isPopupVisible: boolean = false;
   popUpStatus: string = '';
   popUpId!: number;
 
+  private packagesSub?: Subscription;
+  private appliedSearch = '';
 
   constructor(
     private router: Router,
@@ -69,7 +73,6 @@ export class ViewPackageListComponent implements OnInit {
     private http: HttpClient,
     public tokenService: TokenService,
     public permissionService: PermissionService,
-
   ) { }
 
   ngOnInit() {
@@ -84,6 +87,8 @@ export class ViewPackageListComponent implements OnInit {
     this.isLoading = true;
     // Trim the search string to remove leading/trailing spaces
     const trimmedSearch = searchText.trim();
+    this.appliedSearch = trimmedSearch;
+
     let dateString = '';
     if (date instanceof Date && !isNaN(date.getTime())) {
       // Format as yyyy-mm-dd in local time
@@ -92,9 +97,12 @@ export class ViewPackageListComponent implements OnInit {
       const day = date.getDate().toString().padStart(2, '0');
       dateString = `${year}-${month}-${day}`;
     }
-    this.viewPackagesList.getAllMarketplacePackages(trimmedSearch, dateString).subscribe(
+
+    // Cancel any request still in progress so an old response can't overwrite a new one
+    this.packagesSub?.unsubscribe();
+
+    this.packagesSub = this.viewPackagesList.getAllMarketplacePackages(trimmedSearch, dateString).subscribe(
       (response) => {
-        
         this.viewPackageList = response.data.flatMap((group: any) =>
           group.packages.map((pkg: any) => ({
             ...pkg,
@@ -114,8 +122,7 @@ export class ViewPackageListComponent implements OnInit {
               popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
               title: 'font-semibold',
             },
-          }
-          );
+          });
           this.router.navigate(['/login']);
         } else {
           Swal.fire({
@@ -124,12 +131,17 @@ export class ViewPackageListComponent implements OnInit {
               popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
               title: 'font-semibold',
             }
-          }
-          );
+          });
         }
       }
     );
   }
+
+  // Reload on dropdown change so the loading spinner is shown
+  onFilterChange(): void {
+    this.fetchAllPackages(this.appliedSearch);
+  }
+
   navigatePath(path: string) {
     this.router.navigate([path]);
   }
@@ -202,22 +214,22 @@ export class ViewPackageListComponent implements OnInit {
   // }
 
   get filteredPackages() {
-  let list = this.viewPackageList;
+    let list = this.viewPackageList;
 
-  if (this.selectedStatus) {
-    list = list.filter(
-      (pkg) =>
-        pkg.status === this.selectedStatus ||
-        pkg.groupStatus === this.selectedStatus
-    );
+    if (this.selectedStatus) {
+      list = list.filter(
+        (pkg) =>
+          pkg.status === this.selectedStatus ||
+          pkg.groupStatus === this.selectedStatus
+      );
+    }
+
+    if (this.selectedPackageType) {
+      list = list.filter((pkg) => pkg.packageType === this.selectedPackageType);
+    }
+
+    return list;
   }
-
-  if (this.selectedPackageType) {
-    list = list.filter((pkg) => pkg.packageType === this.selectedPackageType);
-  }
-
-  return list;
-}
 
   get hasFilteredData() {
     return this.filteredPackages.length > 0;
@@ -226,19 +238,15 @@ export class ViewPackageListComponent implements OnInit {
   onSearch() {
     this.searchtext = this.searchtext.trim(); // Trim leading/trailing spaces
     if (!this.searchtext) {
-
-      Swal.fire(
-        {
-          title: 'Info',
-          text: 'Please enter a valid search term.',
-          icon: 'info',
-          customClass: {
-            popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-            title: 'font-semibold',
-          }
+      Swal.fire({
+        title: 'Info',
+        text: 'Please enter a valid search term.',
+        icon: 'info',
+        customClass: {
+          popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+          title: 'font-semibold',
         }
-
-      );
+      });
       return;
     }
     this.fetchAllPackages(this.searchtext, this.date);
@@ -260,8 +268,13 @@ export class ViewPackageListComponent implements OnInit {
     });
   }
 
+  viewAddons(pkg: PackageList) {
+    this.router.navigate(['/market/action/view-package-addons'], {
+      queryParams: { id: pkg.id, name: pkg.displayName },
+    });
+  }
+
   viewDefinePackageDate(id: number) {
-     // Debugging
     this.router.navigate([`/market/action/view-package-history`], {
       queryParams: { id },
     });
@@ -282,36 +295,28 @@ export class ViewPackageListComponent implements OnInit {
     this.viewPackagesList.changePackageStatus({ id: this.popUpId, status: this.popUpStatus }).subscribe(
       (res) => {
         if (res.status) {
-
-          Swal.fire(
-            {
-              title: 'Success',
-              text: 'Package status updated successfully',
-              icon: 'success',
-              customClass: {
-                popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-                title: 'font-semibold',
-              }
+          Swal.fire({
+            title: 'Success',
+            text: 'Package status updated successfully',
+            icon: 'success',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold',
             }
-
-          );
+          });
           this.isPopupVisible = false;
           this.popUpStatus = '';
           this.fetchAllPackages();
         } else {
-
-          Swal.fire(
-            {
-              title: 'Error',
-              text: 'Failed to update package status',
-              icon: 'error',
-              customClass: {
-                popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
-                title: 'font-semibold',
-              }
+          Swal.fire({
+            title: 'Error',
+            text: 'Failed to update package status',
+            icon: 'error',
+            customClass: {
+              popup: 'bg-tileLight dark:bg-tileBlack text-black dark:text-white',
+              title: 'font-semibold',
             }
-
-          );
+          });
         }
       }
     )

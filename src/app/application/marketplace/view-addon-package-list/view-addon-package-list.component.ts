@@ -1,9 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DropdownModule } from 'primeng/dropdown';
 import { CalendarModule } from 'primeng/calendar';
+import { forkJoin, Subscription, timer } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
 import { ViewPackageListService } from '../../../services/market-place/view-package-list.service';
@@ -23,21 +24,23 @@ import { PermissionService } from '../../../services/roles-permission/permission
   templateUrl: './view-addon-package-list.component.html',
   styleUrl: './view-addon-package-list.component.css',
 })
-export class ViewAddonPackageListComponent implements OnInit {
+export class ViewAddonPackageListComponent implements OnInit, OnDestroy {
   mainId!: number;
   mainName = '';
   addons: any[] = [];
   isLoading = false;
-  date: Date | null = null;
-  selectedStatus: string | null = null;
   searchtext = '';
-    statusOptions = [
+  statusOptions = [
     { label: 'Enabled', value: 'Enabled' },
     { label: 'Disabled', value: 'Disabled' },
   ];
   isPopupVisible = false;
   popUpStatus = '';
   popUpId!: number;
+
+  private _date: Date | null = null;
+  private _selectedStatus: string | null = null;
+  private fetchSub?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
@@ -47,6 +50,26 @@ export class ViewAddonPackageListComponent implements OnInit {
     public permissionService: PermissionService,
   ) {}
 
+  get date(): Date | null {
+    return this._date;
+  }
+
+  set date(value: Date | null) {
+    if (value === this._date) return;
+    this._date = value;
+    this.fetchAddons();
+  }
+
+  get selectedStatus(): string | null {
+    return this._selectedStatus;
+  }
+
+  set selectedStatus(value: string | null) {
+    if (value === this._selectedStatus) return;
+    this._selectedStatus = value;
+    this.fetchAddons();
+  }
+
   ngOnInit(): void {
     const params = this.route.snapshot.queryParamMap;
     this.mainId = Number(params.get('id'));
@@ -54,10 +77,21 @@ export class ViewAddonPackageListComponent implements OnInit {
     this.fetchAddons();
   }
 
+  ngOnDestroy(): void {
+    this.fetchSub?.unsubscribe();
+  }
+
   fetchAddons(): void {
     this.isLoading = true;
-    this.packageService.getAddonPackagesByPackageId(this.mainId).subscribe({
-      next: (res) => {
+    // Cancel any earlier request so a slow, stale response can't overwrite a newer one
+    this.fetchSub?.unsubscribe();
+
+    // timer(300) keeps the spinner visible for at least 300ms, even on a fast API
+    this.fetchSub = forkJoin([
+      this.packageService.getAddonPackagesByPackageId(this.mainId),
+      timer(300),
+    ]).subscribe({
+      next: ([res]) => {
         this.addons = res.data;
         this.isLoading = false;
       },

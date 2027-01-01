@@ -72,6 +72,21 @@ export class ViewCoupenComponent implements OnInit {
     this.router.navigate(['market/action']);
   }
 
+  private readonly statusPermissions: Record<CouponCategory, string> = {
+    Promos: 'Status promos',
+    Vouchers: 'Status vouchers',
+    Giveaway: 'Status giveaway vouchers',
+    Selling: 'Status selling vouchers',
+  };
+
+  canEditStatus(): boolean {
+    return this.hasAccess(this.statusPermissions[this.selectedCategory]);
+  }
+
+  canSell(): boolean {
+    return this.hasAccess('Sell vouchers');
+  }
+
     ngOnInit(): void {
     this.visibleTabs = this.allTabs.filter((tab) => this.hasAccess(tab.permission));
 

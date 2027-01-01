@@ -419,6 +419,7 @@ class Orders {
   cusId!: string;
   fullDiscount!: number;
   fullTotal!: number;
+  amount!: number; // Amount column (post-invoice Grand Total rule)
   empId!: string;
   firstName!: string;
   lastName!: string;

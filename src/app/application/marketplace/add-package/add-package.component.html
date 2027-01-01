@@ -118,8 +118,8 @@
             <div class="min-w-0">
               <label class="block text-sm text-[#1F2937] dark:text-textDark mb-1">Package Type *</label>
               <!-- Add-on packages are always Recurring -->
-              <input *ngIf="isAddon" type="text" value="Recurring Package" readonly
-                class="w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default" />
+              <input tabindex="-1" *ngIf="isAddon" type="text" value="Recurring Package" readonly
+                class="caret-transparent select-none w-full h-10 px-3 rounded-md border border-[#D9D9D9] dark:border-[#4a5568] bg-white dark:bg-[#272F45] text-sm text-black dark:text-textDark outline-none cursor-default" />
               <p-dropdown *ngIf="!isAddon"
                 styleClass="border rounded-md items-center bg-white dark:bg-[#272F45] text-black dark:text-textDark border-[#D9D9D9] dark:border-[#4a5568] w-full h-10"
                 panelStyleClass="bg-white dark:bg-[#2d354d] text-black dark:text-[#B1B1B1] border dark:border-[#4a5568]
@@ -247,7 +247,7 @@
                 [value]="packageObj[tier.profitField] != null ? (packageObj[tier.profitField] | number: '1.2-2') : ''"
                 placeholder="(Total - P.O.P. - Service - Packing)"
                 [ngClass]="(packageObj[tier.profitField] ?? 0) < 0 ? 'text-red-500' : 'text-black dark:text-textDark'"
-                class="w-full border border-[#E5E7EB] dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-[#F9FAFB] dark:bg-[#272F45] placeholder:text-xs cursor-default focus:outline-none" />
+                class="caret-transparent select-none w-full border border-[#E5E7EB] dark:border-gray-600 rounded-md px-3 py-2 text-sm bg-[#F9FAFB] dark:bg-[#272F45] placeholder:text-xs cursor-default focus:outline-none" />
             </div>
           </div>
         </div>

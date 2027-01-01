@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, Subject, Subscription, catchError, switchMap, tap } from 'rxjs';
 import Swal from 'sweetalert2';
 import { LoadingSpinnerComponent } from '../../../components/loading-spinner/loading-spinner.component';
@@ -12,6 +12,8 @@ import {
   RecurringSubscriptionPlanDto,
 } from '../../../services/procuments/procuments.service';
 import { formatCustomerName, formatPlanDays, formatValidityMonths, planTitle } from './recurring-plan.utils';
+import { TokenService } from '../../../services/token/services/token.service';
+import { PermissionService } from '../../../services/roles-permission/permission.service';
 
 export type OrderPlanStatus = 'Active' | 'Paused' | 'Finished' | 'Cancelled';
 export type OrderPlanKind = 'Recurring' | 'Subscription';
@@ -107,10 +109,17 @@ export class RecurringSubscriptionOrdersComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
+    private route: ActivatedRoute,
     private procumentsService: ProcumentsService,
+    public permissionService: PermissionService,
+    public tokenService: TokenService,
   ) {}
 
   ngOnInit(): void {
+    // Coming back from View All Orders: reopen the tab the plan belongs to (?tab=Subscription)
+    const tab = this.route.snapshot.queryParamMap.get('tab');
+    if (tab === 'Recurring' || tab === 'Subscription') this.selectedKind = tab;
+
     // switchMap drops a slow earlier response when the filters change again.
     this.reloadSub = this.reload$
       .pipe(

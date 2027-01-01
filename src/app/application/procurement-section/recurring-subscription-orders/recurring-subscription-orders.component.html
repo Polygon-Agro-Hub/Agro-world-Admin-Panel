@@ -47,7 +47,8 @@
         </button>
       </div>
 
-      <div *ngIf="selectedKind === 'Subscription'" class="shrink-0" [attr.title]="selectedPackageLabel || 'Package Name'">
+      <div *ngIf="selectedKind === 'Subscription'" class="shrink-0"
+        [attr.title]="selectedPackageLabel || 'Package Name'">
         <p-dropdown
           styleClass="package-name-filter border-2 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] border-[#D1D5DB] dark:border-[#AFAFAF]"
           [style]="{ width: '140px', minWidth: '140px' }" panelStyleClass="package-name-filter-panel"
@@ -66,7 +67,8 @@
     <div class="flex flex-col gap-4">
       <div *ngFor="let plan of orderPlans"
         class="rounded-lg border border-[#E5E7EB] dark:border-[#4B555A] shadow-md p-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-2" [ngClass]="plan.priceLine ? 'mb-1' : 'mb-4'">
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2"
+          [ngClass]="plan.priceLine ? 'mb-1' : 'mb-4'">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[16px] font-[600] text-[#161C24] dark:text-textDark">{{ plan.title }}</span>
 
@@ -119,7 +121,11 @@
           </p>
 
           <button type="button" (click)="viewAllOrders(plan)"
-            class="bg-[#2878BE] hover:bg-[#245a94] text-[#FFFFFF] text-[14px] font-[500] px-4 py-1 rounded-md flex items-center gap-1.5">
+            class="bg-[#2878BE] hover:bg-[#245a94] text-[#FFFFFF] text-[14px] font-[500] px-4 py-1 rounded-md flex items-center gap-1.5"
+            *ngIf="
+        permissionService.hasPermission('Recurring and subscription view all orders') ||
+        tokenService.getUserDetails().role === '1'
+      ">
             View All Orders
             <i class="fa-solid fa-arrow-right text-sm"></i>
           </button>

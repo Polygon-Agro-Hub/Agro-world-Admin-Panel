@@ -17,69 +17,71 @@
   <div
     class="flex max-h-[calc(100vh-140px)] flex-col overflow-hidden pt-5 pr-12 pl-12 pb-5 w-full min-w-0 bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg">
     <div class="flex justify-between items-center align-middle mb-8">
-  <div class="flex items-center">
-    <h2 class="text-2xl font-normal text-[#292929] dark:text-textDark whitespace-nowrap shrink-0">
-      All Packages ({{
-      this.filteredPackages.length < 9 ? "0" + this.filteredPackages.length : this.filteredPackages.length }})
-    </h2>
-  </div>
-
-  <div class="flex flex-1 min-w-0 flex-wrap items-center justify-end gap-4">
-    <div class="contents">
-      <div>
-        <p-dropdown [options]="packageTypeOptions" [(ngModel)]="selectedPackageType"
-          styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
-          optionValue="value" [showClear]="true" placeholder="Type" />
+      <div class="flex items-center">
+        <h2 class="text-2xl font-normal text-[#292929] dark:text-textDark whitespace-nowrap shrink-0">
+          All Packages ({{
+          filteredPackages.length > 0 && filteredPackages.length < 10 ? "0" + filteredPackages.length :
+            filteredPackages.length }}) </h2>
       </div>
-      <p-calendar id="toDate" [(ngModel)]="date" (onSelect)="dateFilter()" (onClear)="clearDateFilter()"
-        placeholder="Last Defined Date" title="Last Defined Date" [showIcon]="true" [showClear]="true"
-        [showButtonBar]="false" iconDisplay="input" styleClass="calendar-compact dark-calendar"
-        [style]="{ width: '170px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
-          [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
-          [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
-          [&_.p-datepicker-header]:dark:bg-[#2d354d]
-          [&_.p-datepicker-header]:dark:text-white
-          [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
-          [&_.p-button:hover]:dark:bg-[#6b7280]"
-        [inputStyle]="{ width: '170px', padding: '0.5rem 1.5rem 0.5rem 0.75rem', fontSize: '0.875rem' }"
-        inputStyleClass="text-[16px] h-9 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
-        [appendTo]="'body'" />
+
+      <div class="flex flex-1 min-w-0 flex-wrap items-center justify-end gap-4">
+        <div class="contents">
+          <div>
+            <p-dropdown [options]="packageTypeOptions" [(ngModel)]="selectedPackageType"
+              (ngModelChange)="onFilterChange()"
+              styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
+              optionValue="value" [showClear]="true" placeholder="Type" />
+          </div>
+          <p-calendar id="toDate" [(ngModel)]="date" (onSelect)="dateFilter()" (onClear)="clearDateFilter()"
+            placeholder="Last Defined Date" title="Last Defined Date" [showIcon]="true" [showClear]="true"
+            [showButtonBar]="false" iconDisplay="input" styleClass="calendar-compact dark-calendar"
+            [style]="{ width: '170px' }" panelStyleClass="calendar-popup-small rounded-xl dark:bg-[#2d354d] dark:text-textDark dark:border-gray-600
+              [&_.p-datepicker-calendar_td_span:hover]:dark:bg-[#4a5568]
+              [&_.p-datepicker-calendar_td_span:hover]:dark:text-white
+              [&_.p-datepicker-header]:dark:bg-[#2d354d]
+              [&_.p-datepicker-header]:dark:text-white
+              [&_.p-datepicker-buttonbar]:dark:bg-[#2d354d]
+              [&_.p-button:hover]:dark:bg-[#6b7280]"
+            [inputStyle]="{ width: '170px', padding: '0.5rem 1.5rem 0.5rem 0.75rem', fontSize: '0.875rem' }"
+            inputStyleClass="text-[16px] h-9 rounded-xl bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-2 border-[#E5E5E5] dark:border-[#AFAFAF] placeholder:text-[#9CA3AF] dark:placeholder:text-[#9CA3AF] focus:outline-none focus:border-blue-500 dark:focus:border-blue-400 cursor-pointer"
+            [appendTo]="'body'" />
+        </div>
+
+        <div class="contents">
+          <div>
+            <p-dropdown [options]="statusOptions" [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()"
+              styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
+              optionValue="value" [showClear]="true" placeholder="Status" />
+          </div>
+
+          <div
+            class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 py-2 w-72 shrink-0 relative group">
+            <!-- Input field -->
+            <input type="text" placeholder="Search by Package Name" [(ngModel)]="searchtext" name="searchtext"
+              (keyup.enter)="onSearch()" (keyup.esc)="offSearch()"
+              class="bg-transparent outline-none w-full dark:text-textDark text-gray-600" />
+
+            <!-- Search button -->
+            <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2"
+              (click)="onSearch()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M21 21l-6-6m2-5a7 7 0 10-14 0 7 7 0 0014 0z" />
+              </svg>
+            </button>
+
+            <!-- Clear button -->
+            <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none" (click)="offSearch()">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="contents">
-      <div>
-        <p-dropdown [options]="statusOptions" [(ngModel)]="selectedStatus"
-          styleClass="border border-2 rounded-xl h-8 items-center bg-[#F1F1F1] dark:bg-[#272F45] text-textLight dark:text-textDark border-[#yourLightColor] dark:border-[#AFAFAF]"
-          optionValue="value" [showClear]="true" placeholder="Status" />
-      </div>
-
-      <div class="flex items-center rounded-full bg-[#F1F1F1] dark:bg-[#272F45] px-4 py-2 w-72 shrink-0 relative group">
-        <!-- Input field -->
-        <input type="text" placeholder="Search by Package Name" [(ngModel)]="searchtext" name="searchtext"
-          (keyup.enter)="onSearch()" (keyup.esc)="offSearch()"
-          class="bg-transparent outline-none w-full dark:text-textDark text-gray-600" />
-
-        <!-- Search button -->
-        <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none mr-2"
-          (click)="onSearch()">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M21 21l-6-6m2-5a7 7 0 10-14 0 7 7 0 0014 0z" />
-          </svg>
-        </button>
-
-        <!-- Clear button -->
-        <button type="button" class="text-gray-500 hover:text-gray-700 focus:outline-none" (click)="offSearch()">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
 
     <div *ngIf="!hasFilteredData" class="flex flex-col items-center w-full px-10 py-7 mt-6">
       <p class="text-[#494949] my-6 dark:text-textDark">
@@ -94,122 +96,145 @@
     </div>
 
     <div *ngIf="hasFilteredData" class="min-h-0 min-w-0 flex-1">
-  <div *ngIf="hasData"
-    class="isolate h-[calc(100vh-330px)] max-h-[calc(100vh-330px)] w-full min-w-0 overflow-auto scrollbar-thin scrollbar-thumb-scrollBarColor scrollbar-track-transparent scrollbar-thumb-rounded-full">
-    <table class="pkg-table min-w-[1560px] border-separate border-spacing-0 table-fixed">
-      <colgroup>
-        <col style="width: 80px" />
-        <col style="width: 240px" />
-        <col style="width: 180px" />
-        <col style="width: 170px" />
-        <col style="width: 170px" />
-        <col style="width: 170px" />
-        <col style="width: 150px" />
-        <col style="width: 160px" />
-        <col style="width: 170px" />
-        <col style="width: 100px" />
-        <col style="width: 120px" />
-        <col style="width: 180px" />
-        <col style="width: 70px" />
-        <col style="width: 70px" />
-      </colgroup>
-      <thead class="sticky top-0 z-40 bg-white dark:bg-tileBlack">
-        <tr class="bg-white dark:bg-tileBlack">
-          <th class="sticky left-0 z-50 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">No</th>
-          <th class="sticky left-[80px] z-50 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">Package Name</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Package Price (Rs.)</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Package Type</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Start Date</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">End Date</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">Status</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">Add-Ons</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Last Defined</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap"
-            *ngIf="permissionService.hasPermission('Define packages') || tokenService.getUserDetails().role === '1'">Define</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap"
-            *ngIf="permissionService.hasPermission('View package history') || tokenService.getUserDetails().role === '1'">History Log</th>
-          <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Last Defined By</th>
-          <th class="px-2"></th>
-          <th class="px-2"
-            *ngIf="permissionService.hasPermission('Edit packages') || tokenService.getUserDetails().role === '1'"></th>
-        </tr>
-      </thead>
-      <!-- Row lines: see .pkg-table in the component CSS -->
-      <tbody>
-        <tr *ngFor="let pkg of filteredPackages; let i = index">
-          <td class="sticky left-0 z-30 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark">
-            {{ i < 9 ? "0" + (i + 1) : i + 1 }}
-          </td>
-          <td class="sticky left-[80px] z-30 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark text-ellipsis whitespace-nowrap"
-            [title]="pkg.displayName">
-            {{ pkg.displayName }}
-          </td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.total | number : "1.2-2" }}</td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.packageType }}</td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.startDate | date : "mediumDate" }}</td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap"
-            [ngStyle]="{'color': !pkg.endDate ? '#308233' : ''}">
-            {{ pkg.endDate ? (pkg.endDate | date : "mediumDate") : "--No Limit--" }}
-          </td>
-          <td class="px-4 py-2 text-center">
-            <button [ngClass]="{
-                'bg-[#BBFFC6] text-[#308233] px-4': pkg.status === 'Enabled',
-                'bg-[#FFB9B7] text-[#D16D6A] px-3': pkg.status === 'Disabled',
-                'cursor-not-allowed': !permissionService.hasPermission('Disable package') && tokenService.getUserDetails().role !== '1'
-              }" class="py-2 rounded-lg font-medium shadow-md" (click)="disablePopup(pkg)"
-              [disabled]="!permissionService.hasPermission('Disable package') && tokenService.getUserDetails().role !== '1'">
-              {{ pkg.status }}
-            </button>
-          </td>
-          <td class="px-4 py-2 text-center whitespace-nowrap">
-            <button type="button" *ngIf="pkg.addonCount > 0; else noAddons" (click)="viewAddons(pkg)"
-  class="rounded-full bg-[#C4DDFF] px-3 py-1.5 font-medium text-[#000000] shadow-md hover:bg-[#A9CCFF]">
-  Add-ons ({{ pkg.addonCount }}) <i class="fa-solid fa-arrow-right text-xs"></i>
-</button>
-            <ng-template #noAddons>
-              <span class="inline-block rounded-full bg-[#E5E7EB] px-3 py-1.5 font-medium text-[#6B7280] dark:bg-[#374151] dark:text-[#D1D5DB]">
-                No Add-ons
-              </span>
-            </ng-template>
-          </td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
-            <ng-container *ngIf="pkg.defineDate !== null; else notDefined">
-              {{ pkg.defineDate | date : "mediumDate" }}
-            </ng-container>
-            <ng-template #notDefined>Not Defined Yet</ng-template>
-          </td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center whitespace-nowrap"
-            *ngIf="permissionService.hasPermission('Define packages') || tokenService.getUserDetails().role === '1'">
-            <i class="fa-solid fa-square-arrow-up-right cursor-pointer" (click)="viewDefinePackage(pkg.id)"></i>
-          </td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center whitespace-nowrap"
-            *ngIf="permissionService.hasPermission('View package history') || tokenService.getUserDetails().role === '1'">
-            <i class="fa-solid fa-history cursor-pointer" (click)="viewDefinePackageDate(pkg.id)"></i>
-          </td>
-          <td class="px-4 py-4 text-[#000000] dark:text-textDark text-left whitespace-nowrap">
-            {{ pkg.adminUser ? pkg.adminUser : "--" }}
-          </td>
-          <td class="px-2">
-            <button (click)="viewPackage(pkg.id)" class="w-5 h-5 text-blue-500 hover:text-blue-700">
-              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3 14C3 9.02944 7.02944 5 12 5C16.9706 5 21 9.02944 21 14M17 14C17 16.7614 14.7614 19 12 19C9.23858 19 7 16.7614 7 14C7 11.2386 9.23858 9 12 9C14.7614 9 17 11.2386 17 14Z"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-          </td>
-          <td class="px-2"
-            *ngIf="permissionService.hasPermission('Edit packages') || tokenService.getUserDetails().role === '1'">
-            <button (click)="editPackage(pkg.id)" class="w-6 h-6 text-[#367bfa] hover:text-[#83aefd]">
-              <svg fill="currentColor" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg">
-                <path d="M7.263 19.051l-1.656 5.797c-0.030 0.102-0.048 0.22-0.048 0.342 0 0.691 0.559 1.251 1.25 1.252h0c0.126-0 0.248-0.019 0.363-0.053l-0.009 0.002 5.622-1.656c0.206-0.063 0.383-0.17 0.527-0.311l-0 0 17.568-17.394c0.229-0.227 0.371-0.541 0.371-0.889 0-0.345-0.14-0.657-0.365-0.883l-4.141-4.142c-0.227-0.226-0.539-0.366-0.885-0.366s-0.658 0.14-0.885 0.366v0l-17.394 17.394c-0.146 0.146-0.256 0.329-0.316 0.532l-0.002 0.009zM25.859 3.768l2.369 2.369-2.369 2.346-2.37-2.345zM9.578 20.049l12.144-12.144 2.361 2.336-12.307 12.184-3.141 0.924zM30 12.75c-0.69 0-1.25 0.56-1.25 1.25v14.75h-25.5v-25.5h14.75c0.69 0 1.25-0.56 1.25-1.25s-0.56-1.25-1.25-1.25v0h-16c-0.69 0-1.25 0.56-1.25 1.25v0 28c0 0.69 0.56 1.25 1.25 1.25h28c0.69-0.001 1.249-0.56 1.25-1.25v-16c-0-0.69-0.56-1.25-1.25-1.25h-0z"></path>
-              </svg>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+      <div *ngIf="hasData"
+        class="isolate h-[calc(100vh-330px)] max-h-[calc(100vh-330px)] w-full min-w-0 overflow-auto scrollbar-thin scrollbar-thumb-scrollBarColor scrollbar-track-transparent scrollbar-thumb-rounded-full">
+        <table class="pkg-table min-w-[1560px] border-separate border-spacing-0 table-fixed">
+          <colgroup>
+            <col style="width: 80px" />
+            <col style="width: 240px" />
+            <col style="width: 180px" />
+            <col style="width: 170px" />
+            <col style="width: 170px" />
+            <col style="width: 170px" />
+            <col style="width: 150px" />
+            <col style="width: 160px" />
+            <col style="width: 170px" />
+            <col style="width: 100px" />
+            <col style="width: 120px" />
+            <col style="width: 180px" />
+            <col style="width: 70px" />
+            <col style="width: 70px" />
+          </colgroup>
+          <thead class="sticky top-0 z-40 bg-white dark:bg-tileBlack">
+            <tr class="bg-white dark:bg-tileBlack">
+              <th
+                class="sticky left-0 z-50 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
+                No</th>
+              <th
+                class="sticky left-[80px] z-50 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-3 font-normal text-[#5C5C5C] dark:bg-tileBlack dark:text-textDark text-left whitespace-nowrap">
+                Package Name</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Package
+                Price (Rs.)</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Package
+                Type</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Start Date
+              </th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">End Date
+              </th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">Status
+              </th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap">Add-Ons
+              </th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Last
+                Defined</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap"
+                *ngIf="permissionService.hasPermission('Define packages') || tokenService.getUserDetails().role === '1'">
+                Define</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-center whitespace-nowrap"
+                *ngIf="permissionService.hasPermission('View package history') || tokenService.getUserDetails().role === '1'">
+                History Log</th>
+              <th class="px-4 py-3 font-normal text-[#5C5C5C] dark:text-textDark text-left whitespace-nowrap">Last
+                Defined By</th>
+              <th class="px-2"></th>
+              <th class="px-2"
+                *ngIf="permissionService.hasPermission('Edit packages') || tokenService.getUserDetails().role === '1'">
+              </th>
+            </tr>
+          </thead>
+          <!-- Row lines: see .pkg-table in the component CSS -->
+          <tbody>
+            <tr *ngFor="let pkg of filteredPackages; let i = index">
+              <td
+                class="sticky left-0 z-30 box-border w-[80px] min-w-[80px] max-w-[80px] bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark">
+                {{ i < 9 ? "0" + (i + 1) : i + 1 }} </td>
+              <td
+                class="sticky left-[80px] z-30 box-border w-[240px] min-w-[240px] max-w-[240px] overflow-hidden bg-tileLight px-4 py-4 text-[#000000] dark:bg-tileBlack dark:text-textDark text-ellipsis whitespace-nowrap"
+                [title]="pkg.displayName">
+                {{ pkg.displayName }}
+              </td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.total | number : "1.2-2"
+                }}</td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.packageType }}</td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">{{ pkg.startDate | date :
+                "mediumDate" }}</td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap"
+                [ngStyle]="{'color': !pkg.endDate ? '#308233' : ''}">
+                {{ pkg.endDate ? (pkg.endDate | date : "mediumDate") : "--No Limit--" }}
+              </td>
+              <td class="px-4 py-2 text-center">
+                <button [ngClass]="{
+                    'bg-[#BBFFC6] text-[#308233] px-4': pkg.status === 'Enabled',
+                    'bg-[#FFB9B7] text-[#D16D6A] px-3': pkg.status === 'Disabled',
+                    'cursor-not-allowed': !permissionService.hasPermission('Disable package') && tokenService.getUserDetails().role !== '1'
+                  }" class="py-2 rounded-lg font-medium shadow-md" (click)="disablePopup(pkg)"
+                  [disabled]="!permissionService.hasPermission('Disable package') && tokenService.getUserDetails().role !== '1'">
+                  {{ pkg.status }}
+                </button>
+              </td>
+              <td class="px-4 py-2 text-center whitespace-nowrap">
+                <button type="button" *ngIf="pkg.addonCount > 0; else noAddons" (click)="viewAddons(pkg)"
+                  [disabled]="!permissionService.hasPermission('View addon packages') && tokenService.getUserDetails().role !== '1'"
+                  class="rounded-full bg-[#C4DDFF] px-3 py-1.5 font-medium text-[#000000] shadow-md hover:bg-[#A9CCFF]">
+                  Add-ons ({{ pkg.addonCount }}) <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+                <ng-template #noAddons>
+                  <span
+                    class="inline-block rounded-full bg-[#E5E7EB] px-3 py-1.5 font-medium text-[#6B7280] dark:bg-[#374151] dark:text-[#D1D5DB]">
+                    No Add-ons
+                  </span>
+                </ng-template>
+              </td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark whitespace-nowrap">
+                <ng-container *ngIf="pkg.defineDate !== null; else notDefined">
+                  {{ pkg.defineDate | date : "mediumDate" }}
+                </ng-container>
+                <ng-template #notDefined>Not Defined Yet</ng-template>
+              </td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center whitespace-nowrap"
+                *ngIf="permissionService.hasPermission('Define packages') || tokenService.getUserDetails().role === '1'">
+                <i class="fa-solid fa-square-arrow-up-right cursor-pointer" (click)="viewDefinePackage(pkg.id)"></i>
+              </td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark text-2xl text-center whitespace-nowrap"
+                *ngIf="permissionService.hasPermission('View package history') || tokenService.getUserDetails().role === '1'">
+                <i class="fa-solid fa-history cursor-pointer" (click)="viewDefinePackageDate(pkg.id)"></i>
+              </td>
+              <td class="px-4 py-4 text-[#000000] dark:text-textDark text-left whitespace-nowrap">
+                {{ pkg.adminUser ? pkg.adminUser : "--" }}
+              </td>
+              <td class="px-2">
+                <button (click)="viewPackage(pkg.id)" class="w-5 h-5 text-blue-500 hover:text-blue-700">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M3 14C3 9.02944 7.02944 5 12 5C16.9706 5 21 9.02944 21 14M17 14C17 16.7614 14.7614 19 12 19C9.23858 19 7 16.7614 7 14C7 11.2386 9.23858 9 12 9C14.7614 9 17 11.2386 17 14Z"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </td>
+              <td class="px-2"
+                *ngIf="permissionService.hasPermission('Edit packages') || tokenService.getUserDetails().role === '1'">
+                <button (click)="editPackage(pkg.id)" class="w-6 h-6 text-[#367bfa] hover:text-[#83aefd]">
+                  <svg fill="currentColor" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M7.263 19.051l-1.656 5.797c-0.030 0.102-0.048 0.22-0.048 0.342 0 0.691 0.559 1.251 1.25 1.252h0c0.126-0 0.248-0.019 0.363-0.053l-0.009 0.002 5.622-1.656c0.206-0.063 0.383-0.17 0.527-0.311l-0 0 17.568-17.394c0.229-0.227 0.371-0.541 0.371-0.889 0-0.345-0.14-0.657-0.365-0.883l-4.141-4.142c-0.227-0.226-0.539-0.366-0.885-0.366s-0.658 0.14-0.885 0.366v0l-17.394 17.394c-0.146 0.146-0.256 0.329-0.316 0.532l-0.002 0.009zM25.859 3.768l2.369 2.369-2.369 2.346-2.37-2.345zM9.578 20.049l12.144-12.144 2.361 2.336-12.307 12.184-3.141 0.924zM30 12.75c-0.69 0-1.25 0.56-1.25 1.25v14.75h-25.5v-25.5h14.75c0.69 0 1.25-0.56 1.25-1.25s-0.56-1.25-1.25-1.25v0h-16c-0.69 0-1.25 0.56-1.25 1.25v0 28c0 0.69 0.56 1.25 1.25 1.25h28c0.69-0.001 1.249-0.56 1.25-1.25v-16c-0-0.69-0.56-1.25-1.25-1.25h-0z">
+                    </path>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
 
@@ -226,3 +251,5 @@
           class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Confirm</button>
       </div>
     </div>
+  </div>
+</div>

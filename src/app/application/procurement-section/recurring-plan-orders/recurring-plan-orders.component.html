@@ -205,9 +205,24 @@
           <th class="px-3 py-3 font-[500] text-center">PAYMENT METHOD</th>
           <th class="px-3 py-3 font-[500] text-left">AMOUNT</th>
           <th class="px-3 py-3 font-[500] text-center">STATUS</th>
-          <th class="px-3 py-3 font-[500] text-center">PRE-INVOICE</th>
-          <th class="px-3 py-3 font-[500] text-center">POST-INVOICE</th>
-          <th class="px-3 py-3 font-[500] text-center">QR CODE</th>
+          <th class="px-3 py-3 font-[500] text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders view pre invoice') ||
+        tokenService.getUserDetails().role === '1'
+      "
+      >PRE-INVOICE</th>
+          <th class="px-3 py-3 font-[500] text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders view post invoice') ||
+        tokenService.getUserDetails().role === '1'
+      "
+      >POST-INVOICE</th>
+          <th class="px-3 py-3 font-[500] text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders download qr code') ||
+        tokenService.getUserDetails().role === '1'
+      "
+      >QR CODE</th>
           <th class="px-3 py-3 font-[500] text-left">ORDERED DATE</th>
         </tr>
       </thead>
@@ -239,21 +254,33 @@
               {{ statusLabel(order.status) }}
             </span>
           </td>
-          <td class="px-3 py-2 text-center">
+          <td class="px-3 py-2 text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders view pre invoice') ||
+        tokenService.getUserDetails().role === '1'
+      ">
             <button type="button" (click)="viewPreInvoice(order)" [disabled]="!order.preInvoiceAvailable"
               title="Pre-Invoice" class="text-2xl"
               [ngClass]="order.preInvoiceAvailable ? 'text-black dark:text-white' : 'text-[#C4C4C4] cursor-not-allowed'">
               <i class="fa-solid fa-file-lines"></i>
             </button>
           </td>
-          <td class="px-3 py-2 text-center">
+          <td class="px-3 py-2 text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders view post invoice') ||
+        tokenService.getUserDetails().role === '1'
+      ">
             <button type="button" (click)="viewPostInvoice(order)" [disabled]="!order.postInvoiceAvailable"
               title="Post-Invoice" class="text-2xl"
               [ngClass]="order.postInvoiceAvailable ? 'text-black dark:text-white' : 'text-[#C4C4C4] cursor-not-allowed'">
               <i class="fa-solid fa-file-lines"></i>
             </button>
           </td>
-          <td class="px-3 py-2 text-center">
+          <td class="px-3 py-2 text-center"
+          *ngIf="
+        permissionService.hasPermission('Recurring and subscription orders download qr code') ||
+        tokenService.getUserDetails().role === '1'
+      ">
             <button type="button" (click)="downloadQr(order)" [disabled]="!order.qrAvailable" title="QR Code"
               class="text-2xl" [ngClass]="order.qrAvailable ? 'text-[#2F80ED]' : 'text-[#C4C4C4] cursor-not-allowed'">
               <i class="fa-solid fa-download"></i>

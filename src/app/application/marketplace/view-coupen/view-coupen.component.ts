@@ -59,12 +59,37 @@ export class ViewCoupenComponent implements OnInit {
     public tokenService: TokenService,
   ) {}
 
+    private readonly allTabs: { key: CouponCategory; label: string; permission: string }[] = [
+    { key: 'Promos', label: 'Promos', permission: 'View promos' },
+    { key: 'Vouchers', label: 'Vouchers', permission: 'View vouchers' },
+    { key: 'Giveaway', label: 'Giveaway Vouchers', permission: 'View giveaway vouchers' },
+    { key: 'Selling', label: 'Selling Vouchers', permission: 'View selling vouchers' },
+  ];
+
+  visibleTabs: { key: CouponCategory; label: string; permission: string }[] = [];
+
   back(): void {
     this.router.navigate(['market/action']);
   }
 
-  ngOnInit(): void {
+    ngOnInit(): void {
+    this.visibleTabs = this.allTabs.filter((tab) => this.hasAccess(tab.permission));
+
+    if (!this.visibleTabs.length) {
+      this.isLoading = false;
+      return;
+    }
+
+    // Open the first tab this user is allowed to see
+    this.selectedCategory = this.visibleTabs[0].key;
     this.fetchAllCoupon();
+  }
+
+  hasAccess(permission: string): boolean {
+    return (
+      this.tokenService.getUserDetails().role === '1' ||
+      this.permissionService.hasPermission(permission)
+    );
   }
 
   get totalLabel(): string {

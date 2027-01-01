@@ -15,45 +15,20 @@
 </button>
 
 <div class="w-100 bg-tileLight dark:bg-tileBlack shadow-lg rounded-lg">
-  <!-- Category tabs -->
-  <div class="flex flex-wrap gap-3 px-12 py-4 border-b border-gray-200 dark:border-[#4B555A]">
-    <button type="button" (click)="switchCategory('Promos')"
+    <!-- Category tabs -->
+  <div *ngIf="visibleTabs.length" class="flex flex-wrap gap-3 px-12 py-4 border-b border-gray-200 dark:border-[#4B555A]">
+    <button *ngFor="let tab of visibleTabs" type="button" (click)="switchCategory(tab.key)"
       class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
-        selectedCategory === 'Promos'
+        selectedCategory === tab.key
           ? 'border-[#3B5BFF] text-[#3B5BFF]'
           : 'border-gray-400 text-gray-600 dark:text-textDark'
       ">
-      <i *ngIf="selectedCategory === 'Promos'" class="fa-solid fa-check"></i>
-      Promos
-    </button>
-    <button type="button" (click)="switchCategory('Vouchers')"
-      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
-        selectedCategory === 'Vouchers'
-          ? 'border-[#3B5BFF] text-[#3B5BFF]'
-          : 'border-gray-400 text-gray-600 dark:text-textDark'
-      ">
-      <i *ngIf="selectedCategory === 'Vouchers'" class="fa-solid fa-check"></i>
-      Vouchers
-    </button>
-    <button type="button" (click)="switchCategory('Giveaway')"
-      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
-        selectedCategory === 'Giveaway'
-          ? 'border-[#3B5BFF] text-[#3B5BFF]'
-          : 'border-gray-400 text-gray-600 dark:text-textDark'
-      ">
-      <i *ngIf="selectedCategory === 'Giveaway'" class="fa-solid fa-check"></i>
-      Giveaway Vouchers
-    </button>
-        <button type="button" (click)="switchCategory('Selling')"
-      class="px-5 py-1 rounded-full border text-sm flex items-center h-10 gap-2" [ngClass]="
-        selectedCategory === 'Selling'
-          ? 'border-[#3B5BFF] text-[#3B5BFF]'
-          : 'border-gray-400 text-gray-600 dark:text-textDark'
-      ">
-      <i *ngIf="selectedCategory === 'Selling'" class="fa-solid fa-check"></i>
-      Selling Vouchers
+      <i *ngIf="selectedCategory === tab.key" class="fa-solid fa-check"></i>
+      {{ tab.label }}
     </button>
   </div>
+
+  <div *ngIf="visibleTabs.length" class="pt-5 pr-12 pl-12 pb-5">
 
   <div class="pt-5 pr-12 pl-12 pb-5">
     <!-- Title + filters -->

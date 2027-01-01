@@ -32,7 +32,7 @@
                     <i class="fa-regular fa-user"></i>
                     <span class="text-[#64748B]">Requested By :</span>
                     <span class="text-[#334155] dark:text-textDark">
-                        {{ shift.empId }}<ng-container *ngIf="shift.empId && shift.officerName"> - </ng-container>{{ shift.officerName }}
+                        {{ shift.empId }}<ng-container *ngIf="shift.empId && shift.officerName"> - </ng-container><span class="text-[14px]">{{ shift.officerName }}</span>
                     </span>
                 </span>
                 <span *ngIf="shift.reqAt" class="flex items-center gap-1.5 font-[700] text-[13px]">
